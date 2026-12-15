@@ -2542,7 +2542,7 @@ document.getElementById("rSel").addEventListener("click",e=>{const b=e.target.cl
 document.getElementById("rMine").addEventListener("change",rRoles);
 document.getElementById("sSel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;shop=+b.dataset.s;rTiendas();document.getElementById("shop").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})});
 route();
-window.addEventListener("load",()=>setTimeout(gcCount,800));
+window.addEventListener("load",()=>{let n=0;const t=setInterval(()=>{if(window.goatcounter&&goatcounter.count){clearInterval(t);gcCount()}else if(++n>40)clearInterval(t)},250)});
 }
 </script>
 </body>
