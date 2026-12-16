@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>R4 Shift Handoff | WOS Guide</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1219;--panel:#13212d;--line:#354d64;--ink:#f2f7fc;--muted:#aec4d9;--ice:#95ddfb;--amber:#ff9a61}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 68% 0%,#10304a 0%,var(--bg) 43rem);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{width:min(100% - 2rem,66rem);margin-inline:auto;padding:2rem 0 3rem} header{margin-bottom:1.55rem} .tag{font-weight:750;color:var(--ice);letter-spacing:.13em;text-transform:uppercase;font-size:.75rem}
+h1,h2,p{margin:0} h1{font-size:clamp(2rem,6vw,3.8rem);line-height:1.08;letter-spacing:-.045em;margin:.55rem 0}.intro{max-width:45ch;color:var(--muted)}
+.grid{display:grid;gap:1rem;align-items:start}.panel{padding:1.15rem;border:1px solid var(--line);border-radius:1rem;background:var(--panel)}h2{font-size:1.2rem;margin-bottom:.75rem}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.field{min-width:0;margin-bottom:.8rem}label{display:block;font-weight:650;font-size:.9rem;margin-bottom:.22rem}
+input,select,textarea,button{font:inherit} input:not([type=checkbox]),select,textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:.5rem;background:#081421;color:var(--ink);padding:.55rem .65rem;min-height:44px}
+textarea{display:block;resize:vertical;min-height:5rem}textarea[readonly]{min-height:11rem;font-family:ui-monospace,monospace;font-size:.91rem;line-height:1.55}
+:focus-visible{outline:2px solid var(--ice);outline-offset:3px} .hint,.count,#status,.notes{color:var(--muted);font-size:.87rem}.hint{margin:.25rem 0 .7rem}.hint strong{color:var(--ice)}
+.actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.7rem}button{border:1px solid var(--line);border-radius:.5rem;min-height:44px;padding:.45rem .75rem;cursor:pointer;background:#162941;color:var(--ink);font-weight:700} .primary{background:var(--amber);border-color:var(--amber);color:#211404} button:disabled{opacity:.55;cursor:not-allowed}
+.meta{display:flex;gap:.75rem;justify-content:space-between;margin-top:.35rem} #status{min-height:1.5em;margin-top:.3rem}
+fieldset{margin:1rem 0 0;padding:.85rem 0 0;border:0;border-top:1px solid var(--line);min-inline-size:0}legend{padding-right:.45rem;font-weight:750;color:var(--ice)}.check{display:flex;align-items:center;gap:.55rem;min-height:44px;font-weight:500;cursor:pointer}.check input{width:1.1rem;height:1.1rem;accent-color:var(--amber);flex:none}.notes{margin:.85rem 0 0}
+[hidden]{display:none!important}@media(min-width:48rem){main{padding-top:3rem}.grid{grid-template-columns:1fr .95fr}.panel{padding:1.35rem}}@media(max-width:23rem){.row{grid-template-columns:1fr;gap:0}}
+
+header{display:flex;justify-content:space-between;align-items:start;gap:1rem}header .lang{min-width:7rem}h3{margin:0 0 .85rem;font-size:1rem;color:var(--ice)}
+.task{padding:.85rem;border:1px solid var(--line);border-radius:.7rem;margin-bottom:.75rem}.task:last-child{margin-bottom:0}
+.lang select{width:auto}.field textarea{min-height:4rem}.output{min-height:17rem!important}
+@media(min-width:48rem){.grid{grid-template-columns:1.15fr .85fr}.share{position:sticky;top:1rem}}
+@media(max-width:33rem){header{display:block}.lang{margin-top:.8rem}} 
+</style></head>
+<body><main><header><div><p class="tag">WOS Guide · R4 / R5</p><h1 data-i="title">R4 Shift Handoff</h1><p class="intro" data-i="intro">Leave the next officer three clear tasks, with owners and deadlines.</p></div>
+<div class="field lang"><label for="lang" data-i="language">Language</label><select id="lang"><option value="en">English</option><option value="es">Español</option><option value="tr">Türkçe</option></select></div></header>
+<noscript><p class="panel">JavaScript is required to build and copy a shift handoff.</p></noscript>
+<div class="grid"><section class="panel" aria-labelledby="setup"><h2 id="setup" data-i="tasks">1. Assign up to three tasks</h2><p class="hint" id="storage" role="status"></p><div id="taskList"></div></section>
+<section class="panel share" aria-labelledby="review"><h2 id="review" data-i="share">2. Share the handoff</h2><label for="output" data-i="announcement">Copyable officer message</label><textarea class="output" id="output" readonly spellcheck="false" aria-describedby="count copy-help"></textarea><p class="count" id="count"></p>
+<div class="actions"><button type="button" class="primary" id="copy" disabled data-i="copy">Copy handoff</button><button type="button" id="select" disabled data-i="select">Select text</button></div><p role="status" id="status"></p><p class="notes" id="copy-help" data-i="private">Nothing is posted automatically. The shared message uses UTC, so every officer gets the same time.</p></section></div></main>
+<script>
+'use strict';
+const KEY='wosguia.r4Handoff.v1';
+const L={
+en:{title:'R4 Shift Handoff',intro:'Leave the next officer three clear tasks, with owners and deadlines.',language:'Language',tasks:'1. Assign up to three tasks',share:'2. Share the handoff',announcement:'Copyable officer message',copy:'Copy handoff',select:'Select text',private:'Nothing is posted automatically. The shared message uses UTC, so every officer gets the same time.',saved:'Draft stays in this browser on this device.',storageOff:'Draft storage is unavailable. Copy your handoff before closing.',task:'Task',taskName:'What needs doing?',priority:'Priority',owner:'Owner',backup:'Backup',date:'Deadline date (UTC)',time:'Deadline time (UTC)',notes:'Notes for the next officer',p0:'Low',p1:'Normal',p2:'Urgent',local:'Your device:',badDate:'Add both UTC fields to include a deadline.',empty:'Add task details to generate a handoff.',chars:'characters',copied:'Handoff copied.',selected:'Text selected. Use your browser’s copy command.',manual:'Automatic copy unavailable. The text is selected for manual copy.',deadline:'Deadline',unassigned:'Unassigned'},
+es:{title:'Relevo de turno R4',intro:'Deja al próximo oficial hasta tres tareas claras, con responsables y plazos.',language:'Idioma',tasks:'1. Asigna hasta tres tareas',share:'2. Comparte el relevo',announcement:'Mensaje para el chat de oficiales',copy:'Copiar relevo',select:'Seleccionar texto',private:'No se publica nada automáticamente. El mensaje usa UTC para que todos vean la misma hora.',saved:'El borrador queda guardado en este navegador.',storageOff:'No se puede guardar el borrador. Cópialo antes de cerrar.',task:'Tarea',taskName:'¿Qué hay que hacer?',priority:'Prioridad',owner:'Responsable',backup:'Suplente',date:'Fecha límite (UTC)',time:'Hora límite (UTC)',notes:'Notas para el próximo oficial',p0:'Baja',p1:'Normal',p2:'Urgente',local:'Tu dispositivo:',badDate:'Completa la fecha y la hora UTC para incluir el plazo.',empty:'Añade los datos de una tarea para generar el relevo.',chars:'caracteres',copied:'Relevo copiado.',selected:'Texto seleccionado. Usa el comando de copiar de tu navegador.',manual:'No se pudo copiar automáticamente. Seleccioné el texto para que lo copies.',deadline:'Límite',unassigned:'Sin asignar'},
+tr:{title:'R4 Vardiya Devri',intro:'Sonraki yetkiliye sorumlusu ve son tarihi belli en fazla üç görev bırak.',language:'Dil',tasks:'1. En fazla üç görev ata',share:'2. Devir notunu paylaş',announcement:'Kopyalanabilir yetkili mesajı',copy:'Devir notunu kopyala',select:'Metni seç',private:'Hiçbir şey otomatik gönderilmez. Her yetkili aynı saati görsün diye mesaj UTC kullanır.',saved:'Taslak bu cihazdaki tarayıcıda kalır.',storageOff:'Taslak kaydedilemiyor. Kapatmadan önce devir notunu kopyala.',task:'Görev',taskName:'Yapılacak iş nedir?',priority:'Öncelik',owner:'Sorumlu',backup:'Yedek',date:'Son tarih (UTC)',time:'Son saat (UTC)',notes:'Sonraki yetkili için notlar',p0:'Düşük',p1:'Normal',p2:'Acil',local:'Cihazının saati:',badDate:'Son tarih için UTC tarihini ve saatini gir.',empty:'Devir notu oluşturmak için görev bilgilerini gir.',chars:'karakter',copied:'Devir notu kopyalandı.',selected:'Metin seçili. Tarayıcının kopyalama komutunu kullan.',manual:'Otomatik kopyalanamadı. Elle kopyalamak için metin seçildi.',deadline:'Son tarih',unassigned:'Atanmadı'}
+};
+const fields=['taskName','priority','owner','backup','date','time','notes'];
+const limits={taskName:80,owner:48,backup:48,date:10,time:5,notes:320};
+function sanitize(raw){
+ const value=raw&&typeof raw==='object'?raw:{};return {lang:Object.hasOwn(L,value.lang)?value.lang:'en',tasks:Array.from({length:3},(_,i)=>{
+ const t=value.tasks?.[i];return Object.fromEntries(fields.map(k=>[k,k==='priority'?(['0','1','2'].includes(t?.[k])?t[k]:'1'):typeof t?.[k]==='string'?t[k].slice(0,limits[k]):'']));
+ })};
+}
+function utc(day,time){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!/^\d{2}:\d{2}$/.test(time))return null;
+ const iso=day+'T'+time;const d=new Date(iso+':00Z');return !Number.isNaN(+d)&&d.toISOString().slice(0,16)===iso?d:null;
+}
+function hasDetails(t){return ['taskName','owner','backup','date','time','notes'].some(k=>t[k].trim());}
+function makeMessage(tasks,lang){
+ const x=L[lang]; const active=tasks.filter(hasDetails);
+ if(!active.length)return '';
+ return [x.title,...active.map((t,i)=>{
+  const headline=(i+1)+'. ['+x['p'+t.priority]+'] '+(t.taskName.trim()||x.task);
+  const assignee=x.owner+': '+(t.owner.trim()||x.unassigned)+(t.backup.trim()?' | '+x.backup+': '+t.backup.trim():'');
+  const deadline=utc(t.date,t.time)?x.deadline+': '+t.date+' '+t.time+' UTC':'';
+  return [headline,assignee,deadline,t.notes.trim()].filter(Boolean).join('\n');
+ })].join('\n\n');
+}
+const by=id=>document.getElementById(id);
+let canSave=true, data;
+try{data=sanitize(JSON.parse(window.localStorage.getItem(KEY)||'null'));}catch{data=sanitize(null);}
+const save=()=>{try{window.localStorage.setItem(KEY,JSON.stringify(data));canSave=true;}catch{canSave=false;}updateStorage();};
+const updateStorage=()=>{by('storage').textContent=L[data.lang][canSave?'saved':'storageOff'];};
+const cardNodes=[];
+function setCopyStatus(key){by('status').textContent=key?L[data.lang][key]:'';}
+function field(card,i,k,type){
+ const wrap=document.createElement('div');wrap.className='field';
+ const ctl=document.createElement(type==='select'?'select':type==='textarea'?'textarea':'input');
+ const id='task-'+i+'-'+k;const lab=document.createElement('label');lab.htmlFor=id;ctl.id=id;
+ if(type==='select')for(const v of ['0','1','2']){const opt=document.createElement('option');opt.value=v;ctl.append(opt);}
+ if(type!=='select'&&type!=='textarea')ctl.type=type;
+ if(type==='text'||type==='textarea')ctl.maxLength=limits[k];
+ if(k==='date'||k==='time')ctl.setAttribute('aria-describedby','local-'+i);
+ ctl.value=data.tasks[i][k];ctl.addEventListener(type==='select'?'change':'input',()=>{data.tasks[i][k]=ctl.value;save();preview();});
+ card.controls[k]={lab,ctl};wrap.append(lab,ctl);return wrap;
+}
+function row(...children){const node=document.createElement('div');node.className='row';node.append(...children);return node;}
+function createCard(i){
+ const g=document.createElement('section');g.className='task';g.setAttribute('aria-labelledby','title-'+i);
+ const h=document.createElement('h3');h.id='title-'+i;
+ const local=document.createElement('p');local.className='hint';local.id='local-'+i;
+ const c={h,local,controls:{}};
+ g.append(h,field(c,i,'taskName','text'),row(field(c,i,'priority','select'),field(c,i,'owner','text')),field(c,i,'backup','text'),row(field(c,i,'date','date'),field(c,i,'time','time')),local,field(c,i,'notes','textarea'));
+ by('taskList').append(g);cardNodes.push(c);
+}
+function translate(){
+ const lang=data.lang,x=L[lang]; document.documentElement.lang=lang;document.title=x.title+' | WOS Guide';by('lang').value=lang;
+ for(const node of document.querySelectorAll('[data-i]'))node.textContent=x[node.dataset.i];
+ cardNodes.forEach(({h,controls},i)=>{
+  h.textContent=x.task+' '+(i+1);
+  for(const k of fields){controls[k].lab.textContent=x[k];}
+  for(const opt of controls.priority.ctl.options)opt.textContent=x['p'+opt.value];
+ });
+ by('output').placeholder=x.empty; updateStorage();preview();
+}
+function preview(){
+ const lang=data.lang,x=L[lang];
+ cardNodes.forEach(({local},i)=>{
+  const t=data.tasks[i],d=utc(t.date,t.time);
+  local.textContent=d?x.local+' '+new Intl.DateTimeFormat(lang,{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(d):(t.date||t.time?x.badDate:'');
+ });
+ const s=makeMessage(data.tasks,lang);by('output').value=s;by('count').textContent=Array.from(s).length+' '+x.chars;
+ by('copy').disabled=by('select').disabled=!s;setCopyStatus('');
+}
+function selectText(){const node=by('output');node.focus();node.select();node.setSelectionRange(0,node.value.length);}
+by('copy').addEventListener('click',async ()=>{
+ const s=by('output').value;if(!s)return;
+ try{await navigator.clipboard.writeText(s);setCopyStatus('copied');}catch{
+  selectText();let ok=false;try{ok=document.execCommand('copy');}catch{}
+  setCopyStatus(ok?'copied':'manual');
+ }
+});
+by('select').addEventListener('click',()=>{selectText();setCopyStatus('selected');});
+by('lang').addEventListener('change',()=>{data.lang=by('lang').value;save();translate();});
+for(let i=0;i<3;i++)createCard(i);
+translate(); save();
+</script></body></html>
