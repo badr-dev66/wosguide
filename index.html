@@ -1235,6 +1235,7 @@ const starTxt=k=>"★".repeat(k)+"☆".repeat(5-k);
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.open){S={estado:"",open:ymd(add(today(),-150)),perfil:"f2p",stars:{Molly:4,Sergey:3,Bahiti:4,Alonso:2,Mia:1},ej:true}}
+if(isNaN(parse(String(S.open))))S.open=ymd(add(today(),-150));
 let lang=["es","tr"].includes(S.lang)?S.lang:"en";
 const T=k=>D[lang][k]??D.en[k];
 const loc=()=>lang==="es"?"es-ES":lang==="tr"?"tr-TR":"en-GB";
@@ -1251,7 +1252,8 @@ function plan(){
   const G=gen(day()),ok=OK[S.perfil]||OK.f2p;
   return ["inf","lan","tir"].map(c=>{
     const best=H.filter(h=>h.c===c&&h.g<=G&&st(h)>0).sort((a,b)=>score(b)-score(a))[0]||null;
-    const target=H.filter(h=>h.c===c&&h.g>=1&&h.g<=G&&ok.includes(h.s)).sort((a,b)=>b.g-a.g)[0];
+    const fits=H.filter(h=>h.c===c&&h.g<=G&&ok.includes(h.s)).sort((a,b)=>b.g-a.g);
+    const target=fits.find(h=>h.g>=1)||fits[0]; // early gens can have no free hero of a class: fall back to an epic
     const gap=(target.g+2)-(best?score(best):0);
     let tip,hi=false;
     if(best&&best.n===target.n)tip=st(best)<5?T("up")(target.n,st(best)+1):T("maxed")(target.n);
@@ -1346,6 +1348,10 @@ let RS=null;
 try{RS=JSON.parse(localStorage.getItem("wosguia.rosters"))}catch(e){}
 if(!RS||!Array.isArray(RS.list)||!RS.list.length){let old=null;try{old=JSON.parse(localStorage.getItem("wosguia.rally"))}catch(e){}
   RS={cur:0,list:[old&&Array.isArray(old.mem)?Object.assign({name:"Bear Trap"},old):JSON.parse(JSON.stringify(SAMPLE_R))]}}
+// Saved rosters can come from a backup code made by another version: repair the fields the Rally tab relies on.
+RS.list=RS.list.filter(r=>r&&Array.isArray(r.mem));
+if(!RS.list.length)RS.list=[JSON.parse(JSON.stringify(SAMPLE_R))];
+RS.list.forEach(r=>{if(r.mode!=="gar")r.mode="atk";r.mem=r.mem.filter(m=>m&&typeof m==="object");r.mem.forEach(m=>{if(!Array.isArray(m.h))m.h=[]})});
 if(!RS.list[RS.cur])RS.cur=0;
 let RP=RS.list[RS.cur];
 const paid=()=>!!S.pro&&PRO_H.includes(fnv(S.pro));
