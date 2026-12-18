@@ -2,29 +2,12 @@
 // Run: node --test tests/   (needs Playwright with Chromium: npm i -g playwright && npx playwright install chromium)
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
-import { extname, join, normalize } from "node:path";
-import { fileURLToPath } from "node:url";
-import { createRequire } from "node:module";
-
-const { chromium } = createRequire(import.meta.url)("playwright");
-const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+import { chromium, startSite } from "./helpers.mjs";
 
 let server, base, browser;
 
 before(async () => {
-  server = createServer(async (req, res) => {
-    let p = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname));
-    if (p.endsWith("/")) p += "index.html";
-    try {
-      const body = await readFile(join(ROOT, p));
-      res.writeHead(200, { "content-type": TYPES[extname(p)] || "application/octet-stream" }).end(body);
-    } catch { res.writeHead(404).end(); }
-  });
-  await new Promise(r => server.listen(0, "127.0.0.1", r));
-  base = `http://127.0.0.1:${server.address().port}/`;
+  ({ server, base } = await startSite());
   browser = await chromium.launch();
 });
 
