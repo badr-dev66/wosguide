@@ -218,3 +218,13 @@ test("helper-suggested keywords find their tab", async () => {
     assert.equal(await firstName(page), tab, q);
   }
 });
+
+test("War Academy words find the path to T11 planner", async () => {
+  const { page } = await openPage();
+  for (const q of ["war academy", "helios", "t11", "academia guerra", "savas akademisi"]) {
+    await page.fill("#q", q);
+    assert.equal(await firstName(page), "War Academy: path to T11", q);
+  }
+  await page.press("#q", "Enter");
+  await page.waitForFunction(() => location.hash === "#tools~h_wa");
+});
