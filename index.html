@@ -1548,19 +1548,29 @@ function searchFind(q){
   return SEARCH.map((e,i)=>{const name=srchName(e),sc=fold(name).includes(f)?3:(" "+fold(e.k)).includes(" "+f)?2:fold(L(e.d)).includes(f)?1:0;
     return {e,name,hash:"#"+e.v+(e.h?"~"+e.h:""),sc,i}}).filter(r=>r.sc).sort((a,b)=>b.sc-a.sc||a.i-b.i).slice(0,6);
 }
-let qRes=[];
+let qRes=[],qAct=-1;
 function rSearchLang(){const q=document.getElementById("q"),ph=L(["Search tools…","Buscar herramientas…","Araç ara…"]);q.placeholder=ph;q.setAttribute("aria-label",ph);rSearch()}
 function rSearch(){
   const q=document.getElementById("q"),ul=document.getElementById("qList"),m=document.getElementById("qMsg"),t=q.value;
-  qRes=searchFind(t);
+  qRes=searchFind(t);qAct=-1;q.removeAttribute("aria-activedescendant");
   ul.innerHTML=qRes.map((r,i)=>`<li role="option" id="qo${i}" data-hash="${esc(r.hash)}"><b>${esc(r.name)}</b><span>${esc((r.e.h?tabName(r.e.v)+" · ":"")+L(r.e.d))}</span></li>`).join("");
   ul.hidden=!qRes.length;q.setAttribute("aria-expanded",String(qRes.length>0));
-  m.textContent=!t.trim()||qRes.length?"":L([`No results for “${t}”`,`Sin resultados para «${t}»`,`“${t}” için sonuç yok`]);
+  const n=qRes.length;
+  m.textContent=!t.trim()?"":n?L([`${n} result${n===1?"":"s"}`,`${n} resultado${n===1?"":"s"}`,`${n} sonuç`]):L([`No results for “${t}”`,`Sin resultados para «${t}»`,`“${t}” için sonuç yok`]);
+}
+// Arrow keys move the active option (wrapping at both ends); the input keeps focus and points at it.
+function searchMove(d){
+  if(!qRes.length)return;
+  qAct=qAct<0?(d>0?0:qRes.length-1):(qAct+d+qRes.length)%qRes.length;
+  document.querySelectorAll("#qList li").forEach((li,i)=>li.setAttribute("aria-selected",String(i===qAct)));
+  const q=document.getElementById("q");q.setAttribute("aria-activedescendant","qo"+qAct);
+  document.getElementById("qo"+qAct).scrollIntoView({block:"nearest"});
 }
 function searchGo(hash){const q=document.getElementById("q");q.value="";rSearch();if(location.hash===hash)route();else location.hash=hash}
 document.getElementById("q").addEventListener("input",rSearch);
 document.getElementById("q").addEventListener("keydown",e=>{
-  if(e.key==="Enter"&&qRes.length){e.preventDefault();searchGo(qRes[0].hash)}
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();searchMove(e.key==="ArrowDown"?1:-1)}
+  else if(e.key==="Enter"&&qRes.length){e.preventDefault();searchGo(qRes[Math.max(0,qAct)].hash)}
   else if(e.key==="Escape"){e.target.value="";rSearch()}});
 document.getElementById("qList").addEventListener("click",e=>{const li=e.target.closest("li[data-hash]");if(li)searchGo(li.dataset.hash)});
 

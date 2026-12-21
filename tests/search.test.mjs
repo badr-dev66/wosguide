@@ -153,3 +153,30 @@ test("placeholder is translated", async () => {
   assert.equal(await page.getAttribute("#q", "placeholder"), "Buscar herramientas…");
   assert.equal(await page.getAttribute("#q", "aria-label"), "Buscar herramientas…");
 });
+
+test("arrow keys move through results and Enter opens the chosen one", async () => {
+  const { page } = await openPage();
+  await page.fill("#q", "planner");
+  const second = await page.locator("#qList li").nth(1).getAttribute("data-hash");
+  await page.press("#q", "ArrowDown");
+  await page.press("#q", "ArrowDown");
+  assert.equal(await page.getAttribute("#q", "aria-activedescendant"), "qo1");
+  assert.equal(await page.getAttribute("#qo1", "aria-selected"), "true");
+  await page.press("#q", "Enter");
+  const view = second.slice(1).split("~")[0];
+  await page.waitForFunction(v => document.querySelector(`section[data-v="${v}"]`).classList.contains("on"), view);
+});
+
+test("ArrowUp from the first wraps to the last", async () => {
+  const { page } = await openPage();
+  await page.fill("#q", "planner");
+  const last = await page.locator("#qList li").last().getAttribute("id");
+  await page.press("#q", "ArrowUp");
+  assert.equal(await page.getAttribute("#q", "aria-activedescendant"), last);
+});
+
+test("result count is announced", async () => {
+  const { page } = await openPage();
+  await page.fill("#q", "bear");
+  assert.match(await page.textContent("#qMsg"), /^\d+ results?$/);
+});
