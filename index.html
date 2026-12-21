@@ -86,6 +86,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <div class="tline"><h1 data-i="app">WOS Guide</h1>
       <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="es" aria-pressed="false">ES</button><button type="button" data-lang="tr" aria-pressed="false">TR</button></div></div>
     <div class="sum" id="sum"></div>
+    <div class="srch" role="search"><input id="q" type="search" autocomplete="off" maxlength="40" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="qList" placeholder="Search tools…" aria-label="Search tools"><ul id="qList" role="listbox" hidden></ul><p id="qMsg" aria-live="polite"></p></div>
     <nav class="grps" id="grps" aria-label="Menu"></nav>
     <nav class="tabs" aria-label="Sections">
       <a href="#home" data-v="home" data-g="start" data-i="tab_home">Home</a>
@@ -411,6 +412,14 @@ details.mrow>summary::after{content:"✎";color:var(--ice);flex:none}
 .pkt>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px;position:relative}.pkt>div.on{border:2px solid var(--fire)}
 .pkt em{font-style:normal;color:var(--mute);font-size:13px}.pkt i{position:absolute;top:8px;right:10px;font-style:normal;color:var(--fire);font-weight:700}
 .grps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
+.srch{max-width:560px;margin:0 0 8px}
+.srch input{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.srch ul{list-style:none;margin:6px 0 0;padding:4px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px}
+.srch li{min-height:44px;padding:8px 10px;border-radius:8px;cursor:pointer}
+.srch li span{display:block;font-size:13px;color:var(--mute)}
+.srch li:hover,.srch li[aria-selected="true"]{background:var(--frost)}
+#qMsg{margin:4px 0 0;font-size:14px;color:#dbeaf6}
+#qMsg:empty{display:none}
 .grps a{color:#fff;text-decoration:none;font-weight:700;padding:8px 14px;border-radius:99px;border:1.5px solid rgba(255,255,255,.45);min-height:40px;display:inline-flex;align-items:center;gap:6px;font-size:15px}
 .grps a[aria-current=true]{background:#fff;color:var(--band);border-color:#fff}
 @media(max-width:600px){.gqg{grid-template-columns:repeat(2,minmax(0,1fr))}.grps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.grps a{justify-content:center;padding:8px}}
@@ -1496,6 +1505,55 @@ function cleanRoster(o){
   return {name:String(o.name||"Imported").slice(0,24),mode:o.mode==="gar"?"gar":"atk",leaders:String(o.leaders||"").slice(0,200),march:Math.max(1,Math.min(6,+o.march||2)),
     mem:o.mem.slice(0,100).map(m=>({n:String(m.n||"").slice(0,30),h:(Array.isArray(m.h)?m.h:[]).filter(h=>KNOWN.has(h))}))};
 }
+
+/* ---------- Search ---------- */
+// One entry per tab (v) or per section inside a tab (h = its heading's data-i). k: keywords in EN, ES and TR. d: one line on what it's for.
+const SEARCH=[
+ {v:"home",k:"home start inicio ana sayfa baslangic",d:["Your state at a glance, with shortcuts","Tu estado de un vistazo, con atajos","Eyaletine hızlı bakış ve kısayollar"]},
+ {v:"hoy",k:"today events schedule daily reset hoy eventos horario bugun etkinlik program",d:["Today's events and your alliance schedule","Eventos de hoy y el horario de tu alianza","Bugünün etkinlikleri ve ittifak programın"]},
+ {v:"guia",k:"guide march upgrade generation gen tips guia marcha mejorar generacion consejos rehber yuruyus nesil",d:["Your march and what to upgrade first","Tu marcha y qué mejorar primero","Yürüyüşün ve önce neyi geliştireceğin"]},
+ {v:"linea",k:"timeline generation gen pets war academy t11 helios state age linea tiempo calendario mascotas academia zaman cizelgesi nesil evcil akademi",d:["When each generation, pet and feature unlocks in your state","Cuándo llega cada generación, mascota y función a tu estado","Eyaletinde her nesil, evcil hayvan ve özelliğin açıldığı zaman"]},
+ {v:"datos",k:"my data state day backup restore settings mis datos estado dia copia restaurar verilerim eyalet gun yedek",d:["Your state number, state day and backups","Tu número de estado, día del estado y copias","Eyalet numaran, eyalet günü ve yedekler"]},
+ {v:"foundry",k:"foundry battle sign up groups call-up fundicion grupos inscripcion dokumhane grup kayit",d:["Foundry sign-ups, 4 groups and the battle plan","Inscripciones de Foundry, 4 grupos y plan de batalla","Foundry kayıtları, 4 grup ve savaş planı"]},
+ {v:"canyon",k:"canyon clash territory canon kanyon",d:["Canyon Clash sign-ups and battle plan","Inscripciones y plan de batalla de Canyon Clash","Canyon Clash kayıtları ve savaş planı"]},
+ {v:"svs",k:"svs state vs state ke king prep battle budget points checklist presupuesto puntos butce puan",d:["SvS budget, points planner and checklist","Presupuesto, puntos y lista de SvS","SvS bütçesi, puan planlayıcı ve kontrol listesi"]},
+ {v:"rally",k:"rally rallies joiner garrison leaders roster unirse guarnicion ralli garnizon",d:["Rally joiners: who sends which hero","Unidos al rally: quién envía qué héroe","Ralli katılımcıları: kim hangi kahramanı gönderir"]},
+ {v:"bear",k:"bear hunt trap damage oso caza trampa ayi av tuzak hasar",d:["Bear Hunt planner: rallies and damage","Planificador de la caza del oso: rallies y daño","Ayı avı planlayıcı: ralliler ve hasar"]},
+ {v:"stats",k:"stats alliance members growth power estadisticas miembros crecimiento istatistik uye buyume",d:["Alliance member stats and growth","Estadísticas y crecimiento de los miembros","İttifak üyesi istatistikleri ve büyüme"]},
+ {v:"codigos",k:"codes gift code redeem codigos regalo canjear kod hediye",d:["Gift codes, checked daily","Códigos de regalo, revisados cada día","Hediye kodları, her gün kontrol edilir"]},
+ {v:"power",k:"power up raise poder subir guc artir",d:["Fast ways to raise your power","Formas rápidas de subir tu poder","Gücünü hızla artırmanın yolları"]},
+ {v:"goal",k:"goal goals gear mythic mastery metas meta mitico maestria hedef mitik ustalik",d:["Hero gear goals: Mythic pieces and mastery","Metas de equipo: piezas míticas y maestría","Ekipman hedefleri: Mitik parçalar ve ustalık"]},
+ {v:"heroes",k:"heroes hero skills generation heroe habilidades kahraman yetenek nesil",d:["What each hero is for, and the generation calendar","Para qué sirve cada héroe y calendario de generaciones","Her kahramanın görevi ve nesil takvimi"]},
+ {v:"gear",k:"gear chief gear charms hero gear equipo jefe amuletos ekipman sef tilsim",d:["Hero gear, chief gear and charms: what to upgrade","Equipo de héroe, de jefe y amuletos: qué mejorar","Kahraman ekipmanı, şef ekipmanı ve tılsımlar"]},
+ {v:"tropas",k:"troops formation infantry lancers marksmen t11 helios counter tropas formacion infanteria lanceros tiradores asker dizilis piyade mizrakci nisanci",d:["Troop formation and how to counter the enemy","Formación de tropas y cómo contrarrestar al enemigo","Asker dizilişi ve düşmana karşı taktikler"]},
+ {v:"gasto",k:"spend smart pack value money fc rfc fire crystal refined furnace gasta gastar paquete cristal fuego harcama paket ates kristali",d:["Pack value, Fire Crystal upgrade planner and SvS spending","Valor de packs, mejoras con cristal de fuego y gasto en SvS","Paket değeri, Ateş Kristali planlayıcı ve SvS harcaması"]},
+ {v:"tiendas",k:"shops shop buy store tiendas tienda comprar dukkan magaza satin al",d:["What to buy in each shop, in order","Qué comprar en cada tienda, en orden","Her dükkânda sırayla ne alınır"]},
+ {v:"transfer",k:"transfer state move migrate transferencia traslado transfer tasima",d:["State transfer groups and who can move","Grupos de transferencia de estado y quién puede mudarse","Eyalet transfer grupları ve kimlerin taşınabileceği"]},
+ {v:"tools",k:"tools calculator shards speedups templates chat herramientas calculadora fragmentos aceleradores plantillas araclar hesaplayici parca hizlandirici sablon",d:["Hero shards, speedups and message templates","Fragmentos de héroe, aceleradores y plantillas","Kahraman parçaları, hızlandırıcılar ve mesaj şablonları"]}
+];
+const fold=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i");
+const tabName=v=>(document.querySelector(`.tabs a[data-v="${v}"]`)?.textContent||v).trim();
+const srchName=e=>e.h?(document.querySelector(`section[data-v="${e.v}"] [data-i="${e.h}"]`)?.textContent||"").trim():tabName(e.v);
+// Up to 6 matches: name contains the text, else a keyword starts with it, else the description contains it.
+function searchFind(q){
+  const f=fold(q).trim();if(!f)return [];
+  return SEARCH.map((e,i)=>{const name=srchName(e),sc=fold(name).includes(f)?3:(" "+fold(e.k)).includes(" "+f)?2:fold(L(e.d)).includes(f)?1:0;
+    return {e,name,hash:"#"+e.v+(e.h?"~"+e.h:""),sc,i}}).filter(r=>r.sc).sort((a,b)=>b.sc-a.sc||a.i-b.i).slice(0,6);
+}
+let qRes=[];
+function rSearch(){
+  const q=document.getElementById("q"),ul=document.getElementById("qList"),m=document.getElementById("qMsg"),t=q.value;
+  qRes=searchFind(t);
+  ul.innerHTML=qRes.map((r,i)=>`<li role="option" id="qo${i}" data-hash="${esc(r.hash)}"><b>${esc(r.name)}</b><span>${esc((r.e.h?tabName(r.e.v)+" · ":"")+L(r.e.d))}</span></li>`).join("");
+  ul.hidden=!qRes.length;q.setAttribute("aria-expanded",String(qRes.length>0));
+  m.textContent=!t.trim()||qRes.length?"":L([`No results for “${t}”`,`Sin resultados para «${t}»`,`“${t}” için sonuç yok`]);
+}
+function searchGo(hash){const q=document.getElementById("q");q.value="";rSearch();location.hash=hash}
+document.getElementById("q").addEventListener("input",rSearch);
+document.getElementById("q").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&qRes.length){e.preventDefault();searchGo(qRes[0].hash)}
+  else if(e.key==="Escape"){e.target.value="";rSearch()}});
+document.getElementById("qList").addEventListener("click",e=>{const li=e.target.closest("li[data-hash]");if(li)searchGo(li.dataset.hash)});
 
 /* ---------- Gift codes ---------- */
 const CODES=["WINTER1219","WOS27TGS","gogoWOS"],CODES_CHECKED="2026-12-21";
