@@ -2426,6 +2426,8 @@ const WA=JSON.parse(document.getElementById("waData").textContent);
 function waNeed(troop,lv){
   const tr=WA.troops[troop],target={};
   const need=(id,L)=>{if((target[id]||0)>=L)return;target[id]=L;for(let k=0;k<L;k++)tr.nodes[id].lv[k].req.forEach(([q,ql])=>need(q,ql))};
+  // T11 already unlocked: nothing left, whatever the other levels say
+  if(tr.goal.every(([id,L])=>(lv[id]||0)>=L))return {fcs:0,steel:0,days:0,fc:0,rows:[],done:true};
   tr.goal.forEach(([id,L])=>need(id,L));
   let fcs=0,steel=0,days=0,fc=0;const rows=[];
   for(const [id,L] of Object.entries(target)){const from=Math.min(lv[id]||0,L);if(from<L)rows.push({id,from,to:L});
@@ -2438,7 +2440,7 @@ function waSt(){
   let w=S.wa;if(!w||typeof w!=="object"||Array.isArray(w))w=S.wa={};
   if(!["inf","lan","tir"].includes(w.troop))w.troop="inf";
   for(const t of ["inf","lan","tir"]){const o=w[t]&&typeof w[t]==="object"?w[t]:{},c={};
-    for(const [k,v] of Object.entries(o)){const n=WA.troops[t].nodes[k];if(n&&Number.isInteger(v)&&v>=0)c[k]=Math.min(v,n.lv.length)}w[t]=c}
+    for(const [k,v] of Object.entries(o)){const n=Object.hasOwn(WA.troops[t].nodes,k)&&WA.troops[t].nodes[k];if(n&&Number.isInteger(v)&&v>=0)c[k]=Math.min(v,n.lv.length)}w[t]=c}
   for(const k of ["fcs","fcsW","steel"])if(!(Number.isInteger(w[k])&&w[k]>=0))delete w[k];
   return w;
 }

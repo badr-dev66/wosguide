@@ -187,3 +187,28 @@ test("Timeline links to the planner", async () => {
   await a.first().click();
   await page.waitForSelector("#waRes");
 });
+
+test("a saved level named like a built-in does not break the Tools tab", async () => {
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  await ctx.route(u => !u.href.startsWith(base), r => r.abort());
+  await ctx.addInitScript(() => localStorage.setItem("wosguia.v1", JSON.stringify({
+    estado: "", open: "2026-07-01", perfil: "f2p", stars: {}, ej: false, lang: "en",
+    wa: { troop: "inf", inf: { constructor: 1, toString: 2, flame_squad: 3 } } })));
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  await page.goto(base + "#tools");
+  await page.waitForSelector("#waRes");
+  assert.deepEqual(errors, []);
+  assert.ok(await page.locator("#shStar option").count() > 0, "shard calculator still filled");
+  assert.equal(await lvBox(page, "flame_squad").inputValue(), "3");
+});
+
+test("Helios done means T11 unlocked", async () => {
+  const { page } = await openPage();
+  await lvBox(page, "helios_infantry").fill("1");
+  const t = await res(page);
+  assert.ok(t.includes("T11 unlocked"), t);
+  assert.equal(await note(page), "");
+});
