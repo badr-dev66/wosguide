@@ -110,3 +110,19 @@ test("home tile descriptions fit the new pages", async () => {
   const tl = await page.locator('#homeBox a[href="#tools"]').first().textContent();
   assert.ok(!/template/i.test(tl), tl);
 });
+
+test("chat art lives with the templates", async () => {
+  const { page } = await openPage("#chat-templates");
+  assert.equal(await page.locator('section[data-v="chat-templates"] #artBox').count(), 1);
+  assert.equal(await page.locator('section[data-v="tools"] #artBox').count(), 0);
+  assert.ok((await page.locator("#artBox").textContent()).trim().length > 0, "art is drawn");
+});
+
+test("no text sends players to Tools for the SvS checklist", async () => {
+  const { readFileSync } = await import("node:fs");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  for (const s of ["Tools › SvS checklist", "SvS checklist in Tools", "Tools tab has the day-by-day checklist",
+    "Herramientas › checklist SvS", "checklist del SvS en Herramientas", "En Herramientas tienes el checklist",
+    "Araçlar › SvS listesi", "Araçlar'daki SvS", "Araçlar sekmesinde gün gün liste"])
+    assert.ok(!html.includes(s), s);
+});
