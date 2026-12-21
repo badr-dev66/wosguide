@@ -586,18 +586,23 @@ details.fj[open]{border-color:var(--fire)}
     <div class="g3" id="spIn"></div>
     <div class="g3"><label><span data-i="l_needD">Needed: days</span><input id="spD" type="number" min="0" inputmode="numeric" value="0"></label><label><span data-i="l_needH">hours</span><input id="spH" type="number" min="0" inputmode="numeric" value="0"></label><label><span data-i="l_needM">minutes</span><input id="spM" type="number" min="0" inputmode="numeric" value="0"></label></div>
     <div class="res" id="spRes"></div><p class="note" id="spNote" style="margin:0"></p></div>
+  <div class="tl" id="artBox"></div>
+</section>
+<section data-v="academy">
+  <h2 data-i="tab_academy">War Academy</h2>
   <div class="tl"><h3 data-i="h_wa">War Academy: path to T11</h3>
     <ul class="note" style="margin:0 0 6px;padding-left:18px"><li data-i="waTip1"></li><li data-i="waTip2"></li><li data-i="waTip3"></li><li data-i="waWarn"></li></ul>
     <div class="g3"><label><span data-i="l_waTroop">Troop type</span><select id="waTroop"></select></label><label><span data-i="l_waFcs">Shards I have</span><input id="waFcs" type="number" min="0" inputmode="numeric" value="0"></label><label><span data-i="l_waFcsW">Shards per week</span><input id="waFcsW" type="number" min="0" inputmode="numeric" value=""></label><label><span data-i="l_waSteel">Steel I have</span><input id="waSteel" type="number" min="0" inputmode="numeric" value="0"></label></div>
     <p class="note" style="margin:8px 0 4px" data-i="l_waLv">Your research levels</p>
     <div class="g3" id="waLv"></div>
     <div class="res" id="waRes"></div><p class="note" id="waNote" style="margin:0"></p><p class="note" id="waSrc" style="margin:0"></p></div>
-  <p><a class="btn sec" href="#svs-checklist" data-svs-jump="check">SvS prep checklist</a></p>
+</section>
+<section data-v="chat-templates">
+  <h2 data-i="tab_tpls">Chat templates</h2>
   <div class="tl"><h3 data-i="h_tpl">Message templates</h3>
     <div class="g3"><label><span data-i="l_tpl">Message</span><select id="tpSel"></select></label><label><span data-i="l_lang">Language</span><select id="tpLang"></select></label><label><span data-i="l_tag">Alliance tag</span><input id="tpTag" maxlength="6" value="ICE"></label>
     <label><span data-i="l_stateN">State</span><input id="tpState" inputmode="numeric" maxlength="5" value="1532"></label><label><span data-i="l_time">Time (UTC)</span><input id="tpTime" maxlength="12" value="19:00"></label></div>
     <textarea id="tpOut" readonly style="min-height:150px"></textarea><div class="prow"><button class="btn" type="button" id="tpCopy" data-i="copy">Copy</button><span class="lock" id="tpMsg" aria-live="polite"></span></div></div>
-  <div class="tl" id="artBox"></div>
 </section>
 
 <style>
@@ -1450,11 +1455,11 @@ function copyText(){
 
 const SITE_URL="https://wosguide.org/";
 const PRO_PRICE=["€4.99/month","4,99 €/mes"],PRO_LATER=["€10/month","10 €/mes"];
-const HIC={guia:"🧭",hoy:"📅",linea:"🗓️",datos:"👤",rally:"⚔️",bear:"🐻",foundry:"🏭",canyon:"🏜️",stats:"📊",codigos:"🎁",power:"📈",goal:"🎯",heroes:"🦸",gear:"🛡️",tropas:"🪖",gasto:"💰",tiendas:"🛒",transfer:"🧳",tools:"🧰"};
+const HIC={guia:"🧭",hoy:"📅",linea:"🗓️",datos:"👤",rally:"⚔️",bear:"🐻",foundry:"🏭",canyon:"🏜️",stats:"📊",codigos:"🎁",power:"📈",goal:"🎯",heroes:"🦸",gear:"🛡️",tropas:"🪖",gasto:"💰",tiendas:"🛒",transfer:"🧳",tools:"🧰",academy:"🏛️","chat-templates":"💬"};
 const HSD={guia:["Your march and what to upgrade","Tu marcha y qué mejorar"],hoy:["Today's events and countdowns","Eventos de hoy y cuentas atrás"],linea:["What unlocks next in your state","Qué se desbloquea en tu estado"],datos:["Your state, heroes and backup","Tu estado, héroes y copia"],
 rally:["Joiner heroes for every rally","Héroes de apoyo para cada rally"],bear:["Troop split and trap timer","Reparto de tropas y temporizador"],foundry:["Sign-ups, 4 groups and map","Inscripciones, 4 grupos y mapa"],canyon:["Sign-ups, attack, defend, support","Inscripciones, ataque, defensa, apoyo"],stats:["Weekly power, growth, inactives","Poder semanal, crecimiento, inactivos"],codigos:["Active gift codes","Códigos de regalo activos"],
 power:["Fastest ways to grow","Las formas más rápidas de crecer"],goal:["What to buy, where and when for red gear","Qué comprar, dónde y cuándo para equipo rojo"],heroes:["What every hero is for","Para qué sirve cada héroe"],gear:["Hero gear, chief gear, charms","Equipo de héroe, de jefe y amuletos"],tropas:["Counter any formation","Contra cualquier formación"],
-gasto:["Packs and events worth it","Packs y eventos que valen la pena"],tiendas:["What to buy in each shop","Qué comprar en cada tienda"],transfer:["Passes and cheapest packs","Pases y packs más baratos"],tools:["Calculators and templates","Calculadoras y plantillas"]};
+gasto:["Packs and events worth it","Packs y eventos que valen la pena"],tiendas:["What to buy in each shop","Qué comprar en cada tienda"],transfer:["Passes and cheapest packs","Pases y packs más baratos"],tools:["Hero shard and speedup calculators","Calculadoras de fragmentos y aceleradores","Kahraman parçası ve hızlandırıcı hesaplayıcıları"],academy:["Shards, Steel and time to unlock T11","Fragmentos, acero y tiempo para desbloquear T11","T11'i açmak için parça, çelik ve süre"]};
 /* ===== Install on home screen (wosguide.org only) ===== */
 let instEvt=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEvt=e;if((location.hash.slice(1)||"home")==="home"&&document.getElementById("homeBox"))rHome()});
@@ -1529,6 +1534,7 @@ const SEARCH=[
  {v:"home",k:"home start inicio ana sayfa baslangic portada empezar wos giris",d:["Your state at a glance, with shortcuts","Tu estado de un vistazo, con atajos","Eyaletine hızlı bakış ve kısayollar"]},
  {v:"hoy",k:"today events schedule daily reset hoy eventos horario bugun etkinlik program evento calendario agenda diario etkinlikler takvim gunluk",d:["Today's events and your alliance schedule","Eventos de hoy y el horario de tu alianza","Bugünün etkinlikleri ve ittifak programın"]},
  {v:"guia",k:"guide march upgrade generation gen tips guia marcha mejorar generacion consejos rehber yuruyus nesil priority principiante ipuclari tavsiye tavsiyeler yukseltme",d:["Your march and what to upgrade first","Tu marcha y qué mejorar primero","Yürüyüşün ve önce neyi geliştirmen gerektiği"]},
+ {v:"academy",k:"war academy helios t11 fcs fire crystal shards steel research path academia guerra fragmentos acero investigacion savas akademisi ates kristali parcalari celik arastirma",d:["Shards, Steel and time to unlock T11","Fragmentos, acero y tiempo para desbloquear T11","T11'i açmak için parça, çelik ve süre"]},
  {v:"linea",k:"timeline generation gen pets war academy t11 helios state age linea tiempo calendario mascotas academia zaman cizelgesi nesil evcil akademi unlock schedule generaciones guerra jenerasyon pet savas akademisi",d:["When each generation, pet and feature unlocks in your state","Cuándo llega cada generación, mascota y función a tu estado","Eyaletinde nesillerin, evcil hayvanların ve özelliklerin açılış zamanı"]},
  {v:"datos",k:"my data state day backup restore settings mis datos estado dia copia restaurar verilerim eyalet gun yedek export import servidor perfil cuenta server sunucu hesabim",d:["Your state number, state day and backups","Tu número de estado, día del estado y copias de seguridad","Eyalet numaran, eyalet günü ve yedekler"]},
  {v:"foundry",k:"foundry battle sign up groups call-up fundicion grupos inscripcion dokumhane grup kayit register legion evento lejyon savasi",d:["Foundry sign-ups, 4 groups and the battle plan","Inscripciones de Foundry, 4 grupos y plan de batalla","Foundry kayıtları, 4 grup ve savaş planı"]},
@@ -1547,15 +1553,14 @@ const SEARCH=[
  {v:"tiendas",k:"shops shop buy store tiendas tienda comprar dukkan magaza satin al arena mystery priority mercado alianza magazalar ittifak almali",d:["What to buy in each shop, in order","Qué comprar en cada tienda, en orden","Her dükkânda sırayla ne alınır"]},
  {v:"transfer",k:"transfer state move migrate transferencia traslado tasima migration passes tickets cambiar migrar migracion pase transferi goc degistirme bileti tasinma",d:["State transfer groups and who can move","Grupos de transferencia de estado y quién puede migrar","Eyalet transfer grupları ve kimler transfer olabilir"]},
  {v:"chat-templates",k:"chat templates messages copy plantillas mensajes copiar sohbet sablon mesaj kopyala alliance mail announcement anuncios texto pegar sablonlari hazir duyuru yapistir",d:["Messages ready to copy into alliance chat","Mensajes listos para copiar en el chat de la alianza","İttifak sohbetine kopyalamaya hazır mesajlar"]},
- {v:"tools",k:"tools calculator shards speedups templates chat herramientas calculadora fragmentos aceleradores plantillas araclar hesaplayici parca hizlandirici sablon calculadoras shard speedup hizlandirma",d:["Hero shards, speedups and message templates","Fragmentos de héroe, aceleradores y plantillas","Kahraman parçaları, hızlandırıcılar ve mesaj şablonları"]},
+ {v:"tools",k:"tools calculator shards speedups herramientas calculadora fragmentos aceleradores araclar hesaplayici parca hizlandirici calculadoras shard speedup hizlandirma",d:["Hero shard and speedup calculators","Calculadoras de fragmentos de héroe y aceleradores","Kahraman parçası ve hızlandırıcı hesaplayıcıları"]},
  {v:"gasto",h:"h_upg",k:"fc rfc fire crystal refined furnace upgrade planner cristal fuego refinado horno mejoras ates kristali rafine firin gelistirme",d:["Fire Crystals you still need for your Furnace goal","Cristales de fuego que te faltan para tu meta de horno","Fırın hedefin için gereken Ateş Kristalleri"]},
  {v:"gasto",h:"h_pack",k:"pack value worth price money paquete valor precio vale paket deger fiyat bundle deal",d:["Check if a pack is worth its price","Comprueba si un pack vale lo que cuesta","Bir paketin fiyatına değip değmediğini kontrol et"]},
  {v:"tools",h:"h_shard",k:"shards hero stars fragmentos estrellas parca yildiz mythic calculator",d:["Hero shards you need for the next stars","Fragmentos que necesitas para las siguientes estrellas","Sonraki yıldızlar için gereken kahraman parçaları"]},
  {v:"tools",h:"h_speed",k:"speedups speed ups time days aceleradores tiempo hizlandirici sure calculator hours",d:["Add up your speedups in days and hours","Suma tus aceleradores en días y horas","Hızlandırıcılarını gün ve saat olarak topla"]},
  {v:"svs",h:"h_svsp",k:"svs points score prep day puntos dia puan gun preparation planner calculator",d:["Plan your SvS prep-day points","Planifica tus puntos de los días de preparación de SvS","SvS hazırlık aşaması puanlarını planla"]},
  {v:"rally",h:"h_rost",k:"roster rosters saved share code lista guardada compartir kadro kayitli paylas lineup import export",d:["Saved rally rosters and share codes","Listas de rally guardadas y códigos para compartir","Kayıtlı ralli kadroları ve paylaşım kodları"]},
- {v:"tropas",h:"h_rules",k:"rules always formation reglas siempre kurallar her zaman troops ratio basics",d:["Formation rules that always apply","Reglas de formación que siempre se aplican","Her zaman geçerli diziliş kuralları"]},
- {v:"tools",h:"h_wa",k:"war academy helios t11 fcs fire crystal shards steel research path academia guerra fragmentos acero investigacion savas akademisi ates kristali parcalari celik arastirma",d:["Shards, Steel and time to unlock T11","Fragmentos, acero y tiempo para desbloquear T11","T11'i açmak için parça, çelik ve süre"]}
+ {v:"tropas",h:"h_rules",k:"rules always formation reglas siempre kurallar her zaman troops ratio basics",d:["Formation rules that always apply","Reglas de formación que siempre se aplican","Her zaman geçerli diziliş kuralları"]}
 ];
 const fold=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i");
 const tabName=v=>(document.querySelector(`.tabs a[data-v="${v}"]`)?.textContent||v).trim();
@@ -2120,15 +2125,19 @@ function rTools(){
   const sel=(id,opts,v)=>{const e=document.getElementById(id);e.innerHTML=opts.map(([val,l])=>`<option value="${val}"${String(val)===String(v)?" selected":""}>${l}</option>`).join("")};
   const keep=id=>{const e=document.getElementById(id);return e&&e.value!==""?e.value:null};
   sel("shOwn",[["1",T("yes")],["0",T("no")]],keep("shOwn")??"1");
-  rWa();
   sel("shStar",[0,1,2,3,4].map(x=>[x,x+"★"]),keep("shStar")??"2");
   sel("shTier",[0,1,2,3,4,5].map(x=>[x,x+"/6"]),keep("shTier")??"0");
   sel("shTarget",[1,2,3,4,5].map(x=>[x,x+"★"]),keep("shTarget")??"4");
   const sp=document.getElementById("spIn");if(!sp.children.length)sp.innerHTML=SPD.map(([v,l],i)=>`<label><span>${l}</span><input id="sp${i}" type="number" min="0" inputmode="numeric" value="${[0,20,0,0,6,10,2,1,1][i]}"></label>`).join("");
   shCalc();spCalc();
+  rArt();
+}
+function rTpls(){
+  const sel=(id,opts,v)=>{const e=document.getElementById(id);e.innerHTML=opts.map(([val,l])=>`<option value="${val}"${String(val)===String(v)?" selected":""}>${l}</option>`).join("")};
+  const keep=id=>{const e=document.getElementById(id);return e&&e.value!==""?e.value:null};
   sel("tpSel",Object.keys(TPL).map(k=>[k,T("tp_"+k)+(TPL[k].pro&&!isPro()?" (Pro)":"")]),keep("tpSel")??"recruit");
   sel("tpLang",Object.entries(TPL_L),keep("tpLang")??lang);
-  tpRender();rArt();
+  tpRender();
 }
 function tpRender(){
   const k=document.getElementById("tpSel").value,l=document.getElementById("tpLang").value,t=TPL[k],msg=document.getElementById("tpMsg"),out=document.getElementById("tpOut");
@@ -2202,7 +2211,7 @@ const TLM=[[24,["Strongholds on the map","Fortalezas en el mapa"]],[53,["Sunfire
 [80,["SvS (State of Power) and King of Icefield","SvS (State of Power) y King of Icefield"],["Start saving speedups about 3 weeks before. See the SvS checklist in Tools.","Empieza a guardar aceleradores unas 3 semanas antes. Mira el checklist del SvS en Herramientas."]],
 [90,["Pets Gen 2: Titan Roc, Giant Tapir","Mascotas Gen 2: Titan Roc, tapir gigante"]],[140,["Pets Gen 3: Snow Leopard, Giant Elk","Mascotas Gen 3: leopardo de las nieves, alce gigante"]],
 [150,["Fire Crystal 4–5 and Crystal Laboratory","Cristal de fuego 4–5 y laboratorio de cristal"]],[180,["Red (Legendary) chief gear, Enhancement Material Exchange","Equipo de jefe rojo (legendario) e intercambio de materiales"],["Bank Design Plans and Lunar Amber. See Gear › Endgame.","Guarda planos de diseño y ámbar lunar. Mira Equipo › Nivel alto."]],
-[200,["Pets Gen 4: Cave Lion, Snow Ape","Mascotas Gen 4: león de las cavernas, simio de las nieves"]],[220,["War Academy and T11 Helios troops","Academia de guerra y tropas T11 Helios"],["Save Fire Crystal Shards for War Academy research.","Guarda fragmentos de cristal de fuego para la academia."],"#tools~h_wa"],
+[200,["Pets Gen 4: Cave Lion, Snow Ape","Mascotas Gen 4: león de las cavernas, simio de las nieves"]],[220,["War Academy and T11 Helios troops","Academia de guerra y tropas T11 Helios"],["Save Fire Crystal Shards for War Academy research.","Guarda fragmentos de cristal de fuego para la academia."],"#academy"],
 [280,["Pets Gen 5: Iron Rhino, Saber-tooth Tiger","Mascotas Gen 5: rinoceronte de hierro, tigre dientes de sable"]],[330,["Fire Crystal 6–8 and Refined Fire Crystals","Cristal de fuego 6–8 y cristales refinados"]],[370,["New pets: Frost Gorilla, Mammoth","Mascotas nuevas: gorila de escarcha, mamut"]],[450,["New pet: Frostscale Chameleon","Mascota nueva: camaleón de escamas de escarcha"]],[680,["Flame Tech and T12 troops","Tecnología de llama y tropas T12"],["Save Fire Crystal Shards and research speedups.","Guarda fragmentos de cristal de fuego y aceleradores de investigación."]],
 [440,["Charms level 16 and Charm Exchange Shop","Amuletos nivel 16 y tienda de intercambio de amuletos"]],[500,["Fire Crystal 9–10","Cristal de fuego 9–10"]],[600,["Legendary T4 gear","Equipo legendario T4"]]];
 function tlList(){const a=TLM.map(([d,t,tip,h])=>({d,t:L(t),tip:tip?L(tip):"",h}));
@@ -2960,29 +2969,29 @@ function rGoal(){const box=document.getElementById("goalBox");if(!box)return;con
 
 
 const GRP=[["start","🏠",["Start","Inicio"]],["ally","⚔️",["Alliance & events","Alianza y eventos"]],["grow","📈",["Grow","Crecer"]],["spend","🧰",["Spend & tools","Gasto y herramientas"]]];
-const VIEWS=["home","guia","hoy","linea","codigos","rally","bear","foundry","canyon","svs","stats","power","goal","transfer","tropas","gasto","tiendas","heroes","gear","tools","datos"];
-const RENDER={svs:rSvsPage,stats:rStats,canyon:rCanyon,power:rPower,goal:rGoal,transfer:()=>{rTgroups();rTransfer()},bear:rBear,linea:rLinea,gear:rGear,gasto:rGasto,hoy:rHoy,codigos:rCodes,foundry:rFoundry,tools:rTools,home:rHome,guia:rGuia,datos:rDatos,tropas:rTropas,rally:rRally,tiendas:rTiendas,heroes:rHeroes};
+const VIEWS=["home","guia","hoy","linea","codigos","rally","bear","foundry","canyon","svs","stats","power","goal","transfer","tropas","gasto","tiendas","heroes","gear","tools","datos","academy","chat-templates"];
+const RENDER={svs:rSvsPage,stats:rStats,canyon:rCanyon,power:rPower,goal:rGoal,transfer:()=>{rTgroups();rTransfer()},bear:rBear,linea:rLinea,gear:rGear,gasto:rGasto,hoy:rHoy,codigos:rCodes,foundry:rFoundry,tools:rTools,academy:rWa,"chat-templates":rTpls,home:rHome,guia:rGuia,datos:rDatos,tropas:rTropas,rally:rRally,tiendas:rTiendas,heroes:rHeroes};
 function gcCount(){try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:"/"+(location.hash.slice(1).split("=")[0]||"home"),title:document.title})}catch(e){}}
 function route(){
   const stm=/^#st=(\d{1,6})\.(\d{4}-\d{2}-\d{2})$/.exec(location.hash);if(stm){VIEWST={estado:stm[1],open:stm[2]};history.replaceState(null,"","#linea")}
   if(location.hash==="#fjoin"){fjOpen=true;history.replaceState(null,"","#foundry")}
   if(location.hash==="#cjoin"){cjOpen=true;history.replaceState(null,"","#canyon")}
   rCodeAlert();
+  if(location.hash==="#tools~h_wa")history.replaceState(null,"","#academy");
   const requested=location.hash.slice(1);
   const svsPane=({"svs-budget":"svBudget","svs-points":"svsPointsCard","svs-checklist":"svsCheckCard"})[requested];
-  const chatTemplatesRoute=requested==="chat-templates";
   const sec=/^(\w+)~(\w+)$/.exec(requested),secV=sec&&VIEWS.includes(sec[1])?sec[1]:null; // #view~headingKey opens a section inside a tab
-  const v=secV||(svsPane?"svs":chatTemplatesRoute?"tools":VIEWS.includes(requested)?requested:"home");
-  const navView=chatTemplatesRoute?requested:v;
+  const v=secV||(svsPane?"svs":VIEWS.includes(requested)?requested:"home");
+  const navView=v;
   document.querySelectorAll("section[data-v]").forEach(s=>s.classList.toggle("on",s.dataset.v===v));
   document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.v===navView)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   const cg=(document.querySelector(`.tabs a[data-v="${navView}"]`)||{}).dataset?.g||"start";
   document.querySelectorAll(".tabs a").forEach(a=>{a.hidden=a.dataset.g!==cg});
   document.getElementById("grps").innerHTML=GRP.map(([g,ic,n])=>{const f=document.querySelector(`.tabs a[data-g="${g}"]`).dataset.v;return `<a href="#${g===cg?navView:f}" aria-current="${g===cg}"><i aria-hidden="true">${ic}</i><span>${L(n)}</span></a>`}).join("");
   rStatic();rSearchLang();rSum();RENDER[v]();
-  if(svsPane||chatTemplatesRoute||secV)requestAnimationFrame(()=>{
+  if(svsPane||secV)requestAnimationFrame(()=>{
     const head=secV&&document.querySelector(`section[data-v="${secV}"] [data-i="${sec[2]}"]`);
-    const target=secV?(head?.closest(".tl")||head):svsPane?document.getElementById(svsPane):document.querySelector('section[data-v="tools"] [data-i="h_tpl"]')?.closest(".tl");
+    const target=secV?(head?.closest(".tl")||head):document.getElementById(svsPane);
     target?.scrollIntoView({block:"start"});
   });
 }

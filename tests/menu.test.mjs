@@ -51,3 +51,62 @@ test("every menu link has a name in every language", async () => {
     for (const n of names) assert.ok(n && n !== "undefined", `${l}: ${JSON.stringify(names)}`);
   }
 });
+
+test("old links still work", async () => {
+  const { page, errors } = await openPage("#tools~h_wa");
+  await onView(page, "academy");
+  await page.waitForFunction(() => location.hash === "#academy");
+  assert.ok(await page.locator("#waRes").isVisible());
+  await page.evaluate(() => { location.hash = "#chat-templates"; });
+  await onView(page, "chat-templates");
+  assert.ok(await page.locator("#tpOut").isVisible());
+  assert.deepEqual(errors, []);
+});
+
+test("home tiles", async () => {
+  const { page } = await openPage("#home");
+  for (const h of ["#academy", "#chat-templates"])
+    assert.ok(await page.locator(`#homeBox a[href="${h}"]`).count() > 0, h);
+});
+
+test("search opens the new pages", async () => {
+  const { page } = await openPage();
+  for (const [q, v] of [["war academy", "academy"], ["chat templates", "chat-templates"]]) {
+    await page.fill("#q", q);
+    await page.press("#q", "Enter");
+    await onView(page, v);
+  }
+});
+
+test("new pages in three languages", async () => {
+  const { page, errors } = await openPage("#academy");
+  for (const [l, t] of [["es", "Academia de Guerra"], ["tr", "Savaş Akademisi"]]) {
+    await page.click(`[data-lang="${l}"]`);
+    assert.equal((await page.locator('section[data-v="academy"] h2').textContent()).trim(), t);
+  }
+  await page.evaluate(() => { location.hash = "#chat-templates"; });
+  await onView(page, "chat-templates");
+  assert.deepEqual(errors, []);
+});
+
+test("Tools keeps only the calculators", async () => {
+  const { page } = await openPage("#tools");
+  for (const sel of ["#waRes", "#tpOut", "[data-svs-jump]"])
+    assert.equal(await page.locator(`section[data-v="tools"] ${sel}`).count(), 0, sel);
+  assert.ok(await page.locator('section[data-v="tools"] #shRes').count() === 1);
+});
+
+test("Tools search result no longer mentions templates", async () => {
+  const { page } = await openPage();
+  await page.fill("#q", "tools");
+  const d = await page.locator("#qList li").first().locator("span").textContent();
+  assert.ok(!/template/i.test(d), d);
+});
+
+test("home tile descriptions fit the new pages", async () => {
+  const { page } = await openPage("#home");
+  const wa = await page.locator('#homeBox a[href="#academy"]').first().textContent();
+  assert.ok(/shards/i.test(wa), wa);
+  const tl = await page.locator('#homeBox a[href="#tools"]').first().textContent();
+  assert.ok(!/template/i.test(tl), tl);
+});
