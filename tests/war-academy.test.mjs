@@ -179,3 +179,11 @@ test("restore from backup", async () => {
   await fresh.waitForSelector("#waRes");
   assert.equal(await lvBox(fresh, "flame_squad").inputValue(), "5");
 });
+
+test("Timeline links to the planner", async () => {
+  const { page } = await openPage("#linea");
+  const a = page.locator('#lineBox a[href="#tools~h_wa"]');
+  assert.ok(await a.count() > 0, "day-220 tip links to the planner");
+  await a.first().click();
+  await page.waitForSelector("#waRes");
+});
