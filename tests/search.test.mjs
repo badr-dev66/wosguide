@@ -180,3 +180,25 @@ test("result count is announced", async () => {
   await page.fill("#q", "bear");
   assert.match(await page.textContent("#qMsg"), /^\d+ results?$/);
 });
+
+test("tapping the menu instead of a result closes the list", async () => {
+  const { page } = await openPage();
+  await page.fill("#q", "gift");
+  await page.locator("#grps a").nth(1).click();
+  await page.waitForFunction(() => location.hash !== "");
+  await settle(page);
+  assert.equal(await page.inputValue("#q"), "");
+  assert.equal(await page.locator("#qList").isHidden(), true);
+});
+
+test('"fc" puts the Upgrade planner first', async () => {
+  const { page } = await openPage();
+  await page.fill("#q", "fc");
+  assert.equal(await firstName(page), "Upgrade planner");
+});
+
+test("several words match when each one matches", async () => {
+  const { page } = await openPage();
+  await page.fill("#q", "fire crystal planner");
+  assert.equal(await firstName(page), "Upgrade planner");
+});

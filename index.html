@@ -1542,11 +1542,13 @@ const SEARCH=[
 const fold=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i");
 const tabName=v=>(document.querySelector(`.tabs a[data-v="${v}"]`)?.textContent||v).trim();
 const srchName=e=>e.h?(document.querySelector(`section[data-v="${e.v}"] [data-i="${e.h}"]`)?.textContent||"").trim():tabName(e.v);
-// Up to 6 matches: name contains the text, else a keyword starts with it, else the description contains it.
+// Up to 6 matches. Every word typed must match: 3 if the name contains it, 2 if a keyword starts with it, 1 if the
+// description contains it. An entry scores its weakest word; on a tie a section beats its tab, then index order.
 function searchFind(q){
-  const f=fold(q).trim();if(!f)return [];
-  return SEARCH.map((e,i)=>{const name=srchName(e),sc=fold(name).includes(f)?3:(" "+fold(e.k)).includes(" "+f)?2:fold(L(e.d)).includes(f)?1:0;
-    return {e,name,hash:"#"+e.v+(e.h?"~"+e.h:""),sc,i}}).filter(r=>r.sc).sort((a,b)=>b.sc-a.sc||a.i-b.i).slice(0,6);
+  const words=fold(q).trim().split(/\s+/).filter(Boolean);if(!words.length)return [];
+  return SEARCH.map((e,i)=>{const name=srchName(e),n=fold(name),k=" "+fold(e.k),d=fold(L(e.d));
+    const sc=Math.min(...words.map(w=>n.includes(w)?3:k.includes(" "+w)?2:d.includes(w)?1:0));
+    return {e,name,hash:"#"+e.v+(e.h?"~"+e.h:""),sc,i}}).filter(r=>r.sc).sort((a,b)=>b.sc-a.sc||!!b.e.h-!!a.e.h||a.i-b.i).slice(0,6);
 }
 let qRes=[],qAct=-1;
 function rSearchLang(){const q=document.getElementById("q"),ph=L(["Search tools…","Buscar herramientas…","Araç ara…"]);q.placeholder=ph;q.setAttribute("aria-label",ph);rSearch()}
@@ -2922,7 +2924,7 @@ function route(){
     target?.scrollIntoView({block:"start"});
   });
 }
-window.addEventListener("hashchange",()=>{route();gcCount();window.scrollTo(0,0)});
+window.addEventListener("hashchange",()=>{document.getElementById("q").value="";route();gcCount();window.scrollTo(0,0)});
 
 
 document.querySelector(".lang").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lang=b.dataset.lang;S.lang=lang;store();route()});
