@@ -80,3 +80,44 @@ test("Escape closes the list", async () => {
   assert.equal(await page.getAttribute("#q", "aria-expanded"), "false");
 });
 
+
+const inView = (page, sel) => page.evaluate(s => {
+  const r = document.querySelector(s).getBoundingClientRect();
+  return r.top >= 0 && r.top < innerHeight;
+}, sel);
+const settle = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+
+async function chooseUpgradePlanner(page) {
+  await page.fill("#q", "upgrade");
+  await page.locator("#qList li", { has: page.locator("b", { hasText: "Upgrade planner" }) }).click();
+  await settle(page);
+}
+
+test('"fc" finds the Upgrade planner', async () => {
+  const { page } = await openPage();
+  await page.fill("#q", "fc");
+  assert.ok((await names(page)).includes("Upgrade planner"), (await names(page)).join(", "));
+});
+
+test("choosing a section result scrolls to it", async () => {
+  const { page } = await openPage();
+  await chooseUpgradePlanner(page);
+  assert.equal(await page.locator('section[data-v="gasto"]').getAttribute("class"), "on");
+  assert.ok(await inView(page, '[data-i="h_upg"]'));
+});
+
+test("choosing it again from the same tab still scrolls", async () => {
+  const { page } = await openPage();
+  await chooseUpgradePlanner(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  assert.ok(!(await inView(page, '[data-i="h_upg"]')), "planner should start out of view");
+  await chooseUpgradePlanner(page);
+  assert.ok(await inView(page, '[data-i="h_upg"]'));
+});
+
+test("old #chat-templates link still works", async () => {
+  const { page } = await openPage("#chat-templates");
+  await settle(page);
+  assert.equal(await page.locator('section[data-v="tools"]').getAttribute("class"), "on");
+  assert.ok(await inView(page, '[data-i="h_tpl"]'));
+});

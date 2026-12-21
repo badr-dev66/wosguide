@@ -1529,7 +1529,15 @@ const SEARCH=[
  {v:"gasto",k:"spend smart pack value money fc rfc fire crystal refined furnace gasta gastar paquete cristal fuego harcama paket ates kristali",d:["Pack value, Fire Crystal upgrade planner and SvS spending","Valor de packs, mejoras con cristal de fuego y gasto en SvS","Paket değeri, Ateş Kristali planlayıcı ve SvS harcaması"]},
  {v:"tiendas",k:"shops shop buy store tiendas tienda comprar dukkan magaza satin al",d:["What to buy in each shop, in order","Qué comprar en cada tienda, en orden","Her dükkânda sırayla ne alınır"]},
  {v:"transfer",k:"transfer state move migrate transferencia traslado transfer tasima",d:["State transfer groups and who can move","Grupos de transferencia de estado y quién puede mudarse","Eyalet transfer grupları ve kimlerin taşınabileceği"]},
- {v:"tools",k:"tools calculator shards speedups templates chat herramientas calculadora fragmentos aceleradores plantillas araclar hesaplayici parca hizlandirici sablon",d:["Hero shards, speedups and message templates","Fragmentos de héroe, aceleradores y plantillas","Kahraman parçaları, hızlandırıcılar ve mesaj şablonları"]}
+ {v:"chat-templates",k:"chat templates messages copy plantillas mensajes copiar sohbet sablon mesaj kopyala",d:["Messages ready to copy into alliance chat","Mensajes listos para copiar en el chat de la alianza","İttifak sohbetine kopyalamaya hazır mesajlar"]},
+ {v:"tools",k:"tools calculator shards speedups templates chat herramientas calculadora fragmentos aceleradores plantillas araclar hesaplayici parca hizlandirici sablon",d:["Hero shards, speedups and message templates","Fragmentos de héroe, aceleradores y plantillas","Kahraman parçaları, hızlandırıcılar ve mesaj şablonları"]},
+ {v:"gasto",h:"h_upg",k:"fc rfc fire crystal refined furnace upgrade planner cristal fuego refinado horno mejoras ates kristali rafine firin gelistirme",d:["Fire Crystals you still need for your Furnace goal","Cristales de fuego que te faltan para tu meta de horno","Fırın hedefin için gereken Ateş Kristalleri"]},
+ {v:"gasto",h:"h_pack",k:"pack value worth price money paquete valor precio vale paket deger fiyat",d:["Check if a pack is worth its price","Comprueba si un pack vale lo que cuesta","Bir paketin fiyatına değip değmediğini kontrol et"]},
+ {v:"tools",h:"h_shard",k:"shards hero shards stars fragmentos estrellas parca yildiz",d:["Hero shards you need for the next stars","Fragmentos que necesitas para las siguientes estrellas","Sonraki yıldızlar için gereken kahraman parçaları"]},
+ {v:"tools",h:"h_speed",k:"speedups speed ups time days aceleradores tiempo hizlandirici sure",d:["Add up your speedups in days and hours","Suma tus aceleradores en días y horas","Hızlandırıcılarını gün ve saat olarak topla"]},
+ {v:"svs",h:"h_svsp",k:"svs points score prep day puntos dia puan gun",d:["Plan your SvS prep-day points","Planifica tus puntos de los días de preparación de SvS","SvS hazırlık günü puanlarını planla"]},
+ {v:"rally",h:"h_rost",k:"roster rosters saved share code lista guardada codigo kadro kayitli kod",d:["Saved rally rosters and share codes","Listas de rally guardadas y códigos para compartir","Kayıtlı ralli kadroları ve paylaşım kodları"]},
+ {v:"tropas",h:"h_rules",k:"rules always formation reglas siempre kurallar her zaman",d:["Formation rules that always apply","Reglas de formación que siempre se cumplen","Her zaman geçerli diziliş kuralları"]}
 ];
 const fold=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i");
 const tabName=v=>(document.querySelector(`.tabs a[data-v="${v}"]`)?.textContent||v).trim();
@@ -1548,7 +1556,7 @@ function rSearch(){
   ul.hidden=!qRes.length;q.setAttribute("aria-expanded",String(qRes.length>0));
   m.textContent=!t.trim()||qRes.length?"":L([`No results for “${t}”`,`Sin resultados para «${t}»`,`“${t}” için sonuç yok`]);
 }
-function searchGo(hash){const q=document.getElementById("q");q.value="";rSearch();location.hash=hash}
+function searchGo(hash){const q=document.getElementById("q");q.value="";rSearch();if(location.hash===hash)route();else location.hash=hash}
 document.getElementById("q").addEventListener("input",rSearch);
 document.getElementById("q").addEventListener("keydown",e=>{
   if(e.key==="Enter"&&qRes.length){e.preventDefault();searchGo(qRes[0].hash)}
@@ -2888,7 +2896,8 @@ function route(){
   const requested=location.hash.slice(1);
   const svsPane=({"svs-budget":"svBudget","svs-points":"svsPointsCard","svs-checklist":"svsCheckCard"})[requested];
   const chatTemplatesRoute=requested==="chat-templates";
-  const v=svsPane?"svs":chatTemplatesRoute?"tools":VIEWS.includes(requested)?requested:"home";
+  const sec=/^(\w+)~(\w+)$/.exec(requested),secV=sec&&VIEWS.includes(sec[1])?sec[1]:null; // #view~headingKey opens a section inside a tab
+  const v=secV||(svsPane?"svs":chatTemplatesRoute?"tools":VIEWS.includes(requested)?requested:"home");
   const navView=chatTemplatesRoute?requested:v;
   document.querySelectorAll("section[data-v]").forEach(s=>s.classList.toggle("on",s.dataset.v===v));
   document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.v===navView)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
@@ -2896,8 +2905,9 @@ function route(){
   document.querySelectorAll(".tabs a").forEach(a=>{a.hidden=a.dataset.g!==cg});
   document.getElementById("grps").innerHTML=GRP.map(([g,ic,n])=>{const f=document.querySelector(`.tabs a[data-g="${g}"]`).dataset.v;return `<a href="#${g===cg?navView:f}" aria-current="${g===cg}"><i aria-hidden="true">${ic}</i><span>${L(n)}</span></a>`}).join("");
   rStatic();rSum();RENDER[v]();
-  if(svsPane||chatTemplatesRoute)requestAnimationFrame(()=>{
-    const target=svsPane?document.getElementById(svsPane):document.querySelector('section[data-v="tools"] [data-i="h_tpl"]')?.closest(".tl");
+  if(svsPane||chatTemplatesRoute||secV)requestAnimationFrame(()=>{
+    const head=secV&&document.querySelector(`section[data-v="${secV}"] [data-i="${sec[2]}"]`);
+    const target=secV?(head?.closest(".tl")||head):svsPane?document.getElementById(svsPane):document.querySelector('section[data-v="tools"] [data-i="h_tpl"]')?.closest(".tl");
     target?.scrollIntoView({block:"start"});
   });
 }
