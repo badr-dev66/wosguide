@@ -51,7 +51,7 @@ let server, base, browser;
 before(async () => { ({ server, base } = await startSite()); browser = await chromium.launch(); });
 after(async () => { await browser?.close(); server?.close(); });
 
-async function openPage(hash = "#tools") {
+async function openPage(hash = "#academy") {
   const ctx = await browser.newContext({ serviceWorkers: "block" });
   await ctx.route(u => !u.href.startsWith(base), r => r.abort());
   const page = await ctx.newPage();
@@ -59,7 +59,7 @@ async function openPage(hash = "#tools") {
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   await page.goto(base + hash);
-  if (hash === "#tools") await page.waitForSelector("#waRes");
+  if (hash === "#academy") await page.waitForSelector("#waRes");
   return { page, errors };
 }
 
@@ -175,14 +175,14 @@ test("restore from backup", async () => {
   const fresh = (await openPage("#datos")).page;
   await fresh.fill("#bkIn", code);
   await Promise.all([fresh.waitForEvent("load"), fresh.click("#bkLoad")]);
-  await fresh.evaluate(() => { location.hash = "#tools"; });
+  await fresh.evaluate(() => { location.hash = "#academy"; });
   await fresh.waitForSelector("#waRes");
   assert.equal(await lvBox(fresh, "flame_squad").inputValue(), "5");
 });
 
 test("Timeline links to the planner", async () => {
   const { page } = await openPage("#linea");
-  const a = page.locator('#lineBox a[href="#tools~h_wa"]');
+  const a = page.locator('#lineBox a[href="#academy"]');
   assert.ok(await a.count() > 0, "day-220 tip links to the planner");
   await a.first().click();
   await page.waitForSelector("#waRes");
@@ -198,10 +198,12 @@ test("a saved level named like a built-in does not break the Tools tab", async (
   page.setDefaultTimeout(5000);
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
-  await page.goto(base + "#tools");
+  await page.goto(base + "#academy");
   await page.waitForSelector("#waRes");
   assert.deepEqual(errors, []);
-  assert.ok(await page.locator("#shStar option").count() > 0, "shard calculator still filled");
+  await page.evaluate(() => { location.hash = "#tools"; });
+  await page.waitForFunction(() => document.querySelectorAll("#shStar option").length > 0);
+  assert.deepEqual(errors, []);
   assert.equal(await lvBox(page, "flame_squad").inputValue(), "3");
 });
 

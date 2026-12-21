@@ -118,7 +118,7 @@ test("choosing it again from the same tab still scrolls", async () => {
 test("old #chat-templates link still works", async () => {
   const { page } = await openPage("#chat-templates");
   await settle(page);
-  assert.equal(await page.locator('section[data-v="tools"]').getAttribute("class"), "on");
+  assert.equal(await page.locator('section[data-v="chat-templates"]').getAttribute("class"), "on");
   assert.ok(await inView(page, '[data-i="h_tpl"]'));
 });
 
@@ -223,8 +223,8 @@ test("War Academy words find the path to T11 planner", async () => {
   const { page } = await openPage();
   for (const q of ["war academy", "helios", "t11", "academia guerra", "savas akademisi"]) {
     await page.fill("#q", q);
-    assert.equal(await firstName(page), "War Academy: path to T11", q);
+    assert.equal(await firstName(page), "War Academy", q);
   }
   await page.press("#q", "Enter");
-  await page.waitForFunction(() => location.hash === "#tools~h_wa");
+  await page.waitForFunction(() => location.hash === "#academy");
 });
