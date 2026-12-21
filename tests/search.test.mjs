@@ -121,3 +121,35 @@ test("old #chat-templates link still works", async () => {
   assert.equal(await page.locator('section[data-v="tools"]').getAttribute("class"), "on");
   assert.ok(await inView(page, '[data-i="h_tpl"]'));
 });
+
+// Same folding rule as the page: lower case, no accents, dotless ı as i.
+const fold = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i");
+
+test("Spanish search ignores accents", async () => {
+  const { page } = await openPage();
+  await page.click('[data-lang="es"]');
+  await page.fill("#q", "heroes");
+  assert.ok((await names(page)).includes("Héroes"), (await names(page)).join(", "));
+});
+
+test("Turkish search ignores Turkish letters", async () => {
+  const { page } = await openPage();
+  await page.click('[data-lang="tr"]');
+  const label = (await page.textContent('.tabs a[data-v="bear"]')).trim();
+  await page.fill("#q", fold(label));
+  assert.equal(await firstName(page), label);
+});
+
+test("switching language updates open results", async () => {
+  const { page } = await openPage();
+  await page.fill("#q", "bear");
+  await page.click('[data-lang="es"]');
+  assert.equal(await firstName(page), "Caza del oso");
+});
+
+test("placeholder is translated", async () => {
+  const { page } = await openPage();
+  await page.click('[data-lang="es"]');
+  assert.equal(await page.getAttribute("#q", "placeholder"), "Buscar herramientas…");
+  assert.equal(await page.getAttribute("#q", "aria-label"), "Buscar herramientas…");
+});

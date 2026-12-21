@@ -1549,6 +1549,7 @@ function searchFind(q){
     return {e,name,hash:"#"+e.v+(e.h?"~"+e.h:""),sc,i}}).filter(r=>r.sc).sort((a,b)=>b.sc-a.sc||a.i-b.i).slice(0,6);
 }
 let qRes=[];
+function rSearchLang(){const q=document.getElementById("q"),ph=L(["Search tools…","Buscar herramientas…","Araç ara…"]);q.placeholder=ph;q.setAttribute("aria-label",ph);rSearch()}
 function rSearch(){
   const q=document.getElementById("q"),ul=document.getElementById("qList"),m=document.getElementById("qMsg"),t=q.value;
   qRes=searchFind(t);
@@ -2904,7 +2905,7 @@ function route(){
   const cg=(document.querySelector(`.tabs a[data-v="${navView}"]`)||{}).dataset?.g||"start";
   document.querySelectorAll(".tabs a").forEach(a=>{a.hidden=a.dataset.g!==cg});
   document.getElementById("grps").innerHTML=GRP.map(([g,ic,n])=>{const f=document.querySelector(`.tabs a[data-g="${g}"]`).dataset.v;return `<a href="#${g===cg?navView:f}" aria-current="${g===cg}"><i aria-hidden="true">${ic}</i><span>${L(n)}</span></a>`}).join("");
-  rStatic();rSum();RENDER[v]();
+  rStatic();rSearchLang();rSum();RENDER[v]();
   if(svsPane||chatTemplatesRoute||secV)requestAnimationFrame(()=>{
     const head=secV&&document.querySelector(`section[data-v="${secV}"] [data-i="${sec[2]}"]`);
     const target=secV?(head?.closest(".tl")||head):svsPane?document.getElementById(svsPane):document.querySelector('section[data-v="tools"] [data-i="h_tpl"]')?.closest(".tl");
