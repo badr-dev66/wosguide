@@ -202,3 +202,19 @@ test("several words match when each one matches", async () => {
   await page.fill("#q", "fire crystal planner");
   assert.equal(await firstName(page), "Upgrade planner");
 });
+
+test('Spanish and Turkish words for "code" find Codes first', async () => {
+  const { page } = await openPage();
+  for (const q of ["codigo", "kod"]) {
+    await page.fill("#q", q);
+    assert.equal(await firstName(page), "Codes", q);
+  }
+});
+
+test("helper-suggested keywords find their tab", async () => {
+  const { page } = await openPage();
+  for (const [q, tab] of [["ipuclari", "Guide"], ["tier list", "Heroes"], ["sunucu", "My data"], ["p2w", "Spend smart"]]) {
+    await page.fill("#q", q);
+    assert.equal(await firstName(page), tab, q);
+  }
+});
