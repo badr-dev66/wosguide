@@ -59,7 +59,7 @@ async function openPage(hash = "#tools") {
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   await page.goto(base + hash);
-  await page.waitForSelector("#waRes");
+  if (hash === "#tools") await page.waitForSelector("#waRes");
   return { page, errors };
 }
 
@@ -135,4 +135,47 @@ test("source shown", async () => {
   const { page } = await openPage();
   const W = waData(), s = await page.locator("#waSrc").textContent();
   assert.ok(s.includes(W.src) && s.includes(W.checked), s);
+});
+
+const lvBox = (page, id) => page.locator(`#waLv input[data-wa="${id}"]`);
+
+test("levels survive", async () => {
+  const { page } = await openPage();
+  await lvBox(page, "flame_squad").fill("4");
+  await lvBox(page, "flame_strike").fill("2");
+  await page.selectOption("#waTroop", "lan");
+  assert.equal(await lvBox(page, "flame_squad").inputValue(), "0", "Lancer has its own levels");
+  await page.selectOption("#waTroop", "inf");
+  assert.equal(await lvBox(page, "flame_squad").inputValue(), "4");
+  await page.reload();
+  await page.waitForSelector("#waRes");
+  assert.equal(await page.inputValue("#waTroop"), "inf");
+  assert.equal(await lvBox(page, "flame_strike").inputValue(), "2");
+  assert.ok((await res(page)).includes(num(expectLeft("inf", { flame_squad: 4, flame_strike: 2 }).fcs)));
+});
+
+test("three languages", async () => {
+  const { page } = await openPage();
+  await page.click('[data-lang="es"]');
+  assert.equal(await page.locator('h3[data-i="h_wa"]').textContent(), "Academia de Guerra: camino a T11");
+  let t = await res(page);
+  assert.ok(t.includes("Acero") && !t.includes("Steel"), t);
+  await page.click('[data-lang="tr"]');
+  assert.equal(await page.locator('h3[data-i="h_wa"]').textContent(), "Savaş Akademisi: T11 yolu");
+  t = await res(page);
+  assert.ok(t.includes("Çelik") && !t.includes("Steel"), t);
+  assert.equal(await page.locator("#waTroop option:checked").textContent(), "Piyade");
+});
+
+test("restore from backup", async () => {
+  const { page } = await openPage();
+  await lvBox(page, "flame_squad").fill("5");
+  const saved = await page.evaluate(() => localStorage.getItem("wosguia.v1"));
+  const code = "WGB1:" + Buffer.from(JSON.stringify({ "wosguia.v1": saved })).toString("base64");
+  const fresh = (await openPage("#datos")).page;
+  await fresh.fill("#bkIn", code);
+  await Promise.all([fresh.waitForEvent("load"), fresh.click("#bkLoad")]);
+  await fresh.evaluate(() => { location.hash = "#tools"; });
+  await fresh.waitForSelector("#waRes");
+  assert.equal(await lvBox(fresh, "flame_squad").inputValue(), "5");
 });
