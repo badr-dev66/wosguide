@@ -585,6 +585,12 @@ details.fj[open]{border-color:var(--fire)}
     <div class="g3" id="spIn"></div>
     <div class="g3"><label><span data-i="l_needD">Needed: days</span><input id="spD" type="number" min="0" inputmode="numeric" value="0"></label><label><span data-i="l_needH">hours</span><input id="spH" type="number" min="0" inputmode="numeric" value="0"></label><label><span data-i="l_needM">minutes</span><input id="spM" type="number" min="0" inputmode="numeric" value="0"></label></div>
     <div class="res" id="spRes"></div><p class="note" id="spNote" style="margin:0"></p></div>
+  <div class="tl"><h3 data-i="h_wa">War Academy: path to T11</h3>
+    <ul class="note" style="margin:0 0 6px;padding-left:18px"><li data-i="waTip1"></li><li data-i="waTip2"></li><li data-i="waTip3"></li><li data-i="waWarn"></li></ul>
+    <div class="g3"><label><span data-i="l_waTroop">Troop type</span><select id="waTroop"></select></label><label><span data-i="l_waFcs">Shards I have</span><input id="waFcs" type="number" min="0" inputmode="numeric" value="0"></label><label><span data-i="l_waFcsW">Shards per week</span><input id="waFcsW" type="number" min="0" inputmode="numeric" value=""></label><label><span data-i="l_waSteel">Steel I have</span><input id="waSteel" type="number" min="0" inputmode="numeric" value="0"></label></div>
+    <p class="note" style="margin:8px 0 4px" data-i="l_waLv">Your research levels</p>
+    <div class="g3" id="waLv"></div>
+    <div class="res" id="waRes"></div><p class="note" id="waNote" style="margin:0"></p><p class="note" id="waSrc" style="margin:0"></p></div>
   <p><a class="btn sec" href="#svs-checklist" data-svs-jump="check">SvS prep checklist</a></p>
   <div class="tl"><h3 data-i="h_tpl">Message templates</h3>
     <div class="g3"><label><span data-i="l_tpl">Message</span><select id="tpSel"></select></label><label><span data-i="l_lang">Language</span><select id="tpLang"></select></label><label><span data-i="l_tag">Alliance tag</span><input id="tpTag" maxlength="6" value="ICE"></label>
@@ -951,6 +957,9 @@ h_codes:"Gift codes",codeNote:d=>`Active codes, last checked ${d}. Codes expire 
 h_foundry:"Foundry planner",n_foundry:"Collect sign-ups, split members into 4 groups and share the battle plan.",fdRoster:(r,n)=>`Roster: ${r} (${n} members). Change it in the Rallies tab.`,phase:"Phase",ph1:"first 15 minutes",ph2:"from minute 15",captain:"Captain",backup:"Backup",fdCols:"Left: captain. Right: backup.",fdPh3:"Phase 3: Weapon Workshops appear at random spots, so assign them live.",
 fbBoil:"captures take half the time",fbTrans:"teleport cooldown −50%",fbImp:"needs rallies",fbMun:"+15% damage, −15% enemy damage",fbMerc:"sends mercenaries at enemy buildings",
 h_tools:"Tools",h_shard:"Hero shard calculator",l_owned:"Recruited?",l_star:"Current stars",l_tier:"Current tier",l_target:"Target stars",l_have:"Shards I have",yes:"Yes",no:"No",shOk:n=>`You have enough (${n} needed)`,shMiss:(m,n)=>`${m} shards missing (${n} needed)`,shDone:"Already there",shNote:"Each star has 6 tiers. Reaching 5★ costs 1,065 shards after recruiting (10 more to recruit). The 5th star alone is 600.",
+h_wa:"War Academy: path to T11",l_waTroop:"Troop type",l_waFcs:"Shards I have",l_waFcsW:"Shards per week",l_waSteel:"Steel I have",l_waLv:"Your research levels",troop_inf:"Infantry",troop_lan:"Lancer",troop_tir:"Marksman",
+waTip1:"Take one troop type to T11 before starting the others.",waTip2:"Infantry first for most players; Marksman first only if you lead Bear Hunt rallies; Lancer last.",waTip3:"Research only what T11 needs first, and leave the rest for later.",waWarn:"Turning Fire Crystals into shards slows your Furnace upgrades.",
+waLeft:(f,s,d)=>`Still need ${f} Fire Crystal Shards and ${s} Steel · about ${d} days of research (before speed bonuses)`,waWeeks:w=>`≈ ${w} weeks at your pace (estimate: events change your income)`,waNoRate:"— add shards per week to see how long",waDone:"T11 unlocked: nothing left on this path",waGate:n=>`Needs War Academy at FC${n}`,waReq:n=>`⚠ Needs ${n} first`,waSrc:(s,d)=>`Costs: ${s}, checked ${d}`,
 h_speed:"Speedup calculator",l_needD:"Needed: days",l_needH:"hours",l_needM:"minutes",spTot:t=>`You have ${t}`,spOk:t=>`Enough, with ${t} to spare.`,spShort:t=>`Short by ${t}.`,spHint:"Enter how many speedups you have, and how long the upgrade takes.",
 h_svs:"SvS prep checklist",n_svs:"Save these items for about 3 weeks before SvS and use each one on its day. Ticks are saved on this phone.",svsReset:"Clear ticks",svs1:"Day 1 · City construction",svs2:"Day 2 · Research and heroes",svs3:"Day 3 · Beast slay",svs4:"Day 4 · Troops and hero gear",svs5:"Day 5 · Power boost",
 tab_handoff:"R4 Handoff",tab_tpls:"Chat templates",h_tpl:"Message templates",l_tpl:"Message",l_lang:"Language",l_tag:"Alliance tag",l_stateN:"State",l_time:"Time (UTC)",tp_recruit:"Recruitment",tp_rules:"Alliance rules",tp_bear:"Bear Trap reminder",tp_svs:"SvS prep reminder",tpLocked:"This template is part of Pro. Recruitment is free.",
@@ -2103,6 +2112,7 @@ function rTools(){
   const sel=(id,opts,v)=>{const e=document.getElementById(id);e.innerHTML=opts.map(([val,l])=>`<option value="${val}"${String(val)===String(v)?" selected":""}>${l}</option>`).join("")};
   const keep=id=>{const e=document.getElementById(id);return e&&e.value!==""?e.value:null};
   sel("shOwn",[["1",T("yes")],["0",T("no")]],keep("shOwn")??"1");
+  rWa();
   sel("shStar",[0,1,2,3,4].map(x=>[x,x+"★"]),keep("shStar")??"2");
   sel("shTier",[0,1,2,3,4,5].map(x=>[x,x+"/6"]),keep("shTier")??"0");
   sel("shTarget",[1,2,3,4,5].map(x=>[x,x+"★"]),keep("shTarget")??"4");
@@ -2404,6 +2414,38 @@ function rSvsPlan(){
 }
 /* Furnace */
 const FCS=[["Lv 30",0,0],["FC1",660,0],["FC2",790,0],["FC3",1190,0],["FC4",1400,0],["FC5",1675,0],["FC6",900,60],["FC7",1080,90],["FC8",1080,120],["FC9",1260,180],["FC10",1575,420]];
+const WA=JSON.parse(document.getElementById("waData").textContent);
+// What is still missing on the path to T11 for one troop type, given the levels the player has.
+function waNeed(troop,lv){
+  const tr=WA.troops[troop],target={};
+  const need=(id,L)=>{if((target[id]||0)>=L)return;target[id]=L;for(let k=0;k<L;k++)tr.nodes[id].lv[k].req.forEach(([q,ql])=>need(q,ql))};
+  tr.goal.forEach(([id,L])=>need(id,L));
+  let fcs=0,steel=0,days=0,fc=0;const rows=[];
+  for(const [id,L] of Object.entries(target)){const from=Math.min(lv[id]||0,L);if(from<L)rows.push({id,from,to:L});
+    for(let k=from;k<L;k++){const r=tr.nodes[id].lv[k];fcs+=r.fcs;steel+=r.steel;days+=r.days;fc=Math.max(fc,r.fc)}}
+  return {fcs,steel,days,fc,rows,done:!rows.length};
+}
+const waNum=id=>{const v=Math.floor(+document.getElementById(id).value);return v>0?v:0};
+function rWa(){
+  const t=document.getElementById("waTroop"),cur=t.value||"inf";
+  t.innerHTML=["inf","lan","tir"].map(k=>`<option value="${k}"${k===cur?" selected":""}>${esc(T("troop_"+k))}</option>`).join("");
+  const tr=WA.troops[cur],box=document.getElementById("waLv"),old={};
+  box.querySelectorAll("input[data-wa]").forEach(e=>old[e.dataset.wa]=e.value);
+  box.innerHTML=Object.entries(tr.nodes).map(([id,n])=>`<label><span>${esc(L(n.n))}</span><input type="number" min="0" max="${n.lv.length}" inputmode="numeric" data-wa="${id}" value="${esc(old[id]??0)}"></label>`).join("");
+  waCalc();
+}
+function waCalc(){
+  const troop=document.getElementById("waTroop").value||"inf",tr=WA.troops[troop],lv={};
+  document.querySelectorAll("#waLv input[data-wa]").forEach(e=>{const n=tr.nodes[e.dataset.wa];if(n){const v=Math.floor(+e.value);lv[e.dataset.wa]=v>0?Math.min(v,n.lv.length):0}});
+  const r=waNeed(troop,lv),n=x=>Math.round(x).toLocaleString(loc()),f=Math.max(0,r.fcs-waNum("waFcs")),s=Math.max(0,r.steel-waNum("waSteel")),w=waNum("waFcsW");
+  const res=document.getElementById("waRes"),note=document.getElementById("waNote");
+  // research started without its requirement met
+  const warn=[];for(const [id,L] of Object.entries(lv))for(let k=0;k<L;k++)tr.nodes[id].lv[k].req.forEach(([q,ql])=>{if((lv[q]||0)<ql&&!warn.includes(q))warn.push(q)});
+  res.className="res"+(r.done?"":" bad");
+  res.textContent=r.done?T("waDone"):T("waLeft")(n(f),n(s),n(r.days));
+  note.textContent=r.done?"":[r.fc?T("waGate")(r.fc):"",f?(w?T("waWeeks")(Math.ceil(f/w)):T("waNoRate")):"",...warn.map(q=>T("waReq")(L(tr.nodes[q].n)))].filter(Boolean).join(" · ");
+  document.getElementById("waSrc").textContent=T("waSrc")(WA.src,WA.checked);
+}
 function rUpg(){
   const f=document.getElementById("upFrom"),t=document.getElementById("upTo"),fv=f.value||"0",tv=t.value||"5";
   f.innerHTML=FCS.slice(0,10).map((x,i)=>`<option value="${i}"${String(i)===fv?" selected":""}>${x[0]}</option>`).join("");
@@ -2976,6 +3018,9 @@ document.getElementById("evEd").addEventListener("click",e=>{const b=e.target.cl
 document.getElementById("evAdd").addEventListener("click",()=>{if(!isPro()&&EV.length>=5){flash(T("evLim"));upsell("ev",true);return}if(EV.length>=30)return;EV.push({n:lang==="es"?"Evento":lang==="tr"?"Etkinlik":"Event",t:toLocalInput(new Date(Date.now()+36e5)),e:7});evSave();rHoy()});
 setInterval(()=>{if(location.hash==="#hoy"&&!document.activeElement.closest?.("#evEd"))rHoy()},60000);
 ["shOwn","shStar","shTier","shTarget","shHave"].forEach(id=>document.getElementById(id).addEventListener("input",shCalc));
+document.getElementById("waTroop").addEventListener("input",rWa);
+["waFcs","waFcsW","waSteel"].forEach(id=>document.getElementById(id).addEventListener("input",waCalc));
+document.getElementById("waLv").addEventListener("input",waCalc);
 document.getElementById("spIn").addEventListener("input",spCalc);["spD","spH","spM"].forEach(id=>document.getElementById(id).addEventListener("input",spCalc));
 document.getElementById("svsList").addEventListener("change",e=>{const k=e.target.dataset.sv;if(!k)return;SV[k]=e.target.checked;try{localStorage.setItem("wosguia.svs",JSON.stringify(SV))}catch(err){}});
 document.getElementById("svsReset").addEventListener("click",()=>{SV={};try{localStorage.removeItem("wosguia.svs")}catch(err){}rSvs()});
