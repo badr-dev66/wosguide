@@ -91,3 +91,23 @@ test("SvS in three languages", async () => {
   assert.ok(t.every(Boolean) && new Set(t).size === 3, t.join(" | "));
   assert.deepEqual(errors, []);
 });
+
+test("folds show an open/closed arrow", async () => {
+  const { page } = await openPage();
+  for (const id of ["svItems", "svbFold"]) {
+    const arrow = () => page.evaluate(id => getComputedStyle(document.querySelector(`#${id}>summary`), "::before").content, id);
+    assert.match(await arrow(), /▸/, id);
+    await page.click(`#${id}>summary`);
+    assert.match(await arrow(), /▾/, id + " open");
+  }
+});
+
+test("Budget button opens the fold again after closing it", async () => {
+  const { page } = await openPage("#svs-budget");
+  await page.waitForTimeout(300);
+  await page.click("#svbFold>summary");
+  assert.equal(await page.locator("details#svbFold").getAttribute("open"), null);
+  await page.click('[data-svs-jump="budget"]');
+  await page.waitForTimeout(300);
+  assert.notEqual(await page.locator("details#svbFold").getAttribute("open"), null);
+});

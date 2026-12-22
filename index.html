@@ -596,7 +596,8 @@ details.fj[open]{border-color:var(--fire)}
   .wastep button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:20px;font-weight:700;cursor:pointer}
   .wastep input{text-align:center}
   .wawk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
-  .wawk button{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}
+  .walv{display:grid;gap:4px}
+  .wawk button{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}
   </style>
   <div class="tl"><h3 data-i="h_wa">War Academy: path to T11</h3>
     <div class="res" id="waRes"></div><p class="note" id="waNote" style="margin:0"></p>
@@ -659,7 +660,10 @@ details.fj[open]{border-color:var(--fire)}
   #svbpBox .svbp-notice{margin:7px 0 0}
   .svpre{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
   #svItems,#svbFold{scroll-margin-top:96px}
-  #svItems>summary,#svbFold>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ice);font-weight:700}
+  #svItems>summary,#svbFold>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ice);font-weight:700;list-style:none}
+  #svItems>summary::-webkit-details-marker,#svbFold>summary::-webkit-details-marker{display:none}
+  #svItems>summary::before,#svbFold>summary::before{content:"▸";margin-inline-end:6px}
+  #svItems[open]>summary::before,#svbFold[open]>summary::before{content:"▾"}
   #svbFold #svBudget{margin-top:8px}
   </style>
   <h2>SvS</h2>
@@ -2478,7 +2482,7 @@ function waSt(){
 function rWa(){
   const w=waSt(),t=document.getElementById("waTroop"),tr=WA.troops[w.troop];
   t.innerHTML=["inf","lan","tir"].map(k=>`<option value="${k}"${k===w.troop?" selected":""}>${esc(T("troop_"+k))}</option>`).join("");
-  document.getElementById("waLv").innerHTML=Object.entries(tr.nodes).map(([id,n])=>`<label><span>${esc(L(n.n))} <small>(0–${n.lv.length})</small></span><span class="wastep"><button type="button" data-wastep="-1" data-wa-for="${id}" aria-label="−1">−</button><input type="number" min="0" max="${n.lv.length}" inputmode="numeric" data-wa="${id}" value="${w[w.troop][id]||0}"><button type="button" data-wastep="1" data-wa-for="${id}" aria-label="+1">+</button></span></label>`).join("");
+  document.getElementById("waLv").innerHTML=Object.entries(tr.nodes).map(([id,n])=>`<div class="walv"><label for="wa_${id}">${esc(L(n.n))} <small>(0–${n.lv.length})</small></label><span class="wastep"><button type="button" data-wastep="-1" data-wa-for="${id}" aria-label="${esc(L(n.n))} −1">−</button><input id="wa_${id}" type="number" min="0" max="${n.lv.length}" inputmode="numeric" data-wa="${id}" value="${w[w.troop][id]||0}"><button type="button" data-wastep="1" data-wa-for="${id}" aria-label="${esc(L(n.n))} +1">+</button></span></div>`).join("");
   document.getElementById("waFcs").value=w.fcs??0;document.getElementById("waFcsW").value=w.fcsW??"";document.getElementById("waSteel").value=w.steel??0;
   waCalc();
 }
@@ -3077,8 +3081,10 @@ document.querySelector('section[data-v="academy"]').addEventListener("click",e=>
   if(b.dataset.wastep){const i=box(b.dataset.waFor),mx=tr.nodes[b.dataset.waFor].lv.length;i.value=Math.min(mx,Math.max(0,(Math.floor(+i.value)||0)+(+b.dataset.wastep)));waCalc();return}
   if(b.dataset.wawk){document.getElementById("waFcsW").value=b.dataset.wawk;waCalc();return}
   if(b.dataset.wap){const p=b.dataset.wap,goal=new Set(tr.goal.map(g=>g[0])),near={};
-    if(p==="near")waNeed(troop,{}).rows.forEach(r=>{if(!goal.has(r.id))near[r.id]=r.to});
-    for(const [id,n] of Object.entries(tr.nodes)){const m=n.lv.length;box(id).value=p==="near"?(near[id]||0):p==="half"?([5,8].includes(m)?m:0):0}
+    if(p!=="start")waNeed(troop,{}).rows.forEach(r=>{if(!goal.has(r.id))near[r.id]=r.to});
+    // halfway = each research T11 needs, up to the level where half of its shard cost is paid
+    const half=(id,r)=>{const c=tr.nodes[id].lv.slice(0,r).map(x=>x.fcs),tot=c.reduce((a,b)=>a+b,0);let k=0,sum=0;while(k<r&&sum<tot/2)sum+=c[k++];return k};
+    for(const id of Object.keys(tr.nodes))box(id).value=p==="near"?(near[id]||0):p==="half"&&near[id]?half(id,near[id]):0
     waCalc()}
 });
 document.getElementById("spIn").addEventListener("input",spCalc);["spD","spH","spM"].forEach(id=>document.getElementById(id).addEventListener("input",spCalc));
@@ -3169,6 +3175,7 @@ document.getElementById("pkAdd").addEventListener("click",()=>{if(PK.rows.length
 document.getElementById("pkOut").addEventListener("click",e=>{if(e.target.id==="pkCheck"){useCheck();pkUnlocked=true;rPack()}else if(e.target.id==="pkPro")upsell("pack",true)});
 document.getElementById("svIn").addEventListener("input",e=>{const k=e.target.dataset.sk;if(!k)return;SVV[k]=Math.max(0,SVH.has(k)?Math.round((+e.target.value||0)*60):(+e.target.value||0));try{localStorage.setItem("wosguia.svsinv",JSON.stringify(SVV))}catch(err){}rSvsPlan()});
 document.getElementById("svPush").addEventListener("change",rSvsPlan);
+document.querySelector('[data-svs-jump="budget"]').addEventListener("click",()=>{document.getElementById("svbFold").open=true;if(location.hash==="#svs-budget")requestAnimationFrame(()=>document.getElementById("svBudget").scrollIntoView({block:"start"}))});
 document.querySelector(".svpre").addEventListener("click",e=>{const p=e.target.closest("[data-svpre]")?.dataset.svpre;if(!p)return;
   const f={small:v=>Math.round(v/2),mid:v=>v,big:v=>v*3}[p];SVV=Object.fromEntries(Object.entries(SVDEF).map(([k,v])=>[k,f(v)]));
   try{localStorage.setItem("wosguia.svsinv",JSON.stringify(SVV))}catch(err){}rSvsIn()});

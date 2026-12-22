@@ -236,9 +236,12 @@ test("presets fill levels", async () => {
   await page.reload(); await page.waitForSelector("#waRes");
   assert.equal(await lvBox(page, "flame_legion").inputValue(), "12", "saved");
   await page.click('[data-wap="half"]');
-  assert.equal(await lvBox(page, "flame_squad").inputValue(), "5");
-  assert.equal(await lvBox(page, "flame_strike").inputValue(), "8");
-  assert.equal(await lvBox(page, "flame_legion").inputValue(), "0");
+  assert.equal(await lvBox(page, "helios_infantry").inputValue(), "0");
+  const lv = {};
+  for (const id of Object.keys(tr.nodes)) lv[id] = +(await lvBox(page, id).inputValue());
+  const left = expectLeft("inf", lv).fcs;
+  const all = expectLeft("inf").fcs;
+  assert.ok(left > all * 0.3 && left < all * 0.7, `halfway leaves ${left} of ${all}`);
   await page.click('[data-wap="start"]');
   for (const id of Object.keys(tr.nodes)) assert.equal(await lvBox(page, id).inputValue(), "0", id);
 });
@@ -281,4 +284,19 @@ test("easy controls in three languages", async () => {
   const en = await page.locator('[data-wap="start"]').textContent();
   assert.ok(en && es && tr && en !== es && es !== tr, [en, es, tr].join(" | "));
   assert.deepEqual(errors, []);
+});
+
+test("tapping a research name does not change its level", async () => {
+  const { page } = await openPage();
+  await lvBox(page, "flame_squad").fill("5"); await lvBox(page, "flame_squad").dispatchEvent("input");
+  await page.locator('label[for="wa_flame_squad"]').click();
+  assert.equal(await lvBox(page, "flame_squad").inputValue(), "5");
+  assert.ok(await page.evaluate(() => document.querySelector('#waLv input[data-wa="flame_squad"]').labels.length > 0), "box has a label");
+  assert.match(await page.locator('button[data-wastep="-1"][data-wa-for="flame_squad"]').getAttribute("aria-label"), /Flame Squad/);
+});
+
+test("quick-pick buttons are big enough to tap", async () => {
+  const { page } = await openPage();
+  const h = await page.locator('button[data-wawk="100"]').evaluate(e => e.getBoundingClientRect().height);
+  assert.ok(h >= 44, `height ${h}`);
 });
