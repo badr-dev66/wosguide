@@ -1600,7 +1600,7 @@ document.getElementById("q").addEventListener("keydown",e=>{
 document.getElementById("qList").addEventListener("click",e=>{const li=e.target.closest("li[data-hash]");if(li)searchGo(li.dataset.hash)});
 
 /* ---------- Gift codes ---------- */
-const CODES=["WINTER1219","WOS27TGS","gogoWOS"],CODES_CHECKED="2026-12-21";
+const CODES=["WOS27TGS","gogoWOS"],CODES_CHECKED="2026-12-22";
 function rCodes(){
   markCodes();
   const elapsed=Date.now()-Date.parse(CODES_CHECKED+"T00:00:00Z");
