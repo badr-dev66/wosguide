@@ -214,3 +214,71 @@ test("Helios done means T11 unlocked", async () => {
   assert.ok(t.includes("T11 unlocked"), t);
   assert.equal(await note(page), "");
 });
+
+// ---------- easy inputs ----------
+test("result comes first", async () => {
+  const { page } = await openPage();
+  const before = await page.evaluate(() => {
+    const r = document.getElementById("waRes"), l = document.getElementById("waLv");
+    return !!(r.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  assert.ok(before, "#waRes is above the level boxes");
+});
+
+test("presets fill levels", async () => {
+  const { page } = await openPage();
+  const tr = waData().troops.inf;
+  await page.click('[data-wap="near"]');
+  const { target } = expectLeft("inf");
+  for (const [id, L] of Object.entries(target))
+    assert.equal(await lvBox(page, id).inputValue(), String(id === "helios_infantry" ? 0 : L), id);
+  assert.ok((await res(page)).includes(num(tr.nodes.helios_infantry.lv[0].fcs)), await res(page));
+  await page.reload(); await page.waitForSelector("#waRes");
+  assert.equal(await lvBox(page, "flame_legion").inputValue(), "12", "saved");
+  await page.click('[data-wap="half"]');
+  assert.equal(await lvBox(page, "flame_squad").inputValue(), "5");
+  assert.equal(await lvBox(page, "flame_strike").inputValue(), "8");
+  assert.equal(await lvBox(page, "flame_legion").inputValue(), "0");
+  await page.click('[data-wap="start"]');
+  for (const id of Object.keys(tr.nodes)) assert.equal(await lvBox(page, id).inputValue(), "0", id);
+});
+
+test("steppers stay in range", async () => {
+  const { page } = await openPage();
+  const minus = page.locator('button[data-wastep="-1"][data-wa-for="flame_squad"]');
+  const plus = page.locator('button[data-wastep="1"][data-wa-for="flame_squad"]');
+  await minus.click();
+  assert.equal(await lvBox(page, "flame_squad").inputValue(), "0");
+  for (let i = 0; i < 7; i++) await plus.click();
+  assert.equal(await lvBox(page, "flame_squad").inputValue(), "5");
+  await minus.click();
+  assert.equal(await lvBox(page, "flame_squad").inputValue(), "4");
+  assert.ok((await res(page)).includes(num(expectLeft("inf", { flame_squad: 4 }).fcs)));
+});
+
+test("weekly quick picks", async () => {
+  const { page } = await openPage();
+  for (const w of [100, 250, 500, 1000]) {
+    await page.click(`button[data-wawk="${w}"]`);
+    assert.equal(await page.inputValue("#waFcsW"), String(w));
+    assert.ok((await note(page)).includes(`${Math.ceil(expectLeft("inf").fcs / w)} weeks`));
+  }
+});
+
+test("tips folded", async () => {
+  const { page } = await openPage();
+  assert.equal(await page.locator('section[data-v="academy"] details [data-i="waTip1"]').count(), 1);
+  assert.ok(await page.locator('[data-i="waSub"]').isVisible());
+});
+
+test("easy controls in three languages", async () => {
+  const { page, errors } = await openPage();
+  await page.click('[data-lang="es"]');
+  const es = await page.locator('[data-wap="start"]').textContent();
+  await page.click('[data-lang="tr"]');
+  const tr = await page.locator('[data-wap="start"]').textContent();
+  await page.click('[data-lang="en"]');
+  const en = await page.locator('[data-wap="start"]').textContent();
+  assert.ok(en && es && tr && en !== es && es !== tr, [en, es, tr].join(" | "));
+  assert.deepEqual(errors, []);
+});
