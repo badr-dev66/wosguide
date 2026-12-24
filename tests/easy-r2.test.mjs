@@ -43,3 +43,21 @@ test("tools: tap buttons are 44px and outside labels", async () => {
   const bad = await page.$$eval("section[data-v=tools] button", bs => bs.filter(b => b.offsetParent && (b.closest("label") || b.getBoundingClientRect().height < 44)).length);
   assert.equal(bad, 0);
 });
+
+// ---------- Task 2: Spend smart ----------
+test("spend: answer first", async () => {
+  const { page } = await openPage("#gasto");
+  assert.ok(await before(page, "#pkOut", "#pkRows"), "pack verdict above the item rows");
+  assert.ok(await before(page, "#upOut", "#upFc"), "upgrade answer above the inputs");
+});
+
+test("spend: weekly Fire Crystal quick picks", async () => {
+  const { page } = await openPage("#gasto");
+  const was = await text(page, "#upOut");
+  for (const v of [100, 300, 500, 150]) {
+    await page.click(`button.qp[data-qsel="#upFcW"][data-qv="${v}"]`);
+    assert.equal(await page.inputValue("#upFcW"), String(v));
+  }
+  await page.click('button.qp[data-qsel="#upFcW"][data-qv="500"]');
+  assert.notEqual(await text(page, "#upOut"), was, "answer changes");
+});
