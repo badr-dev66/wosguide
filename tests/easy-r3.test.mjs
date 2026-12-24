@@ -59,3 +59,34 @@ test("foundry tap buttons are 44px and outside labels", async () => {
   assert.deepEqual(bad, []);
   assert.equal(await page.locator("#fdNext, #fdStart").count(), 2);
 });
+
+// ---------- Task 2: Rally marches ----------
+test("rally marches step within 1–6 and save", async () => {
+  const { page } = await openPage("#rally");
+  const step = d => page.click(`button.qs[data-qsel="#rMarch"][data-qd="${d}"]`);
+  await page.fill("#rMarch", "1"); await page.locator("#rMarch").dispatchEvent("input");
+  await step(-1);
+  assert.equal(await page.inputValue("#rMarch"), "1");
+  for (let i = 0; i < 7; i++) await step(1);
+  assert.equal(await page.inputValue("#rMarch"), "6");
+  await step(-1); await step(-1);
+  assert.equal(await page.inputValue("#rMarch"), "4");
+  await page.reload(); await page.waitForTimeout(250);
+  assert.equal(await page.inputValue("#rMarch"), "4", "saved");
+  assert.ok(await page.evaluate(() => document.getElementById("rMarch").labels.length > 0), "box keeps its label");
+});
+
+test("round 3 pages in three languages", async () => {
+  const { page, errors } = await openPage("#foundry");
+  const seen = [];
+  for (const l of ["es", "tr", "en"]) {
+    await page.click(`[data-lang="${l}"]`);
+    seen.push(await page.locator("#fdNext").textContent());
+    await page.evaluate(() => { location.hash = "#rally" }); await page.waitForTimeout(150);
+    await page.evaluate(() => { location.hash = "#foundry" }); await page.waitForTimeout(150);
+  }
+  assert.equal(new Set(seen).size, 3, seen.join(" | "));
+  await page.click('[data-lang="es"]');
+  assert.equal(await page.locator('button.qp[data-qsel="#fdCallTeam"]').first().getAttribute("data-qv"), "Legión 1");
+  assert.deepEqual(errors, []);
+});

@@ -319,7 +319,7 @@ details.mrow>summary::after{content:"✎";color:var(--ice);flex:none}
   <div class="rcfg">
     <div><span style="font-weight:600" data-i="l_mode">Rally type</span><div class="seg" id="rMode" style="margin-top:6px"></div></div>
     <label><span data-i="l_leaders">Rally leaders (comma separated)</span><input id="rLeaders"></label>
-    <label><span data-i="l_marches">Marches each member can send</span><input id="rMarch" type="number" min="1" max="6" inputmode="numeric" style="max-width:120px"></label>
+    <div class="lbl"><label for="rMarch" id="rMarchL" data-i="l_marches">Marches each member can send</label><div class="stepw" style="max-width:180px"><button type="button" class="qs" data-qsel="#rMarch" data-qd="-1" aria-label="−1" aria-describedby="rMarchL">−</button><input id="rMarch" type="number" min="1" max="6" inputmode="numeric"><button type="button" class="qs" data-qsel="#rMarch" data-qd="1" aria-label="+1" aria-describedby="rMarchL">+</button></div></div>
   </div>
   <div class="prow" style="justify-content:space-between;max-width:760px"><h3 style="font-size:26px" data-i="h_plan">The plan</h3><button class="btn" type="button" id="rCopy" data-i="copy">Copy for alliance chat</button></div>
   <p class="note" id="rCopied" aria-live="polite"></p>
