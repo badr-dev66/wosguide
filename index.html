@@ -215,7 +215,7 @@ section[data-v].on{display:block}
 <section data-v="datos">
   <h2 data-i="h_data">My data</h2>
   <div class="form">
-    <div class="field"><label for="fEstado" data-i="l_state">State number</label><input id="fEstado" inputmode="numeric" placeholder="e.g. 1532"></div>
+    <div class="field"><label for="fEstado" data-i="l_state">State number</label><input id="fEstado" inputmode="numeric" placeholder="e.g. 1532"><div class="hint" id="stEst" aria-live="polite"></div><button type="button" class="btn sec" id="stUse" style="display:none;margin-top:6px"></button></div>
     <div class="field"><label for="fDia" data-i="l_day">State day (today)</label><input id="fDia" type="number" min="0" max="2500" inputmode="numeric">
       <div class="hint" data-i="hint_day">How to find it: on the VIP screen, check your consecutive login days if you have played since the state opened. You can also ask in state chat. The app saves the opening date and the day goes up by itself.</div></div>
     <div class="field"><label data-i="l_spend">How much you spend</label><div class="seg" id="fPerfil"></div></div>
@@ -1311,6 +1311,7 @@ let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.open){S={estado:"",open:ymd(add(today(),-150)),perfil:"f2p",stars:{Molly:4,Sergey:3,Bahiti:4,Alonso:2,Mia:1},ej:true}}
 if(isNaN(parse(String(S.open))))S.open=ymd(add(today(),-150));
+if(!S.ej&&!S.openSrc)S.openSrc="me"; // saved before the estimate existed: treat the day as the player's own
 let lang=["es","tr"].includes(S.lang)?S.lang:"en";
 const T=k=>D[lang][k]??D.en[k];
 const loc=()=>lang==="es"?"es-ES":lang==="tr"?"tr-TR":"en-GB";
@@ -1318,6 +1319,14 @@ const fmt=d=>d.toLocaleDateString(loc(),{day:"numeric",month:"short",year:"numer
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const save=()=>{S.ej=false;store()};
 
+// Estimated opening dates of states, from fan trackers (Frostline, ±2 days; state 45 from Mobalyst).
+// They agree with the official State Transfer lists, which always reach states about 140 days old.
+const STATE_AGE=[[45,"2023-03-11"],[250,"2023-07-15"],[500,"2023-10-17"],[750,"2024-01-06"],[1000,"2024-03-24"],[1250,"2024-05-27"],[1500,"2024-07-23"],[1750,"2024-09-14"],[2000,"2024-11-01"],[2250,"2024-12-20"],[2500,"2025-02-01"],[2750,"2025-04-04"],[3000,"2025-06-10"],[3250,"2025-08-04"],[3500,"2025-09-25"],[3750,"2025-11-24"],[4000,"2026-01-17"],[4250,"2026-03-29"],[4500,"2026-06-27"],[4642,"2026-08-22"]];
+// {open, rough} or null. Past the last dated state it follows the last pace (rough, about a week off).
+function stateOpen(n){n=Math.floor(+n);const A=STATE_AGE;if(!(n>=A[0][0]))return null;
+  let i=A.findIndex(a=>a[0]>=n);const rough=i<0;if(i<0)i=A.length-1;if(i===0)return{open:A[0][1],rough:false};
+  const [n0,d0]=A[i-1],[n1,d1]=A[i],t0=parse(d0),t1=parse(d1),days=Math.round((t1-t0)/864e5);
+  const o=add(t0,Math.round((n-n0)*days/(n1-n0)));if(o>today())return null;return{open:ymd(o),rough}}
 const day=()=>Math.max(0,Math.round((today()-parse(VIEWST?VIEWST.open:S.open))/864e5));
 const gen=d=>{let g=1;for(let n=2;n<=LATEST;n++)if(genDay(n)<=d)g=n;return g};
 const st=h=>S.stars[h.n]||0;
@@ -1365,7 +1374,7 @@ function rGuia(){
 function rDatos(){
   rBackup();
   const fe=document.getElementById("fEstado");fe.value=S.estado||"";fe.placeholder=T("ph_state");
-  document.getElementById("fDia").value=day();
+  rStEst();
   document.getElementById("fPerfil").innerHTML=Object.entries(PERF).map(([k,v])=>`<button type="button" data-p="${k}" aria-pressed="${S.perfil===k}">${L(v)}</button>`).join("");
   const G=gen(day()),gs=[0];for(let g=1;g<=G;g++)gs.push(g);
   document.getElementById("hEdit").innerHTML=gs.reverse().map(g=>`<div class="gen"><h3>${g?"Gen "+g:T("epic")}</h3>${H.filter(h=>h.g===g).map(h=>`<div class="hrow"><div class="who">${esc(h.n)} <span class="tag ${h.c}">${L(CL[h.c])}</span></div><div class="stars" role="group" aria-label="${esc(T("starsOf")(h.n))}">${[1,2,3,4,5].map(k=>`<button type="button" data-h="${esc(h.n)}" data-k="${k}" class="${st(h)>=k?"on":""}" aria-label="${k} ${T("stars")}">★</button>`).join("")}</div></div>`).join("")}</div>`).join("");
@@ -3084,8 +3093,18 @@ window.addEventListener("hashchange",()=>{document.getElementById("q").value="";
 
 
 document.querySelector(".lang").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lang=b.dataset.lang;S.lang=lang;store();route()});
-document.getElementById("fEstado").addEventListener("input",e=>{S.estado=e.target.value.replace(/\D/g,"").slice(0,5);save();rSum()});
-document.getElementById("fDia").addEventListener("change",e=>{let n=Math.round(+e.target.value);if(!isFinite(n))return;n=Math.min(2500,Math.max(0,n));S.open=ymd(add(today(),-n));save();route()});
+document.getElementById("fEstado").addEventListener("input",e=>{S.estado=e.target.value.replace(/\D/g,"").slice(0,5);
+  const est=stateOpen(S.estado);if(est&&S.openSrc!=="me"){S.open=est.open;S.openSrc="est"}save();rSum();rStEst()});
+document.getElementById("stUse").addEventListener("click",()=>{const est=stateOpen(S.estado);if(!est)return;S.open=est.open;S.openSrc="est";save();route()});
+// Says the state day is an estimate, or offers it when the player typed their own day.
+function rStEst(){const est=stateOpen(S.estado),box=document.getElementById("stEst"),b=document.getElementById("stUse");if(!box)return;
+  const n=est?Math.max(0,Math.round((today()-parse(est.open))/864e5)):0,mine=est&&S.open!==est.open;
+  box.textContent=!est?"":mine?L([`Estimate for state ${S.estado}: about day ${n}.`,`Estimación para el estado ${S.estado}: día ${n} aprox.`,`${S.estado}. eyalet için tahmin: yaklaşık ${n}. gün.`])
+    :est.rough?L(["State day estimated from the state number, may be off by about a week. Change it if yours is different.","Día del estado estimado por el número de estado, puede variar una semana. Cámbialo si el tuyo es otro.","Eyalet günü eyalet numarasından tahmin edildi, bir hafta kadar sapabilir. Farklıysa değiştir."])
+    :L(["State day estimated from the state number, usually within 2 days. Change it if yours is different.","Día del estado estimado por el número de estado, normalmente con 2 días de margen. Cámbialo si el tuyo es otro.","Eyalet günü eyalet numarasından tahmin edildi, genelde 2 gün içinde doğru. Farklıysa değiştir."]);
+  document.getElementById("fDia").value=day();
+  b.style.display=mine?"":"none";b.textContent=L([`Use day ${n}`,`Usar día ${n}`,`${n}. günü kullan`])}
+document.getElementById("fDia").addEventListener("change",e=>{let n=Math.round(+e.target.value);if(!isFinite(n))return;n=Math.min(2500,Math.max(0,n));S.open=ymd(add(today(),-n));S.openSrc="me";save();route()});
 document.getElementById("fPerfil").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.perfil=b.dataset.p;save();route()});
 document.getElementById("hEdit").addEventListener("click",e=>{const b=e.target.closest("button[data-h]");if(!b)return;const k=+b.dataset.k,n=b.dataset.h;S.stars[n]=(S.stars[n]||0)===k?k-1:k;save();rDatos();rSum()});
 const rb=document.getElementById("reset");let armed=false;
