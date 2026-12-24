@@ -121,7 +121,7 @@ test("no weekly rate", async () => {
   const { page } = await openPage();
   await page.fill("#waFcsW", "");
   const n = await note(page);
-  assert.ok(n.includes("—"), n);
+  assert.ok(n.includes("add shards per week") && !n.includes("· —"), n);
   assert.ok(!n.includes("Infinity"), n);
 });
 
@@ -159,7 +159,7 @@ test("three languages", async () => {
   await page.click('[data-lang="es"]');
   assert.equal(await page.locator('h3[data-i="h_wa"]').textContent(), "Academia de Guerra: camino a T11");
   let t = await res(page);
-  assert.ok(t.includes("Acero") && !t.includes("Steel"), t);
+  assert.ok(t.includes("de acero") && !t.includes("Steel"), t);
   await page.click('[data-lang="tr"]');
   assert.equal(await page.locator('h3[data-i="h_wa"]').textContent(), "Savaş Akademisi: T11 yolu");
   t = await res(page);
