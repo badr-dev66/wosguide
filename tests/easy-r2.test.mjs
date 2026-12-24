@@ -170,3 +170,11 @@ test("round 2 pages in three languages", async () => {
   assert.equal(await page.locator("#bNow").textContent() !== "", true);
   assert.deepEqual(errors, []);
 });
+
+test("transfer: open folds stay open after an estimate tap", async () => {
+  const { page } = await openPage("#transfer");
+  await page.click('details:has([data-tr="pw"]) > summary');
+  await page.click("#trEst >> xpath=..//summary");
+  await page.click('[data-est="11"]');
+  assert.notEqual(await page.locator('details:has([data-tr="pw"])').getAttribute("open"), null);
+});
