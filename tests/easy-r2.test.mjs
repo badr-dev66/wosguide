@@ -119,3 +119,54 @@ test("troops: march size quick picks", async () => {
   await page.click('button.qp[data-qsel="#tTot"][data-qv="200000"]');
   assert.match(await text(page, "#tBars"), /160,000/, "Bear Trap 80% of 200,000");
 });
+
+// ---------- Task 5: Bear Hunt ----------
+test("bear: marches pick changes rows and saves", async () => {
+  const { page } = await openPage("#bear");
+  const rows = () => page.locator("#bOut").evaluate(e => (e.textContent.match(/Join march \d/g) || []).length);
+  await page.click(`button.qp[data-qsel='[data-b="n"]'][data-qv="2"]`);
+  assert.equal(await page.inputValue('[data-b="n"]'), "2");
+  assert.equal(await rows(), 2);
+  await page.click(`button.qp[data-qsel='[data-b="n"]'][data-qv="6"]`);
+  assert.equal(await rows(), 6);
+  await page.reload(); await page.waitForTimeout(250);
+  assert.equal(await page.inputValue('[data-b="n"]'), "6", "saved");
+});
+
+test("bear: I don't lead", async () => {
+  const { page } = await openPage("#bear");
+  await page.fill('[data-b="cap"]', "50000"); await page.locator('[data-b="cap"]').dispatchEvent("input");
+  await page.click(`button.qp[data-qsel='[data-b="cap"]'][data-qv="0"]`);
+  assert.equal(await page.inputValue('[data-b="cap"]'), "0");
+});
+
+test("bear: hunt is now", async () => {
+  const { page } = await openPage("#bear");
+  await page.click("#bNow");
+  const v = await page.inputValue('[data-b="nx"]');
+  assert.match(v, /^\d{4}-\d\d-\d\dT\d\d:\d\d$/);
+  const now = await page.evaluate(() => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); });
+  assert.ok(v.startsWith(now), v);
+  assert.ok((await text(page, "#bNext")).trim().length > 0, "next hunts shown");
+  await page.reload(); await page.waitForTimeout(250);
+  assert.equal(await page.inputValue('[data-b="nx"]'), v, "saved");
+});
+
+test("bear: tap buttons are 44px and outside labels", async () => {
+  const { page } = await openPage("#bear");
+  const bad = await page.$$eval("#bearBox button", bs => bs.filter(b => b.offsetParent && (b.closest("label") || b.getBoundingClientRect().height < 44)).map(b => b.textContent));
+  assert.deepEqual(bad, []);
+});
+
+test("round 2 pages in three languages", async () => {
+  const { page, errors } = await openPage("#tools");
+  for (const l of ["es", "tr", "en"]) {
+    await page.click(`[data-lang="${l}"]`);
+    for (const v of ["tools", "gasto", "transfer", "tropas", "bear"]) {
+      await page.evaluate(v => { location.hash = "#" + v }, v); await page.waitForTimeout(150);
+      for (const b of await page.locator(`section[data-v="${v}"] .qrow button, section[data-v="${v}"] #bNow`).all()) assert.ok((await b.textContent()).trim(), v);
+    }
+  }
+  assert.equal(await page.locator("#bNow").textContent() !== "", true);
+  assert.deepEqual(errors, []);
+});
