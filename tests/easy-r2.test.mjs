@@ -61,3 +61,50 @@ test("spend: weekly Fire Crystal quick picks", async () => {
   await page.click('button.qp[data-qsel="#upFcW"][data-qv="500"]');
   assert.notEqual(await text(page, "#upOut"), was, "answer changes");
 });
+
+// ---------- Task 3: Transfer ----------
+test("transfer: answer first", async () => {
+  const { page } = await openPage("#transfer");
+  assert.ok(await before(page, "#trOut", '[data-tr="need"]'));
+});
+
+test("transfer: steps change, save and survive a reload", async () => {
+  const { page } = await openPage("#transfer");
+  const step = (k, d) => page.click(`button.qs[data-qsel='[data-tr="${k}"]'][data-qd="${d}"]`);
+  await step("have", -1);
+  assert.equal(await page.inputValue('[data-tr="have"]'), "0", "− at 0 stays 0");
+  await step("have", 1); await step("have", 1);
+  await step("need", -1);
+  await step("wk", 1);
+  const out = await text(page, "#trOut");
+  await page.reload(); await page.waitForTimeout(250);
+  assert.deepEqual([await page.inputValue('[data-tr="need"]'), await page.inputValue('[data-tr="have"]'), await page.inputValue('[data-tr="wk"]')], ["7", "2", "4"]);
+  assert.equal(await text(page, "#trOut"), out);
+});
+
+test("transfer: power cap folded", async () => {
+  const { page } = await openPage("#transfer");
+  assert.equal(await page.locator('details [data-tr="pw"]').count(), 1);
+  assert.equal(await page.locator('details [data-tr="cap"]').count(), 1);
+});
+
+test("transfer: estimate then step", async () => {
+  const { page } = await openPage("#transfer");
+  await page.click("#trEst >> xpath=..//summary");
+  await page.click('[data-est="25"]');
+  await page.click(`button.qs[data-qsel='[data-tr="need"]'][data-qd="1"]`);
+  assert.equal(await page.inputValue('[data-tr="need"]'), "26");
+});
+
+test("transfer: tap buttons are 44px and outside labels", async () => {
+  const { page } = await openPage("#transfer");
+  const bad = await page.$$eval("#transferBox button", bs => bs.filter(b => b.offsetParent && (b.closest("label") || b.getBoundingClientRect().height < 44)).map(b => b.textContent));
+  assert.deepEqual(bad, []);
+});
+
+test("transfer: power fold opens when power was saved", async () => {
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  await ctx.addInitScript(() => { const s = JSON.parse(localStorage.getItem("wosguia.v1") || "null"); if (!s) { const d = new Date(); d.setDate(d.getDate() - 150); localStorage.setItem("wosguia.v1", JSON.stringify({ estado: "", open: d.toISOString().slice(0, 10), perfil: "f2p", stars: {}, ej: false, tr: { pw: 120, cap: 100 } })); } });
+  const { page } = await openPage("#transfer", ctx);
+  assert.notEqual(await page.locator('details:has([data-tr="pw"])').getAttribute("open"), null);
+});

@@ -176,7 +176,8 @@ section[data-v].on{display:block}
 .qrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;font-size:14px}
 .qrow button,.qs{min-height:44px;min-width:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:15px;cursor:pointer}
 .qs{font-size:20px;font-weight:700;padding:0}
-.lbl{display:grid;gap:4px;font-size:14px;font-weight:600}.lbl>label{font-weight:600}
+.lbl{display:grid;gap:4px;font-size:14px;font-weight:600}
+.stepw{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;align-items:center}.stepw input{text-align:center}.lbl>label{font-weight:600}
 .faq p{margin:6px 0 0;color:var(--mute)}
 @media(max-width:700px){.hero-b,.feat,.price{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -2338,15 +2339,18 @@ const TRD={need:8,have:0,wk:3,cur:"usd",pw:0,cap:0};
 const TRS=()=>Object.assign({},TRD,S.tr||{});
 const TEST=[[["Low level (Furnace 26–30), ordinary state","Nivel bajo (horno 26–30), estado normal"],"1–3",2],[["Free to play or regular","Sin pagar o normal"],"6–16",11],[["Medium spender","Gasto medio"],"20–30",25],[["Big spender, to a leading state","Mucho gasto, a un estado líder"],"40–50",45]];
 function rTransfer(){
-  const t=TRS(),num=(k,l)=>`<label><span>${l}</span><input data-tr="${k}" type="number" min="0" inputmode="numeric" value="${esc(String(t[k]))}"></label>`;
+  const t=TRS(),num=(k,l)=>`<label><span>${l}</span><input data-tr="${k}" type="number" min="0" inputmode="numeric" value="${esc(String(t[k]))}"></label>`,
+   step=(k,l)=>`<div class="lbl"><label for="tr_${k}">${l}</label><div class="stepw"><button type="button" class="qs" data-qsel='[data-tr="${k}"]' data-qd="-1" aria-label="${esc(l)} −1">−</button><input id="tr_${k}" data-tr="${k}" type="number" min="0" inputmode="numeric" value="${esc(String(t[k]))}"><button type="button" class="qs" data-qsel='[data-tr="${k}"]' data-qd="1" aria-label="${esc(l)} +1">+</button></div></div>`;
   document.getElementById("transferBox").innerHTML=`<h2>${L(["Transfer pass calculator","Calculadora de pases de traslado"])}</h2>
   <p class="note">${L(["See how many passes you still need, how many the Alliance Shop covers for free, and the cheapest packs for the rest.","Mira cuántos pases te faltan, cuántos cubre gratis la tienda de alianza y los packs más baratos para el resto."])}</p>
   <div class="tl"><h3>${L(["Your situation","Tu situación"])}</h3>
-  <div class="g3">${num("need",L(["Passes the target state asks for","Pases que pide el estado destino"]))}${num("have",L(["Passes you have","Pases que tienes"]))}${num("wk",L(["Weeks until the transfer","Semanas hasta el traslado"]))}</div>
-  <div class="g3"><label><span>${L(["Currency","Moneda"])}</span><select data-tr="cur"><option value="usd"${t.cur==="usd"?" selected":""}>US$</option><option value="eur"${t.cur==="eur"?" selected":""}>€</option></select></label>${num("pw",L(["Your total power (millions)","Tu poder total (millones)"]))}${num("cap",L(["Target state power cap (millions)","Límite de poder del destino (millones)"]))}</div>
+  <div id="trOut" aria-live="polite"></div>
+  <div class="g3">${step("need",L(["Passes the target state asks for","Pases que pide el estado destino"]))}${step("have",L(["Passes you have","Pases que tienes"]))}${step("wk",L(["Weeks until the transfer","Semanas hasta el traslado"]))}
+  <label><span>${L(["Currency","Moneda"])}</span><select data-tr="cur"><option value="usd"${t.cur==="usd"?" selected":""}>US$</option><option value="eur"${t.cur==="eur"?" selected":""}>€</option></select></label></div>
+  <details${(+t.pw||+t.cap)?" open":""}><summary>${L(["Power cap check (optional)","Comprobar el límite de poder (opcional)","Güç sınırı kontrolü (isteğe bağlı)"])}</summary><div class="g3">${num("pw",L(["Your total power (millions)","Tu poder total (millones)"]))}${num("cap",L(["Target state power cap (millions)","Límite de poder del destino (millones)"]))}</div></details>
   <details><summary>${L(["Don't know your pass cost yet?","¿Aún no sabes cuántos pases?"])}</summary><p class="note" style="margin:6px 0">${L(["The exact formula isn't public and the game shows your cost once the event opens. Typical ranges from one community guide:","La fórmula exacta no es pública y el juego muestra tu coste al abrir el evento. Rangos típicos según una guía de la comunidad:"])}</p>
   <div class="seg" id="trEst">${TEST.map(([n,r,v])=>`<button type="button" data-est="${v}">${esc(L(n))} · ${r}</button>`).join("")}</div></details>
-  <div id="trOut" aria-live="polite"></div></div>
+  </div>
   <div class="tl"><h3>${L(["Pass packs","Packs de pases"])}</h3><div id="trPk"></div><p class="cap">${L(["Each pack unlocks after you buy the one before, and they reset every month. The Alliance Shop sells 1 pass a week for 150,000 Alliance Tokens.","Cada pack se desbloquea al comprar el anterior y se reinician cada mes. La tienda de alianza vende 1 pase a la semana por 150.000 fichas de alianza."])}</p></div>
   <div class="tl"><h3>${L(["Lower your cost (before the snapshot)","Baja tu coste (antes de la foto)"])}</h3><ul>
   ${[["Your pass cost comes from your Transfer Score: Furnace, chief gear and charms, hero power, hero gear, pets and Experts. Troop power is not in it.","Tu coste sale de tu puntuación de traslado: horno, equipo de jefe y amuletos, poder de héroes, equipo de héroe, mascotas y expertos. El poder de tropas no cuenta."],["The game takes a snapshot before the event starts. Resetting heroes and unequipping hero gear before that may save 1–2 passes.","El juego hace una foto antes de que empiece el evento. Reiniciar héroes y quitar el equipo de héroe antes puede ahorrar 1–2 pases."],["Troops don't change the pass cost but do count for the power cap. Over the cap, you need a Special Invite: ordinary states have a few a month, leading states none.","Las tropas no cambian el coste en pases pero sí cuentan para el límite de poder. Si lo pasas, necesitas una invitación especial: los estados normales tienen pocas al mes, los líderes ninguna."],["Moving to a weaker state costs fewer passes than moving to a strong one.","Ir a un estado más débil cuesta menos pases que ir a uno fuerte."]].map(x=>`<li>${L(x)}</li>`).join("")}</ul></div>
