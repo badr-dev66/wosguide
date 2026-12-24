@@ -53,6 +53,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .top{background:var(--band);color:#fff;padding:22px 0 0}
 .tline{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .top h1{font-size:clamp(34px,7vw,48px)}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.tright{display:flex;gap:8px;align-items:center;flex:none}
+#snowBtn{min-height:40px;min-width:44px;border:1px solid rgba(255,255,255,.5);border-radius:10px;background:none;font-size:18px;line-height:1;cursor:pointer;opacity:.55}
+#snowBtn[aria-pressed=true]{opacity:1;background:rgba(255,255,255,.15)}
 .lang{display:flex;border:1px solid rgba(255,255,255,.5);border-radius:10px;overflow:hidden;flex:none}
 .lang button{min-height:40px;min-width:48px;border:0;background:none;color:#fff;font-weight:600}
 .lang button[aria-pressed=true]{background:#fff;color:#1d6aad}
@@ -84,7 +88,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <header class="top">
   <div class="wrap">
     <div class="tline"><h1 data-i="app">WOS Guide</h1>
-      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="es" aria-pressed="false">ES</button><button type="button" data-lang="tr" aria-pressed="false">TR</button></div></div>
+      <div class="tright"><button type="button" id="snowBtn" aria-pressed="false" aria-label="Snow" title="Snow">❄️</button>
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="es" aria-pressed="false">ES</button><button type="button" data-lang="tr" aria-pressed="false">TR</button></div></div></div>
     <div class="sum" id="sum"></div>
     <div class="srch" role="search"><input id="q" type="search" autocomplete="off" maxlength="40" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="qList" placeholder="Search tools…" aria-label="Search tools"><ul id="qList" role="listbox" hidden></ul><p id="qMsg" aria-live="polite"></p></div>
     <nav class="grps" id="grps" aria-label="Menu"></nav>
@@ -2924,6 +2929,7 @@ function rHeroes(){
 }
 
 function rStatic(){
+  const sb=document.getElementById("snowBtn");if(sb){const n=L(["Snow","Nieve","Kar"]);sb.setAttribute("aria-label",n);sb.title=n}
   document.getElementById("supLine").innerHTML=KOFI_URL?`<a href="${esc(KOFI_URL)}" target="_blank" rel="noopener" style="color:var(--fire);font-weight:600">${T("support")}</a>`:"";
   document.documentElement.lang=lang;
   document.title=T("app");
@@ -3239,6 +3245,29 @@ document.getElementById("sSel").addEventListener("click",e=>{const b=e.target.cl
 route();
 window.addEventListener("load",()=>{let n=0;const t=setInterval(()=>{if(window.goatcounter&&goatcounter.count){clearInterval(t);gcCount()}else if(++n>40)clearInterval(t)},250)});
 }
+</script>
+<canvas id="snow" aria-hidden="true"></canvas>
+<script>
+/* Snow: light snowfall over the page. Taps pass through. On by default, except for reduced motion; the ❄️ button toggles it (saved). */
+(function(){
+  const c=document.getElementById("snow"),b=document.getElementById("snowBtn");if(!c||!b)return;
+  const x=c.getContext("2d");let flakes=[],raf=0,w=0,h=0;
+  const pref=()=>{let v=null;try{v=localStorage.getItem("wosguia.snow")}catch(e){}return v===null?!matchMedia("(prefers-reduced-motion: reduce)").matches:v==="1"};
+  const mk=y=>({x:Math.random()*w,y,r:1+Math.random()*2.5,s:.3+Math.random()*.9,d:Math.random()*6.28});
+  function size(){const r=devicePixelRatio||1;w=innerWidth;h=innerHeight;c.width=w*r;c.height=h*r;x.setTransform(r,0,0,r,0,0);
+    flakes=Array.from({length:Math.round(Math.min(90,w/8))},()=>mk(Math.random()*h))}
+  const top=document.querySelector("header.top");
+  function frame(){x.clearRect(0,0,w,h);const hb=top?top.getBoundingClientRect().bottom:0; // white on the dark header, soft blue on the light page
+    for(const f of flakes){f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.4;if(f.y>h+5)Object.assign(f,mk(-5));
+      x.fillStyle=f.y<hb?"rgba(255,255,255,.9)":"rgba(140,175,215,.5)";x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill()}
+    raf=requestAnimationFrame(frame)}
+  function set(v){c.style.display=v?"block":"none";b.setAttribute("aria-pressed",String(v));cancelAnimationFrame(raf);raf=0;
+    if(v){size();if(!document.hidden)frame()}else x.clearRect(0,0,w,h)}
+  let on=pref();set(on);
+  b.addEventListener("click",()=>{on=!on;try{localStorage.setItem("wosguia.snow",on?"1":"0")}catch(e){}set(on)});
+  addEventListener("resize",()=>{if(on)size()});
+  document.addEventListener("visibilitychange",()=>{if(!on)return;if(document.hidden){cancelAnimationFrame(raf);raf=0}else if(!raf)frame()});
+})();
 </script>
 </body>
 </html>
