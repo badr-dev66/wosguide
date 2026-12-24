@@ -300,3 +300,15 @@ test("quick-pick buttons are big enough to tap", async () => {
   const h = await page.locator('button[data-wawk="100"]').evaluate(e => e.getBoundingClientRect().height);
   assert.ok(h >= 44, `height ${h}`);
 });
+
+test("tips give the daily shard exchange in three languages", async () => {
+  const seen = new Set();
+  for (const l of ["en", "es", "tr"]) {
+    const { page } = await openPage();
+    await page.click(`.lang button[data-lang="${l}"]`);
+    const t = await page.locator('[data-v="academy"] li[data-i="waTip4"]').textContent();
+    assert.match(t, /5[.,]000/); assert.match(t, /280/);
+    seen.add(t);
+  }
+  assert.equal(seen.size, 3);
+});
