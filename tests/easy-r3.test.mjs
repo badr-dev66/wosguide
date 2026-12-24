@@ -1,0 +1,61 @@
+// Round 3 of easy inputs: Foundry call-up and Rallies.
+// Run: node --test tests/*.test.mjs   (needs Playwright with Chromium)
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import { startSite, chromium } from "./helpers.mjs";
+
+const site = await startSite(), browser = await chromium.launch();
+after(async () => { await browser.close(); site.server.close(); });
+
+async function openPage(hash, init) {
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  if (init) await ctx.addInitScript(init);
+  const page = await ctx.newPage(), errors = [];
+  page.on("pageerror", e => errors.push(String(e)));
+  await page.goto(site.base + hash);
+  await page.waitForTimeout(250);
+  return { page, errors };
+}
+
+// ---------- Task 1: Foundry call-up ----------
+test("next foundry fills UTC date and time", async () => {
+  const { page } = await openPage("#foundry");
+  await page.click("#fdNext");
+  const day = await page.inputValue("#fdCallDay"), time = await page.inputValue("#fdCallTime");
+  const want = await page.evaluate(() => {
+    const ev = JSON.parse(localStorage.getItem("wosguia.events") || "null");
+    // sample schedule: Foundry Battle on Sunday 14:00 UTC
+    const d = new Date(); d.setUTCHours(14, 0, 0, 0); d.setUTCDate(d.getUTCDate() + ((0 - d.getUTCDay() + 7) % 7));
+    if (d < new Date()) d.setUTCDate(d.getUTCDate() + 14);
+    return { ev, day: d.toISOString().slice(0, 10) };
+  });
+  assert.equal(time, "14:00");
+  assert.equal(day, want.day);
+});
+
+test("no foundry event: hint, nothing filled", async () => {
+  const { page } = await openPage("#foundry", () => localStorage.setItem("wosguia.events", JSON.stringify([{ n: "Bear Trap 1", t: "2026-12-24T13:00", e: 2 }])));
+  await page.click("#fdNext");
+  assert.equal(await page.inputValue("#fdCallDay"), "");
+  assert.ok((await page.locator("#fdCallStatus").textContent()).trim().length > 0, "hint shown");
+});
+
+test("team quick picks and fill starters update the preview", async () => {
+  const { page } = await openPage("#foundry");
+  await page.click("#fdNext");
+  await page.click('button.qp[data-qsel="#fdCallTeam"] >> nth=1');
+  const team = await page.inputValue("#fdCallTeam");
+  assert.match(team, /2/);
+  await page.click("#fdStart");
+  const starters = await page.inputValue("#fdCallStarters");
+  assert.match(starters, /Badr/);
+  const pv = await page.inputValue("#fdCallPreview");
+  assert.ok(pv.includes(team) && pv.includes("Badr") && pv.includes("14:00"), pv);
+});
+
+test("foundry tap buttons are 44px and outside labels", async () => {
+  const { page } = await openPage("#foundry");
+  const bad = await page.$$eval("#fdCall button", bs => bs.filter(b => b.offsetParent && (b.closest("label") || b.getBoundingClientRect().height < 44)).map(b => b.textContent));
+  assert.deepEqual(bad, []);
+  assert.equal(await page.locator("#fdNext, #fdStart").count(), 2);
+});

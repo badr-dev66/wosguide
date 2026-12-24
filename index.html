@@ -555,9 +555,12 @@ details.fj[open]{border-color:var(--fire)}
       <label><span data-fdc="day">Date (UTC)</span><input id="fdCallDay" type="date" required></label>
       <label><span data-fdc="time">Start time (UTC)</span><input id="fdCallTime" type="time" required></label>
     </div>
+    <div class="qrow"><button type="button" id="fdNext" data-fdc="next">Next Foundry Battle</button></div>
     <p class="note fdc-local" id="fdCallLocal" hidden></p>
     <label><span data-fdc="team">Team</span><input id="fdCallTeam" maxlength="60" required></label>
+    <div class="qrow"><button type="button" class="qp" data-qsel="#fdCallTeam" data-qv="Legion 1" data-fdc="leg1" data-fdc-qv="leg1">Legion 1</button><button type="button" class="qp" data-qsel="#fdCallTeam" data-qv="Legion 2" data-fdc="leg2" data-fdc-qv="leg2">Legion 2</button></div>
     <label><span data-fdc="starters">Starters (comma or new line)</span><textarea id="fdCallStarters" rows="2" maxlength="1000" required></textarea></label>
+    <div class="qrow"><button type="button" id="fdStart" data-fdc="fill">Fill from the battle plan</button></div>
     <details>
       <summary data-fdc="optional">Reserves and reply details (optional)</summary>
       <div class="fdc-options">
@@ -1993,9 +1996,9 @@ async function fjShare(text,msgId){const m=document.getElementById(msgId);
 
 /* ---------- Foundry call-up: copied text only; no draft storage ---------- */
 const FDCALL_TEXT={
- en:{title:"Foundry call-up",hint:"Make a message for alliance chat. The draft stays on this page.",day:"Date (UTC)",time:"Start time (UTC)",team:"Team",starters:"Starters (comma or new line)",optional:"Reserves and reply details (optional)",reserves:"Reserves (comma or new line)",replyDay:"Reply deadline date (UTC)",replyTime:"Reply deadline time (UTC)",instructions:"Reply instructions",preview:"Message preview",copy:"Copy call-up",local:"On this device",count:(a,b)=>a+(a===1?" starter":" starters")+" · "+b+(b===1?" reserve":" reserves"),duplicate:"Move these players to just one list",outTitle:"FOUNDRY CALL-UP",outTeam:"Team",outStarters:"Starters",outReserves:"Reserves",outReply:"Reply by",outNotes:"Reply",required:"Add a date, UTC start time, team and at least one starter.",deadline:"Enter both the reply deadline date and time.",after:"The reply deadline must be before the start.",copied:"Call-up copied.",manual:"Touch and hold the preview to copy it manually."},
- es:{title:"Convocatoria de Foundry",hint:"Prepara un mensaje para el chat de alianza. El borrador se queda en esta página.",day:"Fecha (UTC)",time:"Hora de inicio (UTC)",team:"Equipo",starters:"Titulares (coma o salto de línea)",optional:"Reservas y confirmación (opcional)",reserves:"Reservas (coma o salto de línea)",replyDay:"Fecha límite para responder (UTC)",replyTime:"Hora límite para responder (UTC)",instructions:"Instrucciones para responder",preview:"Vista previa del mensaje",copy:"Copiar convocatoria",local:"Hora de este dispositivo",count:(a,b)=>a+(a===1?" titular":" titulares")+" · "+b+(b===1?" reserva":" reservas"),duplicate:"Deja a estos jugadores en una sola lista",outTitle:"CONVOCATORIA FOUNDRY",outTeam:"Equipo",outStarters:"Titulares",outReserves:"Reservas",outReply:"Confirmar antes de",outNotes:"Respuesta",required:"Añade la fecha, la hora UTC, el equipo y al menos un titular.",deadline:"Indica tanto la fecha como la hora límite para responder.",after:"La confirmación debe cerrar antes del inicio.",copied:"Convocatoria copiada.",manual:"Mantén pulsada la vista previa para copiarla."},
- tr:{title:"Dökümhane çağrısı",hint:"İttifak sohbeti için bir mesaj hazırla. Taslak yalnızca bu sayfada kalır.",day:"Tarih (UTC)",time:"Başlangıç saati (UTC)",team:"Takım",starters:"As oyuncular (virgül veya yeni satır)",optional:"Yedekler ve yanıt ayrıntıları (isteğe bağlı)",reserves:"Yedekler (virgül veya yeni satır)",replyDay:"Son yanıt tarihi (UTC)",replyTime:"Son yanıt saati (UTC)",instructions:"Yanıt talimatları",preview:"Mesaj önizlemesi",copy:"Çağrıyı kopyala",local:"Bu cihazın saati",count:(a,b)=>a+" as · "+b+" yedek",duplicate:"Bu oyuncuları yalnızca bir listede bırak",outTitle:"DÖKÜMHANE ÇAĞRISI",outTeam:"Takım",outStarters:"As oyuncular",outReserves:"Yedekler",outReply:"Son yanıt",outNotes:"Yanıt",required:"Tarih, UTC başlangıç saati, takım ve en az bir as oyuncu gir.",deadline:"Son yanıt için hem tarihi hem de saati gir.",after:"Son yanıt saati başlangıçtan önce olmalı.",copied:"Çağrı kopyalandı.",manual:"Kopyalamak için önizlemeye dokunup basılı tut."}
+ en:{next:"Next Foundry Battle",noNext:"No Foundry Battle in your schedule yet. Add it on the Today page.",leg1:"Legion 1",leg2:"Legion 2",fill:"Fill from the battle plan",noFill:"No members in the battle plan yet.",title:"Foundry call-up",hint:"Make a message for alliance chat. The draft stays on this page.",day:"Date (UTC)",time:"Start time (UTC)",team:"Team",starters:"Starters (comma or new line)",optional:"Reserves and reply details (optional)",reserves:"Reserves (comma or new line)",replyDay:"Reply deadline date (UTC)",replyTime:"Reply deadline time (UTC)",instructions:"Reply instructions",preview:"Message preview",copy:"Copy call-up",local:"On this device",count:(a,b)=>a+(a===1?" starter":" starters")+" · "+b+(b===1?" reserve":" reserves"),duplicate:"Move these players to just one list",outTitle:"FOUNDRY CALL-UP",outTeam:"Team",outStarters:"Starters",outReserves:"Reserves",outReply:"Reply by",outNotes:"Reply",required:"Add a date, UTC start time, team and at least one starter.",deadline:"Enter both the reply deadline date and time.",after:"The reply deadline must be before the start.",copied:"Call-up copied.",manual:"Touch and hold the preview to copy it manually."},
+ es:{next:"Próxima Foundry Battle",noNext:"Aún no hay Foundry Battle en tu calendario. Añádela en la página Hoy.",leg1:"Legión 1",leg2:"Legión 2",fill:"Rellenar con el plan de batalla",noFill:"Aún no hay miembros en el plan de batalla.",title:"Convocatoria de Foundry",hint:"Prepara un mensaje para el chat de alianza. El borrador se queda en esta página.",day:"Fecha (UTC)",time:"Hora de inicio (UTC)",team:"Equipo",starters:"Titulares (coma o salto de línea)",optional:"Reservas y confirmación (opcional)",reserves:"Reservas (coma o salto de línea)",replyDay:"Fecha límite para responder (UTC)",replyTime:"Hora límite para responder (UTC)",instructions:"Instrucciones para responder",preview:"Vista previa del mensaje",copy:"Copiar convocatoria",local:"Hora de este dispositivo",count:(a,b)=>a+(a===1?" titular":" titulares")+" · "+b+(b===1?" reserva":" reservas"),duplicate:"Deja a estos jugadores en una sola lista",outTitle:"CONVOCATORIA FOUNDRY",outTeam:"Equipo",outStarters:"Titulares",outReserves:"Reservas",outReply:"Confirmar antes de",outNotes:"Respuesta",required:"Añade la fecha, la hora UTC, el equipo y al menos un titular.",deadline:"Indica tanto la fecha como la hora límite para responder.",after:"La confirmación debe cerrar antes del inicio.",copied:"Convocatoria copiada.",manual:"Mantén pulsada la vista previa para copiarla."},
+ tr:{next:"Sonraki Dökümhane Savaşı",noNext:"Takviminde henüz Dökümhane Savaşı yok. Bugün sayfasından ekle.",leg1:"Lejyon 1",leg2:"Lejyon 2",fill:"Savaş planından doldur",noFill:"Savaş planında henüz üye yok.",title:"Dökümhane çağrısı",hint:"İttifak sohbeti için bir mesaj hazırla. Taslak yalnızca bu sayfada kalır.",day:"Tarih (UTC)",time:"Başlangıç saati (UTC)",team:"Takım",starters:"As oyuncular (virgül veya yeni satır)",optional:"Yedekler ve yanıt ayrıntıları (isteğe bağlı)",reserves:"Yedekler (virgül veya yeni satır)",replyDay:"Son yanıt tarihi (UTC)",replyTime:"Son yanıt saati (UTC)",instructions:"Yanıt talimatları",preview:"Mesaj önizlemesi",copy:"Çağrıyı kopyala",local:"Bu cihazın saati",count:(a,b)=>a+" as · "+b+" yedek",duplicate:"Bu oyuncuları yalnızca bir listede bırak",outTitle:"DÖKÜMHANE ÇAĞRISI",outTeam:"Takım",outStarters:"As oyuncular",outReserves:"Yedekler",outReply:"Son yanıt",outNotes:"Yanıt",required:"Tarih, UTC başlangıç saati, takım ve en az bir as oyuncu gir.",deadline:"Son yanıt için hem tarihi hem de saati gir.",after:"Son yanıt saati başlangıçtan önce olmalı.",copied:"Çağrı kopyalandı.",manual:"Kopyalamak için önizlemeye dokunup basılı tut."}
 };
 function fdCallUTC(day,time){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!/^\d{2}:\d{2}$/.test(time))return "";
@@ -2059,8 +2062,21 @@ function rFoundryNotice(){
    issue.textContent=warn+(state.overlap?.length?": "+state.overlap.join(", "):"");
  };
  for(const node of form.querySelectorAll("[data-fdc]"))node.textContent=t()[node.dataset.fdc];
+ for(const b of form.querySelectorAll("[data-fdc-qv]"))b.dataset.qv=t()[b.dataset.fdcQv];
  if(!form.dataset.fdcBound){
   form.dataset.fdcBound="1";
+  form.addEventListener("click",e=>{
+   const id=e.target.closest("button")?.id;
+   if(id==="fdNext"){
+    const now=new Date(),next=EV.filter(ev=>/foundry/i.test(ev.n)).flatMap(ev=>occ(ev,now,new Date(now.getTime()+60*864e5))).sort((a,b)=>a.t-b.t)[0];
+    if(!next){status.textContent=t().noNext;return}
+    field("Day").value=next.t.toISOString().slice(0,10);field("Time").value=utcHM(next.t);refresh();
+   }else if(id==="fdStart"){
+    const names=fgPeople().map(x=>x.n).filter(Boolean);
+    if(!names.length){status.textContent=t().noFill;return}
+    field("Starters").value=names.join(", ");refresh();
+   }
+  });
   form.addEventListener("input",refresh);
   form.addEventListener("change",refresh);
   form.addEventListener("submit",async e=>{
