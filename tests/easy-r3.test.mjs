@@ -7,9 +7,9 @@ import { startSite, chromium } from "./helpers.mjs";
 const site = await startSite(), browser = await chromium.launch();
 after(async () => { await browser.close(); site.server.close(); });
 
-async function openPage(hash, init) {
+async function openPage(hash, init, arg) {
   const ctx = await browser.newContext({ serviceWorkers: "block" });
-  if (init) await ctx.addInitScript(init);
+  if (init) await ctx.addInitScript(init, arg);
   const page = await ctx.newPage(), errors = [];
   page.on("pageerror", e => errors.push(String(e)));
   await page.goto(site.base + hash);
@@ -23,11 +23,10 @@ test("next foundry fills UTC date and time", async () => {
   await page.click("#fdNext");
   const day = await page.inputValue("#fdCallDay"), time = await page.inputValue("#fdCallTime");
   const want = await page.evaluate(() => {
-    const ev = JSON.parse(localStorage.getItem("wosguia.events") || "null");
     // sample schedule: Foundry Battle on Sunday 14:00 UTC
     const d = new Date(); d.setUTCHours(14, 0, 0, 0); d.setUTCDate(d.getUTCDate() + ((0 - d.getUTCDay() + 7) % 7));
     if (d < new Date()) d.setUTCDate(d.getUTCDate() + 14);
-    return { ev, day: d.toISOString().slice(0, 10) };
+    return { day: d.toISOString().slice(0, 10) };
   });
   assert.equal(time, "14:00");
   assert.equal(day, want.day);
@@ -40,17 +39,43 @@ test("no foundry event: hint, nothing filled", async () => {
   assert.ok((await page.locator("#fdCallStatus").textContent()).trim().length > 0, "hint shown");
 });
 
+const code = o => "WF1:" + Buffer.from(JSON.stringify(o)).toString("base64");
+async function signUps(page, rows) {
+  await page.fill("#fjPaste", rows.map(code).join("\n"));
+  await page.click("#fjImp");
+}
+
 test("team quick picks and fill starters update the preview", async () => {
   const { page } = await openPage("#foundry");
+  await signUps(page, [{ n: "Kara", l: 0, p: 50 }, { n: "Nils", l: 1, p: 60 }, { n: "Ozzy", l: 2, p: 40 }]);
   await page.click("#fdNext");
   await page.click('button.qp[data-qsel="#fdCallTeam"] >> nth=1');
   const team = await page.inputValue("#fdCallTeam");
   assert.match(team, /2/);
   await page.click("#fdStart");
   const starters = await page.inputValue("#fdCallStarters");
-  assert.match(starters, /Badr/);
+  assert.ok(starters.includes("Nils") && starters.includes("Ozzy") && !starters.includes("Kara"), "Legion 2 + Either only: " + starters);
+  await page.click('button.qp[data-qsel="#fdCallTeam"] >> nth=0');
+  await page.click("#fdStart");
+  const s1 = await page.inputValue("#fdCallStarters");
+  assert.ok(s1.includes("Kara") && s1.includes("Ozzy") && !s1.includes("Nils"), "Legion 1 + Either only: " + s1);
   const pv = await page.inputValue("#fdCallPreview");
-  assert.ok(pv.includes(team) && pv.includes("Badr") && pv.includes("14:00"), pv);
+  assert.ok(pv.includes("Kara") && pv.includes("14:00"), pv);
+});
+
+test("fill skips the sample roster", async () => {
+  const { page } = await openPage("#foundry");
+  await page.click("#fdStart");
+  assert.equal(await page.inputValue("#fdCallStarters"), "");
+  assert.ok((await page.locator("#fdCallStatus").textContent()).trim().length > 0, "hint shown");
+});
+
+test("next foundry finds a Spanish or Turkish event name", async () => {
+  for (const n of ["Dökümhane Savaşı", "Fundición"]) {
+    const { page } = await openPage("#foundry", n => localStorage.setItem("wosguia.events", JSON.stringify([{ n, t: "2026-12-27T14:00", e: 14 }])), n);
+    await page.click("#fdNext");
+    assert.notEqual(await page.inputValue("#fdCallDay"), "", n);
+  }
 });
 
 test("foundry tap buttons are 44px and outside labels", async () => {
