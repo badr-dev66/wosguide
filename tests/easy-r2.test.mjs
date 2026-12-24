@@ -108,3 +108,14 @@ test("transfer: power fold opens when power was saved", async () => {
   const { page } = await openPage("#transfer", ctx);
   assert.notEqual(await page.locator('details:has([data-tr="pw"])').getAttribute("open"), null);
 });
+
+// ---------- Task 4: Troops ----------
+test("troops: march size quick picks", async () => {
+  const { page } = await openPage("#tropas");
+  for (const v of [50000, 150000, 200000, 100000]) {
+    await page.click(`button.qp[data-qsel="#tTot"][data-qv="${v}"]`);
+    assert.equal(await page.inputValue("#tTot"), String(v));
+  }
+  await page.click('button.qp[data-qsel="#tTot"][data-qv="200000"]');
+  assert.match(await text(page, "#tBars"), /160,000/, "Bear Trap 80% of 200,000");
+});
