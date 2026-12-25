@@ -23,7 +23,7 @@ const onView = (page, v) => page.waitForFunction(v => document.querySelector(`se
 const ORDER = {
   start: "home hoy guia linea codigos datos",
   ally: "svs foundry canyon bear rally stats chat-templates handoff",
-  grow: "power heroes herocalc tropas gear costs research academy",
+  grow: "power heroes herocalc tropas training gear costs research academy",
   spend: "gasto tiendas transfer tools",
 };
 
