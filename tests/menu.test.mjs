@@ -69,12 +69,6 @@ test("old links still work", async () => {
   assert.deepEqual(errors, []);
 });
 
-test("home tiles", async () => {
-  const { page } = await openPage("#home");
-  for (const h of ["#academy", "#chat-templates"])
-    assert.ok(await page.locator(`#homeBox a[href="${h}"]`).count() > 0, h);
-});
-
 test("search opens the new pages", async () => {
   const { page } = await openPage();
   for (const [q, v] of [["war academy", "academy"], ["chat templates", "chat-templates"]]) {
@@ -124,12 +118,66 @@ test("search finds the moved calculators", async () => {
   }
 });
 
-test("home tile descriptions fit the new pages", async () => {
+test("home is short: no second menu and no repeat boxes", async () => {
   const { page } = await openPage("#home");
-  const wa = await page.locator('#homeBox a[href="#academy"]').first().textContent();
-  assert.ok(/shards/i.test(wa), wa);
   assert.equal(await page.locator('#homeBox a[href="#tools"]').count(), 0);
-  assert.equal(await page.locator("#homeBox .hbrowse details").count(), 5, "one fold per menu group");
+  assert.equal(await page.locator("#homeBox .hbrowse").count(), 0, "the top menu already lists every page");
+  assert.equal(await page.locator("#homeBox .hq").count(), 0, "day and generation are already in the top bar");
+  assert.equal(await page.locator("#homeBox .hlaunch-grid a").count(), 4, "quick access stays");
+  assert.equal(await page.locator("#shareBtn").count(), 1, "share stays");
+});
+
+test("phone: quick access tiles sit 2 per row and stay readable", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => localStorage.setItem("wosguia.snow", "0"));
+  for (const lang of ["en", "tr"]) {
+    await page.goto(base + "#home");
+    await page.evaluate(l => document.querySelector(`[data-lang="${l}"]`)?.click(), lang);
+    await page.waitForSelector("#homeBox .hlaunch-grid a");
+    const boxes = await page.$$eval("#homeBox .hlaunch-grid a", as => as.map(a => { const r = a.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width), Math.round(r.height)]; }));
+    assert.equal(new Set(boxes.map(b => b[0])).size, 2, lang + " two rows");
+    for (const [, w, h] of boxes) { assert.ok(w > 150, lang + " wide enough " + w); assert.ok(h < 110, lang + " not squeezed " + h); }
+  }
+  await ctx.close();
+});
+
+test("upgrade tips: the goal planner comes first, tips fold away", async () => {
+  const { page } = await openPage("#power");
+  await page.waitForSelector("#goalBox h2");
+  const order = await page.evaluate(() => {
+    const g = document.getElementById("goalBox"), t = document.getElementById("powerTips");
+    return !!(g.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  assert.ok(order, "goal planner above the tips");
+  assert.equal(await page.locator("#powerTips details.fold").count(), 3);
+  assert.equal(await page.locator("#powerTips details[open]").count(), 0, "tips start closed");
+  await page.locator("#powerTips details.fold summary").first().click();
+  assert.equal(await page.locator("#powerTips ol.pwr li").first().isVisible(), true);
+});
+
+test("spend smart: top 5 packs, the rest behind Show all", async () => {
+  const { page } = await openPage("#gasto");
+  await page.waitForSelector("#pkRank .tbars");
+  const shown = await page.locator("#pkRank > .tbars > *").count();
+  assert.equal(shown, 5);
+  const more = page.locator("#pkRank details summary");
+  const n = Number((await more.textContent()).match(/Show (\d+) more/)[1]);
+  await more.click();
+  assert.equal(await page.locator("#pkRank details .tbars > *").count(), n, "the count matches what opens");
+  assert.equal(await page.locator('[data-svs-jump="page"]').count(), 0, "no stray SvS button");
+});
+
+test("one heading style: page titles have no emoji in front", async () => {
+  const { page } = await openPage("#power");
+  for (const v of ["stats", "power", "transfer", "heroes", "datos"]) {
+    await page.evaluate(v => { location.hash = "#" + v; }, v);
+    await page.waitForTimeout(400);
+    for (const lang of ["en"]) {
+      const bad = await page.evaluate(v => [...document.querySelectorAll(`section[data-v="${v}"] h2`)].map(h => h.textContent.trim()).filter(t => /^\p{Extended_Pictographic}/u.test(t)), v);
+      assert.deepEqual(bad, [], v + " " + lang);
+    }
+  }
 });
 
 test("chat art lives with the templates", async () => {
