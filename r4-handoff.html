@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>R4 Shift Handoff | WOS Guide</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><meta name="author" content="Badr"><title>R4 Shift Handoff | WOS Guide</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1219;--panel:#13212d;--line:#354d64;--ink:#f2f7fc;--muted:#aec4d9;--ice:#95ddfb;--amber:#ff9a61}
 *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 68% 0%,#10304a 0%,var(--bg) 43rem);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
@@ -25,7 +25,8 @@ header{display:flex;justify-content:space-between;align-items:start;gap:1rem}hea
 <noscript><p class="panel">JavaScript is required to build and copy a shift handoff.</p></noscript>
 <div class="grid"><section class="panel" aria-labelledby="setup"><h2 id="setup" data-i="tasks">1. Assign up to three tasks</h2><p class="hint" id="storage" role="status"></p><div id="taskList"></div></section>
 <section class="panel share" aria-labelledby="review"><h2 id="review" data-i="share">2. Share the handoff</h2><label for="output" data-i="announcement">Copyable officer message</label><textarea class="output" id="output" readonly spellcheck="false" aria-describedby="count copy-help"></textarea><p class="count" id="count"></p>
-<div class="actions"><button type="button" class="primary" id="copy" disabled data-i="copy">Copy handoff</button><button type="button" id="select" disabled data-i="select">Select text</button></div><p role="status" id="status"></p><p class="notes" id="copy-help" data-i="private">Nothing is posted automatically. The shared message uses UTC, so every officer gets the same time.</p></section></div></main>
+<div class="actions"><button type="button" class="primary" id="copy" disabled data-i="copy">Copy handoff</button><button type="button" id="select" disabled data-i="select">Select text</button></div><p role="status" id="status"></p><p class="notes" id="copy-help" data-i="private">Nothing is posted automatically. The shared message uses UTC, so every officer gets the same time.</p></section></div><footer style="text-align:center;color:var(--muted);font-size:.85rem;padding:0 1rem 2rem">Made by Badr. © 2026 Badr, all rights reserved. Fan-made tool, not affiliated with Century Games.</footer>
+</main>
 <script>
 'use strict';
 const KEY='wosguia.r4Handoff.v1';
