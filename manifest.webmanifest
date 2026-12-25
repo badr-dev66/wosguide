@@ -1,7 +1,7 @@
 {
  "name": "WOS Guide",
  "short_name": "WOS Guide",
- "description": "Free Whiteout Survival planner and guide for players and R4s: Foundry and Canyon sign-ups and battle plans, Bear Hunt calculator, gift codes updated daily, gear goals and transfer groups. English, Spanish and Turkish.",
+ "description": "Free Whiteout Survival planner and guide for players and R4s: hero, research, troop training and upgrade cost calculators, Foundry and Canyon plans, Bear Hunt calculator and gift codes updated daily. English, Spanish and Turkish.",
  "start_url": "/",
  "scope": "/",
  "display": "standalone",
