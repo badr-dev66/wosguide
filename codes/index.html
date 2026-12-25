@@ -16,7 +16,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <script data-goatcounter="https://wosguide.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#edf2f6,#0b141c);--card:light-dark(#fff,#111d28);--ink:light-dark(#0e1a24,#e8f1f7);--mute:light-dark(#566673,#97a8b6);--line:light-dark(#d5e0e9,#203241);--band:#13283a;--fire:light-dark(#d9480f,#ff7a3d);--ice:light-dark(#1d6aad,#5fb3ec)}
+:root{color-scheme:light dark;--bg:light-dark(#edf2f6,#0b141c);--card:light-dark(#fff,#111d28);--ink:light-dark(#0e1a24,#e8f1f7);--mute:light-dark(#566673,#97a8b6);--line:light-dark(#d5e0e9,#203241);--band:#13283a;--fire:light-dark(#b83b0a,#ff7a3d);--on:light-dark(#fff,#0b1219);--ice:light-dark(#1d6aad,#5fb3ec)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{background:var(--band);color:#fff;padding:14px 0}
@@ -29,11 +29,12 @@ h1{font-size:clamp(26px,6vw,34px);line-height:1.15;margin:0 0 6px;padding-left:1
 ul.codes{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 ul.codes li{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px}
 code{font-size:19px;font-weight:700;letter-spacing:.02em;overflow-wrap:anywhere}
-button{font:inherit;font-weight:600;min-height:44px;min-width:76px;border-radius:10px;border:0;background:var(--fire);color:#fff;cursor:pointer}
+button{font:inherit;font-weight:600;min-height:44px;min-width:76px;border-radius:10px;border:0;background:var(--fire);color:var(--on);cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
 h2{font-size:21px;margin:0 0 8px}
 ol{margin:0;padding-left:22px}
-.cta{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;background:var(--fire);color:#fff;text-decoration:none;font-weight:700}
+.cta{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;background:var(--fire);color:var(--on);text-decoration:none;font-weight:700}
+.old{border-left:4px solid var(--fire);padding:6px 12px;font-weight:600}
 .note{color:var(--mute);font-size:14px}
 footer{color:var(--mute);font-size:13px;padding-bottom:30px}
 .card a:not(.cta){color:var(--ice);font-weight:600}
@@ -44,9 +45,11 @@ footer{color:var(--mute);font-size:13px;padding-bottom:30px}
 <main class="w">
 <h1>Whiteout Survival gift codes</h1>
 <p class="chk">Checked <!--CHECKED-->2026-12-25<!--/CHECKED-->. Codes expire fast: if one fails, it has probably expired.</p>
+<p class="old" id="old" hidden><span>This list may be out of date.</span> <span lang="es">La lista podría estar desactualizada.</span> <span lang="tr">Bu liste güncel olmayabilir.</span></p>
 <div class="card">
 <ul class="codes" id="codes">
 <!--CODES-->
+<li><code>HappyXmas26</code><button type="button" data-c="HappyXmas26">Copy</button></li>
 <li><code>Winter26</code><button type="button" data-c="Winter26">Copy</button></li>
 <li><code>WOS27TGS</code><button type="button" data-c="WOS27TGS">Copy</button></li>
 <li><code>gogoWOS</code><button type="button" data-c="gogoWOS">Copy</button></li>
@@ -79,6 +82,8 @@ footer{color:var(--mute);font-size:13px;padding-bottom:30px}
 </main>
 <footer class="w">Made by Badr. © 2026 Badr, all rights reserved. Fan-made site, not affiliated with Century Games.</footer>
 <script>
+// Same 48-hour rule as the Codes page in the main site.
+{const d=/\d{4}-\d{2}-\d{2}/.exec(document.querySelector(".chk").textContent);document.getElementById("old").hidden=!d||Date.now()-Date.parse(d[0]+"T00:00:00Z")<48*36e5}
 document.getElementById("codes").addEventListener("click",async e=>{const b=e.target.closest("[data-c]");if(!b)return;const m=document.getElementById("msg");
  try{await navigator.clipboard.writeText(b.dataset.c);b.textContent="Copied";m.textContent=b.dataset.c+" copied."}catch(err){m.textContent="Copy blocked: hold the code to copy it."}
  setTimeout(()=>{b.textContent="Copy"},1600)});
