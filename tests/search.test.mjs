@@ -213,7 +213,7 @@ test('Spanish and Turkish words for "code" find Codes first', async () => {
 
 test("helper-suggested keywords find their tab", async () => {
   const { page } = await openPage();
-  for (const [q, tab] of [["ipuclari", "Guide"], ["tier list", "Heroes"], ["sunucu", "My data"], ["p2w", "Spend smart"]]) {
+  for (const [q, tab] of [["ipuclari", "My plan"], ["tier list", "Heroes"], ["sunucu", "My data"], ["p2w", "Spend smart"]]) {
     await page.fill("#q", q);
     assert.equal(await firstName(page), tab, q);
   }
