@@ -45,3 +45,17 @@ test("offline visits get the last good page, not a cached server error", async (
   assert.match(await page.title(), /gift codes/i);
   await ctx.close();
 });
+
+test("one visit is enough to open the site and its calculators offline", async () => {
+  const ctx = await browser.newContext();
+  await ctx.route(u => !u.href.startsWith(base), r => r.abort());
+  const page = await ctx.newPage();
+  await page.goto(base);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+  await ctx.setOffline(true);
+  await page.goto(base + "#costs");
+  await page.reload();
+  await page.waitForSelector("#ucBox [data-uct]");
+  await ctx.close();
+});

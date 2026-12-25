@@ -1,0 +1,33 @@
+# WOS Guide
+
+The website [wosguide.org](https://wosguide.org), a fan-made Whiteout Survival planner in English, Spanish and Turkish.
+
+**Everything merged into `main` goes live on wosguide.org within a few minutes.** Make changes on a branch and open a pull request.
+
+## Where things are
+
+| File | What it is |
+| --- | --- |
+| `index.html` | The whole main site: styles, texts in three languages and all tools |
+| `codes/index.html` | The gift codes page for search engines |
+| `r4-handoff.html` | The R4 shift handoff tool |
+| `data/` | Game data for the calculators and the SvS history |
+| `sw.js` | Makes the site open offline |
+| `tests/` | Browser tests |
+
+## Updating gift codes
+
+Change both lists and both dates, or the tests fail:
+
+- `CODES` and `CODES_CHECKED` in `index.html`
+- the list between `<!--CODES-->` and the date between `<!--CHECKED-->` in `codes/index.html`
+
+## Running the tests
+
+```
+npm install --no-save playwright
+npx playwright install chromium
+node --test tests/*.test.mjs
+```
+
+GitHub also runs them on every pull request.
