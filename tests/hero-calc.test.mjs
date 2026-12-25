@@ -59,9 +59,13 @@ test("a hero without per-star numbers says so instead of guessing", async () => 
 test("gear adds up with mastery, and empowerment bonuses show", async () => {
   const { page } = await openPage();
   await page.selectOption('[data-hc="h"]', "jeronimo");
-  await page.selectOption('[data-hc="gl0"]', "120");   // goggles, empower 20
+  await page.click('[data-hcmode="0:2"]');            // goggles: Empower
+  await page.click('button.qp[data-qsel="#hcLv0"][data-qv="20"]');  // empower 20
   await page.selectOption('[data-hc="gm0"]', "10");    // mastery 5.1, +52%
-  await page.selectOption('[data-hc="gl1"]', "100");   // gloves, Mythic 100
+  await page.click('[data-hcmode="1:1"]');            // gloves: Mythic
+  await page.fill("#hcLv1", "100");
+  await page.press("#hcLv1", "Enter");
+  await page.locator("#hcLv1").blur();
   const t = await box(page);
   assert.match(t, /Attack \+629 · Defense \+450 · Health \+9,531 · Troop Lethality \+91\.2% · Troop Health \+50%/);
   assert.match(t, /Goggles: Infantry Attack \+20%/);
@@ -86,4 +90,24 @@ test("search finds the hero calculator", async () => {
   await page.fill("#q", "widget");
   await page.waitForSelector("#qList li");
   assert.match(await page.locator("#qList li").first().textContent(), /Hero calculator/);
+});
+
+test("gear level: None, Mythic and Empower buttons, then − and + and typing", async () => {
+  const { page, errors } = await openPage();
+  await page.selectOption('[data-hc="h"]', "jeronimo");
+  assert.equal(await page.locator("#hcLv0").count(), 0);          // None: no level box
+  await page.click('[data-hcmode="0:1"]');
+  assert.equal(await page.inputValue("#hcLv0"), "1");
+  await page.click('button.qs[data-qsel="#hcLv0"][data-qd="1"]');
+  assert.equal(await page.inputValue("#hcLv0"), "2");
+  await page.fill("#hcLv0", "250"); await page.locator("#hcLv0").blur();
+  assert.equal(await page.inputValue("#hcLv0"), "100");           // capped at 100
+  await page.click('[data-hcmode="0:2"]');                         // Empower keeps the number
+  assert.equal(await page.inputValue("#hcLv0"), "100");
+  assert.match(await page.locator("#hcBox").innerText(), /Empower level/);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("wosguia.v1")).hc.g[0][0]);
+  assert.equal(saved, 200);
+  await page.click('[data-hcmode="0:0"]');
+  assert.equal(await page.locator("#hcLv0").count(), 0);
+  assert.deepEqual(errors, []);
 });

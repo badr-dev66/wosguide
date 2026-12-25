@@ -3298,14 +3298,18 @@ function rHcalc(){const box=document.getElementById("hcBox");if(!box)return;
      <p class="note" style="margin:4px 0 0">${L(["Its 2 skills","Sus 2 habilidades","2 yeteneği"])}: ${h.w.k.map(esc).join(" · ")}</p></div>`}
   // gear
   const C=h.c,gT=HD.gear[C],ms=HD.mastery;let gA=0,gD=0,gH=0,gL=0,gHp=0;const mil=[];
-  const lvName=v=>v<=0?L(["None","Ninguno","Yok"]):v<=100?L(["Mythic","Mítico","Mitik"])+" "+v:L(["Empower","Potenciar","Güçlendirme"])+" "+(v-100);
   const gearRows=HSLOT.map(([slot,key],i)=>{const g=gT[slot],[lv,mi]=o.g[i].map(x=>+x||0),m=mi?ms[mi-1][2]:0,b=lv?g.v[lv-1]:[0,0,0];
     const f=1+m/100,cs=Math.floor(b[0]*f),hp=Math.floor(b[1]*f),pc=Math.round(b[2]*f*100)/100;
     if(g.cs==="A")gA+=cs;else gD+=cs;gH+=hp;if(g.ps==="L")gL+=pc;else gHp+=pc;
     if(lv>100)g.m.filter(x=>x[0]<=lv-100).forEach(x=>mil.push(T(key)+": "+x[1]));
-    return `<div class="g3" style="align-items:end;margin-bottom:6px"><label><span>${T(key)}</span><select data-hc="gl${i}">${Array.from({length:201},(_,v)=>opt(v,lvName(v),lv)).join("")}</select></label>
-     <label><span>${L(["Mastery","Maestría","Ustalık"])}</span><select data-hc="gm${i}">${opt(0,L(["None","Ninguna","Yok"]),mi)}${ms.map((r,j)=>opt(j+1,L(["Lv","Nv","Sv"])+" "+r[0]+(r[1]?"."+r[1]:"")+" (+"+r[2]+"%)",mi)).join("")}</select></label>
-     <p class="note" style="margin:0 0 10px;grid-column:1/-1">${lv?`${g.cs==="A"?L(["Attack","Ataque","Saldırı"]):L(["Defense","Defensa","Savunma"])} +${hcN(cs)} · ${L(["Health","Salud","Can"])} +${hcN(hp)} · ${g.ps==="L"?L(["Lethality","Letalidad","Öldürücülük"]):L(["Health","Salud","Can"])} +${hcN(pc)}%`:""}</p></div>`}).join("");
+    const md=lv<=0?0:lv<=100?1:2,num=md===2?lv-100:lv,MD=[["None","Ninguno","Yok"],["Mythic","Mítico","Mitik"],["Empower","Potenciar","Güçlendirme"]];
+    return `<div style="margin-bottom:14px"><p style="margin:0 0 6px;font-weight:600">${T(key)}</p>
+     <div class="seg" style="margin-bottom:8px">${MD.map((n,j)=>`<button type="button" data-hcmode="${i}:${j}" aria-pressed="${md===j}">${L(n)}</button>`).join("")}</div>
+     ${md?`<div class="g3" style="align-items:end"><div class="lbl"><label for="hcLv${i}" id="hcLvL${i}">${L(md===1?["Mythic level (1–100)","Nivel mítico (1–100)","Mitik seviye (1–100)"]:["Empower level (1–100)","Nivel de potenciación (1–100)","Güçlendirme seviyesi (1–100)"])}</label>
+      <div class="stepw"><button type="button" class="qs" data-qsel="#hcLv${i}" data-qd="-1" aria-label="−1" aria-describedby="hcLvL${i}">−</button><input id="hcLv${i}" data-hc="gn${i}" type="number" min="1" max="100" inputmode="numeric" value="${num}"><button type="button" class="qs" data-qsel="#hcLv${i}" data-qd="1" aria-label="+1" aria-describedby="hcLvL${i}">+</button></div></div>
+      <label><span>${L(["Mastery","Maestría","Ustalık"])}</span><select data-hc="gm${i}">${opt(0,L(["None","Ninguna","Yok"]),mi)}${ms.map((r,j)=>opt(j+1,L(["Lv","Nv","Sv"])+" "+r[0]+(r[1]?"."+r[1]:"")+" (+"+r[2]+"%)",mi)).join("")}</select></label></div>
+      <div class="qrow">${[1,20,40,60,80,100].map(v=>`<button type="button" class="qp" data-qsel="#hcLv${i}" data-qv="${v}">${v}</button>`).join("")}</div>`:""}
+     <p class="note" style="margin:4px 0 0">${lv?`${g.cs==="A"?L(["Attack","Ataque","Saldırı"]):L(["Defense","Defensa","Savunma"])} +${hcN(cs)} · ${L(["Health","Salud","Can"])} +${hcN(hp)} · ${g.ps==="L"?L(["Troop Lethality","Letalidad de tropas","Birlik Öldürücülük"]):L(["Troop Health","Salud de tropas","Birlik Can"])} +${hcN(pc)}%`:""}</p></div>`}).join("");
   const gear=`<div class="tl"><h3>${L(["Hero gear","Equipo de héroe","Kahraman ekipmanı"])} · ${CL[C]?L(CL[C]):""}</h3>
    <p class="note" style="margin:0 0 8px">${L(["Mythic 1 to 100 is enhancement. After it turns Legendary, Empower 1 to 100. Mastery multiplies the piece's stats.","Mítico 1 a 100 es la mejora. Cuando pasa a legendario, Potenciar 1 a 100. La maestría multiplica las estadísticas de la pieza.","Mitik 1-100 geliştirmedir. Efsanevi olunca Güçlendirme 1-100. Ustalık parçanın istatistiklerini çarpar."])}</p>${gearRows}
    <p style="margin:4px 0 0"><b>${L(["All 4 pieces","Las 4 piezas","4 parçanın toplamı"])}:</b> ${L(["Attack","Ataque","Saldırı"])} +${hcN(gA)} · ${L(["Defense","Defensa","Savunma"])} +${hcN(gD)} · ${L(["Health","Salud","Can"])} +${hcN(gH)} · ${L(["Troop Lethality","Letalidad de tropas","Birlik Öldürücülük"])} +${hcN(gL)}% · ${L(["Troop Health","Salud de tropas","Birlik Can"])} +${hcN(gHp)}%</p>
@@ -3536,8 +3540,11 @@ document.getElementById("ucBox").addEventListener("change",e=>{const k=e.target.
   o[M[0]][M[1]]=v;if(k==="bi"){const R=UD.buildings[v].r;o.b.f=Math.min(o.b.f,R.length-2);o.b.to=R.length-1}
   const pair={bf:"to",gf:"to",cf:"to",hef:"et",hmf:"mt",hpf:"pt"}[k];if(pair&&o[M[0]][pair]<v)o[M[0]][pair]=v;
   S.uc=o;store();rCosts()});
+document.getElementById("hcBox").addEventListener("click",e=>{const b=e.target.closest("[data-hcmode]");if(!b)return;const [i,md]=b.dataset.hcmode.split(":").map(Number),o=HCO();o.g=o.g.map(x=>[...x]);
+  const lv=o.g[i][0],num=lv>100?lv-100:Math.max(1,lv);o.g[i][0]=md===0?0:md===1?num:100+num;S.hc=o;store();rHcalc();
+  const f=document.querySelector(`#hcBox [data-hcmode="${i}:${md}"]`);if(f)f.focus()});
 document.getElementById("hcBox").addEventListener("change",e=>{const k=e.target.dataset.hc;if(!k)return;const o=HCO(),v=e.target.value;
-  if(k==="h")o.h=v;else if(k==="st"||k==="tr"||k==="w")o[k]=+v;else{const i=+k[2];o.g=o.g.map(x=>[...x]);o.g[i][k[1]==="l"?0:1]=+v}
+  if(k==="h")o.h=v;else if(k==="st"||k==="tr"||k==="w")o[k]=+v;else{const i=+k[2];o.g=o.g.map(x=>[...x]);if(k[1]==="n"){const n=ci(v,1,100,1);o.g[i][0]=o.g[i][0]>100?100+n:n}else o.g[i][k[1]==="l"?0:1]=+v}
   S.hc=o;store();rHcalc()});
 document.getElementById("goalBox").addEventListener("click",e=>{const b=e.target.closest("[data-gk]");if(b){S.goal=Object.assign(GO(),{k:b.dataset.gk});store();rGoal()}});
 document.getElementById("goalBox").addEventListener("change",e=>{const k=e.target.dataset.gi;if(!k)return;const g=GO();g[k]=e.target.tagName==="SELECT"&&k==="st"?e.target.value:Math.max(0,parseInt(e.target.value,10)||0);S.goal=g;store();rGoal()});
