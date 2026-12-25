@@ -68,21 +68,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .tabs a{flex:none;color:#dbeaf6;text-decoration:none;font-weight:600;padding:12px 12px;border-radius:10px 10px 0 0;min-height:44px}
 .tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
 @media(max-width:700px){.top{padding-top:14px}.top h1{font-size:32px}.sum{font-size:15px;margin:4px 0 10px;gap:2px 12px}.tabs{flex-wrap:wrap;gap:5px;padding-bottom:10px;overflow:visible}.tabs a{padding:6px 10px;border-radius:99px;min-height:36px;font-size:14px;background:rgba(255,255,255,.12)}.tabs a[aria-current=page]{background:#fff;color:#1d6aad}}
-.up{position:fixed;inset:0;background:rgba(5,15,25,.6);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:12px}
-.up[hidden],.toast[hidden]{display:none}
-.upc{background:var(--bg);color:var(--ink);border-radius:20px;padding:22px 20px;max-width:520px;width:100%;max-height:90vh;overflow:auto;position:relative;border-top:6px solid var(--fire)}
-.upc h2{font-size:30px;margin:0 30px 8px 0}
-.upc ul{padding-left:20px;display:grid;gap:4px}
-.upx{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;font-size:20px;color:var(--mute)}
-@media(min-width:700px){.up{align-items:center}}
+.toast[hidden]{display:none}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:60;font-weight:600;max-width:90vw}
-.pbadge{background:#fff;color:#1d6aad;border-radius:99px;padding:0 10px;font-weight:700}
-.pbadge.warn{background:var(--fire);color:#fff}
-.plans{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-width:320px}
-.plan{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:2px;position:relative}
-.plan.best{border:2px solid var(--fire)}
-.plan .tag2{position:absolute;top:-10px;right:8px;background:var(--fire);color:#fff;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px}
-.plan b{font-family:"Barlow Condensed",sans-serif;font-size:26px}
 .demo{background:color-mix(in srgb,var(--fire) 12%,var(--bg));border-bottom:1px solid var(--line);padding:10px 0;font-size:15px}
 .demo a{color:var(--fire);font-weight:600}
 </style>
@@ -125,7 +112,6 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     </nav>
   </div>
 </header>
-<div class="up" id="up" hidden><div class="upc" role="dialog" aria-modal="true" aria-labelledby="upT"><button class="upx" id="upX" type="button" aria-label="Close">✕</button><h2 id="upT"></h2><p id="upWhy"></p><ul id="upList"></ul><div class="prow" id="upBtns"></div><p class="note" id="upFine"></p></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <button type="button" class="qfab" id="qFab" hidden aria-label="Search tools">🔍</button>
 <div class="calert" id="codeAlert" hidden></div>
@@ -174,13 +160,6 @@ section[data-v].on{display:block}
 .fc{border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:inherit;display:grid;gap:4px}
 .fc:hover{border-color:var(--ice)}
 .fc b{font-family:"Barlow Condensed",sans-serif;font-size:22px;color:var(--ice)}
-.price{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:30px}
-.pc{border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:8px;align-content:start}
-.pc.pro2{border:2px solid var(--fire)}
-.pc h3{font-size:26px}
-.pc .amt{font-family:"Barlow Condensed",sans-serif;font-size:40px;font-weight:700;line-height:1}
-.pc .amt small{font-size:18px;color:var(--mute);font-weight:600}
-.pc ul{margin:0;padding-left:20px;display:grid;gap:4px}
 .faq details{border-bottom:1px solid var(--line);padding:10px 0;max-width:760px}
 .faq summary{font-weight:600;cursor:pointer;min-height:32px}
 .qrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;font-size:14px}
@@ -296,9 +275,6 @@ section[data-v].on{display:block}
 </section>
 
 <style>
-.pro{border:2px solid var(--ice);border-radius:16px;padding:14px 16px;margin-bottom:22px;display:grid;gap:8px;max-width:760px}
-.pro.on{border-color:color-mix(in srgb,var(--ice) 40%,transparent);background:var(--frost)}
-.pro b{font-family:"Barlow Condensed",sans-serif;font-size:22px}
 .prow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:var(--fire);color:#fff;font-weight:600;text-decoration:none}
 .btn.sec{background:none;border:1px solid var(--line);color:var(--ink)}
@@ -336,7 +312,6 @@ details.mrow>summary::after{content:"✎";color:var(--ice);flex:none}
 <section data-v="rally">
   <h2 data-i="h_rally">Rally joiner planner</h2>
   <p class="note" data-i="n_rally">Each rally only uses the first skill of 4 joiners. Add your members and the joiner heroes they have at skill level 5, and the planner spreads them so no slot is wasted.</p>
-  <div class="strip" id="proStrip"></div>
   <div class="rcfg">
     <div><span style="font-weight:600" data-i="l_mode">Rally type</span><div class="seg" id="rMode" style="margin-top:6px"></div></div>
     <label><span data-i="l_leaders">Rally leaders (comma separated)</span><input id="rLeaders"></label>
@@ -345,7 +320,7 @@ details.mrow>summary::after{content:"✎";color:var(--ice);flex:none}
   <div class="prow" style="justify-content:space-between;max-width:760px"><h3 style="font-size:26px" data-i="h_plan">The plan</h3><button class="btn" type="button" id="rCopy" data-i="copy">Copy for alliance chat</button></div>
   <p class="note" id="rCopied" aria-live="polite"></p>
   <div class="rout" id="rOut"></div>
-  <label class="chk" id="brandRow" hidden><input type="checkbox" id="noBrand"> <span data-i="noBrand">Hide the "Made with WOS Guide" line in copied plans</span></label>
+  <label class="chk" id="brandRow"><input type="checkbox" id="noBrand"> <span data-i="noBrand">Hide the "Made with WOS Guide" line in copied plans</span></label>
   <p class="note" id="rLeft" style="margin-top:12px"></p>
   <div style="height:22px"></div>
   <h3 style="font-size:22px;margin-bottom:8px" data-i="h_members">Members</h3>
@@ -365,7 +340,6 @@ details.mrow>summary::after{content:"✎";color:var(--ice);flex:none}
   </details>
   <h3 style="font-size:22px;margin:24px 0 8px" data-i="h_rost">Saved rosters</h3>
   <div class="rost" id="rost"></div>
-  <div class="pro" id="proBox"></div>
 </section>
 
 <style>
@@ -476,8 +450,6 @@ details.fj[open]{border-color:var(--fire)}
 .ht{border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-decoration:none;color:var(--ink);display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 8px;align-items:start;min-height:64px}
 .ht i{font-style:normal;font-size:22px;grid-row:span 2;line-height:1.2}.ht b{font-size:16px;line-height:1.2}.ht span{font-size:13px;color:var(--mute);line-height:1.3}
 .ht:hover,.hq a:hover{border-color:var(--ice)}
-.hpro{margin-top:22px;border:2px solid var(--fire);border-radius:16px;padding:14px}.hpro-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.hpro-h b{font-size:20px}.hpro-h span{font-weight:700;color:var(--fire)}
-.hpro ul{margin:8px 0;padding-left:1.2em}.hpro details{margin-top:8px}.hpro summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
 .hshare{margin:22px 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.hshare div{display:grid;flex:1 1 220px}.hshare span{color:var(--mute);font-size:14px}
 @media(max-width:380px){.hq{grid-template-columns:1fr 1fr}.hq a:last-child{grid-column:span 2}}
 .sqs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -655,9 +627,6 @@ details.fj[open]{border-color:var(--fire)}
 .dayrow .bar2 i{display:block;height:100%;background:var(--ice)}
 .dayrow .pts{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
 .upg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.blur{filter:blur(5px);pointer-events:none;user-select:none}
-.gate{position:relative}
-.gate .gbtn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 @media(max-width:600px){.upg{grid-template-columns:repeat(2,minmax(0,1fr))}.pkr{grid-template-columns:minmax(0,1fr) 5.5em 44px}.pkr .v{grid-column:1/-1;text-align:left;order:4}.pkr .v:empty{display:none}}
 </style>
 <section data-v="svs">
@@ -866,7 +835,6 @@ section[data-v]>div.tl>h2:first-child::before{display:none}
 .hg h3{font-size:15px;color:var(--mute);font-family:Barlow,system-ui,sans-serif;font-weight:700;margin-bottom:8px}
 .gnext{background:var(--card)}
 .seg button{border-radius:10px}
-.freeall #proBox,.freeall #proStrip,.freeall .hpro,.freeall [href="#rally"].pill{display:none!important}
 .nearfull{display:block;font-style:normal;font-size:13px;font-weight:700;color:var(--fire)}
 .inst{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:14px 0;background:var(--card)}
 .inst img{width:48px;height:48px;border-radius:12px;flex:none}
@@ -1411,9 +1379,6 @@ function rTiendas(){
 }
 
 const KOFI_URL="https://ko-fi.com/wosguide";
-const PRO_H=[0x7eff3aae,0x8f9adca7,0xea19f0d5];
-const FREE_R=2,FREE_M=10;
-const fnv=t=>{let h=0x811c9dc5;for(const ch of new TextEncoder().encode(t)){h^=ch;h=Math.imul(h,0x01000193)>>>0}return h};
 const JF={dmg:["Damage dealt","Daño causado"],atk:["Troop Attack","Ataque de tropas"],leth:["Lethality","Letalidad"],edef:["Enemy Defense down","Baja defensa enemiga"],etk:["Enemy damage taken up","Más daño al enemigo"],hp:["Troop Health","Vida de tropas"],dred:["Damage taken down","Menos daño recibido"],def:["Defense","Defensa"]};
 const JH={atk:[["Gwen","etk"],["Hendrik","edef"],["Ligeia","edef"],["Estrella","edef"],["Eleanor","edef"],["Jessie","dmg"],["Jasser","dmg"],["Jeronimo","dmg"],["Seo-yoon","atk"],["Viveca","atk"],["Hank","leth"]],
 gar:[["Patrick","hp"],["Sergey","dred"],["Walis Bokan","def"],["Hank","leth"],["Viveca","atk"]]};
@@ -1431,24 +1396,13 @@ if(!RS.list.length)RS.list=[JSON.parse(JSON.stringify(SAMPLE_R))];
 RS.list.forEach(r=>{if(r.mode!=="gar")r.mode="atk";r.mem=r.mem.filter(m=>m&&typeof m==="object");r.mem.forEach(m=>{if(!Array.isArray(m.h))m.h=[]})});
 if(!RS.list[RS.cur])RS.cur=0;
 let RP=RS.list[RS.cur];
-const paid=()=>!!S.pro&&PRO_H.includes(fnv(S.pro));
-const TRIAL_D=1,TRIAL_H=24;
-const trialLeft=()=>S.trial?Math.max(0,Math.ceil(TRIAL_H-(Date.now()-S.trial)/36e5)):0;
-const FREE_ALL=true; /* everything free for now: set to false to bring Pro back */
-if(FREE_ALL)document.documentElement.classList.add("freeall");
-const isPro=()=>FREE_ALL||paid()||trialLeft()>0;
-const trialEnded=()=>!!S.trial&&!trialLeft()&&!paid();
-function startTrial(){if(S.trial||paid())return;S.trial=Date.now();store();closeUp();route();flash(T("trialStarted")(TRIAL_D))}
-const brandLine=()=>isPro()&&S.noBrand?"":"\n"+(paid()?"⭐ "+T("madeWithPro"):T("madeWith"))+(SITE_URL?" · "+SITE_URL:"");
-const YEAR_PRICE=["€24.99/year","24,99 €/año"];
+const brandLine=()=>S.noBrand?"":"\n"+T("madeWith")+(SITE_URL?" · "+SITE_URL:"");
 let openMem=-1;
 const rsave=()=>{RP.ej=false;try{localStorage.setItem("wosguia.rosters",JSON.stringify(RS))}catch(e){}};
-const MAXR_FREE=1,MAXR_PRO=5;
+const MAXR=5;
 function plan2(){
-  const pro=isPro();
   let leaders=RP.leaders.split(",").map(x=>x.trim()).filter(Boolean);
-  const lockedR=!pro&&leaders.length>FREE_R; if(!pro)leaders=leaders.slice(0,FREE_R);
-  const mem=(pro?RP.mem:RP.mem.slice(0,FREE_M)).filter(m=>m.n.trim());
+  const mem=RP.mem.filter(m=>m.n.trim());
   const W=WANT[RP.mode],cat=Object.fromEntries(JH[RP.mode]);
   const used={},busy=new Set(),out=leaders.map(l=>({l,s:[],fam:{}}));
   const maxM=Math.max(1,Math.min(6,+RP.march||1));
@@ -1466,30 +1420,21 @@ function plan2(){
     if(best){R.s.push(best);R.fam[best.f]=(R.fam[best.f]||0)+1;used[best.m]=(used[best.m]||0)+1;busy.add(best.m+"|"+best.h)}
   }
   const left=mem.filter(m=>!used[m.n]).map(m=>m.n);
-  return {out,left,lockedR,lockedM:!pro&&RP.mem.length>FREE_M};
+  return {out,left};
 }
 function rRally(){
-  const pro=isPro();
-  document.getElementById("proBox").className="pro"+(pro?" on":"");
-  const kofiB=KOFI_URL?`<a class="btn" href="${esc(KOFI_URL)}" target="_blank" rel="noopener">${T("kofi")}</a>`:`<span class="btn" aria-disabled="true">${T("kofiSoon")}</span>`;
-  const st=proStatus();
-  document.getElementById("proStrip").innerHTML=paid()?"":trialLeft()?`<b>⭐ ${T("trialOn")(trialLeft())}</b>`:`<span>${T("stripFree")(FREE_R,FREE_M)}</span>${S.trial?`<a class="btn" href="#rally" onclick="document.getElementById('proBox').scrollIntoView({behavior:'smooth'});return false">${T("seePro")}</a>`:`<button class="btn" type="button" id="stripTrial">${T("trialBtn")(TRIAL_D)}</button>`}`;
-  document.getElementById("proBox").innerHTML=paid()?st:
-  `${st||`<b>WOS Guide Pro</b><span>${T("proPitch")}</span>`}${plansHtml()}<div class="prow">${S.trial?"":`<button class="btn" type="button" id="proTrial">${T("trialBtn")(TRIAL_D)}</button>`}${kofiB}</div>
-  <div class="prow"><input id="proCode" placeholder="${T("codePh")}" autocomplete="off" aria-label="${T("codePh")}"><button class="btn sec" type="button" id="proGo">${T("unlock")}</button></div><span class="note" id="proMsg" aria-live="polite"></span>`;
   document.getElementById("rMode").innerHTML=[["atk",T("m_atk")],["gar",T("m_gar")]].map(([k,v])=>`<button type="button" data-m="${k}" aria-pressed="${RP.mode===k}">${v}</button>`).join("");
   document.getElementById("rLeaders").value=RP.leaders;document.getElementById("rMarch").value=RP.march;
   document.getElementById("mHint").textContent=T(RP.mode==="atk"?"hintAtk":"hintGar")+(RP.ej?" "+T("sampleM"):"");
   const hs=JH[RP.mode].map(x=>x[0]);
-  document.getElementById("mList").innerHTML=RP.mem.map((m,i)=>`<details class="mrow"${!pro&&i>=FREE_M?' style="opacity:.5"':""}${i===openMem?" open":""}><summary><b id="mn${i}">${esc(m.n)||"…"}</b><span id="ms${i}">${esc(m.h.filter(h=>hs.includes(h)).join(", ")||T("noJoiner"))}</span></summary><div class="mtop" style="margin-top:6px"><input data-mi="${i}" value="${esc(m.n)}" aria-label="${T("mName")}"><button type="button" data-del="${i}" aria-label="${T("del")}">✕</button></div><div class="jch">${hs.map(h=>`<button type="button" data-mh="${i}" data-h="${esc(h)}" aria-pressed="${m.h.includes(h)}">${esc(h)}</button>`).join("")}</div></details>`).join("");
+  document.getElementById("mList").innerHTML=RP.mem.map((m,i)=>`<details class="mrow"${i===openMem?" open":""}><summary><b id="mn${i}">${esc(m.n)||"…"}</b><span id="ms${i}">${esc(m.h.filter(h=>hs.includes(h)).join(", ")||T("noJoiner"))}</span></summary><div class="mtop" style="margin-top:6px"><input data-mi="${i}" value="${esc(m.n)}" aria-label="${T("mName")}"><button type="button" data-del="${i}" aria-label="${T("del")}">✕</button></div><div class="jch">${hs.map(h=>`<button type="button" data-mh="${i}" data-h="${esc(h)}" aria-pressed="${m.h.includes(h)}">${esc(h)}</button>`).join("")}</div></details>`).join("");
   openMem=-1;
   rRost();rMemBox();
-  const br=document.getElementById("brandRow");br.hidden=!pro;document.getElementById("noBrand").checked=!!S.noBrand;
+  document.getElementById("noBrand").checked=!!S.noBrand;
   rPlan();
 }
 function rPlan(){
-  const p=plan2(),pro=isPro();
-  document.getElementById("mLock").textContent=p.lockedM||p.lockedR?T("freeLim")(FREE_R,FREE_M):"";
+  const p=plan2();
   document.getElementById("rOut").innerHTML=p.out.length?p.out.map((R,i)=>`<div class="rc"><h3>${T("rally")} ${i+1} · ${esc(R.l)}</h3><ol>${[0,1,2,3].map(k=>{const s=R.s[k];return s?`<li><b>${esc(s.m)}</b> → ${esc(s.h)} <span class="fam">· ${L(JF[s.f])}</span></li>`:`<li class="free">${T("freeSlot")}</li>`}).join("")}</ol></div>`).join(""):`<p class="note">${T("noLeaders")}</p>`;
   document.getElementById("rLeft").textContent=p.left.length?T("leftOver")(p.left.join(", ")):"";
 }
@@ -1500,7 +1445,6 @@ function copyText(){
 }
 
 const SITE_URL="https://wosguide.org/";
-const PRO_PRICE=["€4.99/month","4,99 €/mes"],PRO_LATER=["€10/month","10 €/mes"];
 const HIC={guia:"🧭",hoy:"📅",linea:"🗓️",datos:"👤",rally:"⚔️",bear:"🐻",foundry:"🏭",canyon:"🏜️",stats:"📊",codigos:"🎁",power:"📈",goal:"🎯",heroes:"🦸",herocalc:"⭐",costs:"🧱",svshist:"📜",training:"🪖",research:"🔬",gear:"🛡️",tropas:"🪖",gasto:"💰",tiendas:"🛒",transfer:"🧳",tools:"🧰",academy:"🏛️","chat-templates":"💬"};
 const HSD={svshist:["Every state's SvS wins, losses and opponents, head to head","Victorias, derrotas y rivales de SvS de cada estado, cara a cara","Her eyaletin SvS galibiyetleri, yenilgileri ve rakipleri, karşılıklı"],training:["Resources, time and power to train or promote troops","Recursos, tiempo y poder para entrenar o ascender tropas","Birlik eğitmek veya terfi ettirmek için kaynak, süre ve güç"],research:["Every research: cost, time and bonus, from any level to any level","Toda la investigación: coste, tiempo y bonus, de cualquier nivel a cualquier nivel","Tüm araştırmalar: her seviyeden her seviyeye maliyet, süre ve bonus"],costs:["Buildings, chief gear, charms and hero gear: what each upgrade costs","Edificios, equipo de jefe, amuletos y equipo de héroe: lo que cuesta cada mejora","Binalar, şef ekipmanı, tılsımlar ve kahraman ekipmanı: her geliştirmenin maliyeti"],herocalc:["Stars, widget and gear: what each one gives","Estrellas, widget y equipo: qué da cada uno","Yıldız, widget ve ekipman: her biri ne verir"],guia:["Your march and what to upgrade","Tu marcha y qué mejorar"],hoy:["Today's events and countdowns","Eventos de hoy y cuentas atrás"],linea:["What unlocks next in your state","Qué se desbloquea en tu estado"],datos:["Your state, heroes and backup","Tu estado, héroes y copia"],
 rally:["Joiner heroes for every rally","Héroes de apoyo para cada rally"],bear:["Troop split and trap timer","Reparto de tropas y temporizador"],foundry:["Sign-ups, 4 groups and map","Inscripciones, 4 grupos y mapa"],canyon:["Sign-ups, attack, defend, support","Inscripciones, ataque, defensa, apoyo"],stats:["Weekly power, growth, inactives","Poder semanal, crecimiento, inactivos"],codigos:["Active gift codes","Códigos de regalo activos"],
@@ -1517,7 +1461,6 @@ function instHtml(){
   const how=instEvt?"":ios?L(["In Safari, tap Share, then “Add to Home Screen”.","En Safari, toca Compartir y luego “Añadir a pantalla de inicio”.","Safari'de Paylaş'a, sonra “Ana Ekrana Ekle”ye dokun."]):L(["Open your browser menu and tap “Add to Home screen” or “Install app”.","Abre el menú del navegador y toca “Añadir a pantalla de inicio” o “Instalar app”.","Tarayıcı menüsünü aç ve “Ana ekrana ekle” veya “Uygulamayı yükle”ye dokun."]);
   return `<div class="inst"><img src="icon-192.png" alt=""><div><b>${L(["Put WOS Guide on your home screen","Pon WOS Guide en tu pantalla de inicio","WOS Guide'ı ana ekranına ekle"])}</b><span>${how||L(["Opens like an app, ready for every Foundry and Bear Hunt.","Se abre como una app, lista para cada Foundry y Bear Hunt.","Uygulama gibi açılır, her Foundry ve Bear Hunt için hazır."])}</span></div>${instEvt?`<button class="btn" type="button" id="instGo">${L(["Install","Instalar","Yükle"])}</button>`:""}<button class="x" type="button" id="instX" aria-label="${L(["Hide","Ocultar","Gizle"])}">✕</button></div>`}
 function rHome(){
-  const pro=isPro(),kofi=KOFI_URL?`<a class="btn" href="${esc(KOFI_URL)}" target="_blank" rel="noopener">${T("getPro")}</a>`:`<span class="btn" aria-disabled="true">${T("kofiSoon")}</span>`;
   const d=day(),g=gen(d),nx=g<LATEST?Math.max(0,genDay(g+1)-d):null,hasData=!!S.estado||!!S.open;
   const tools=[...document.querySelectorAll(".tabs a")].filter(a=>a.dataset.v!=="home");
   const extra={
@@ -1552,20 +1495,14 @@ function rHome(){
    <a href="#codigos"><span>${L(["Gift codes","Códigos"])}</span><b>${CODES.length} ${L(["active","activos"])}</b><em>${L(["tap to copy","toca para copiar"])}</em></a></div>
   <div class="prow">${hasData?`<a class="btn sec" href="#guia">${T("seeGuide")}</a>`:`<a class="btn sec" href="#datos">${T("ctaData")}</a>`}</div>
   ${instHtml()}
-  ${paid()||FREE_ALL?"":`<div class="hpro"><div class="hpro-h"><b>⭐ ${L(["Pro for leaders and spenders","Pro para líderes y jugadores que gastan"])}</b><span>${L(PRO_PRICE)}</span></div><p class="note" style="margin:2px 0 0">${L(["Founder price for the first 50 subscribers, kept while you stay subscribed. Then €10/month.","Precio de fundador para los 50 primeros suscriptores, se mantiene mientras sigas suscrito. Después 10 €/mes."])}</p>
-   <ul>${["pp9","pp10","pp12","pp8"].map(k=>`<li>${T(k)}</li>`).join("")}</ul>
-   <div class="prow">${S.trial?"":`<button class="btn" type="button" id="homeTrial">${T("trialBtn")(TRIAL_D)}</button>`}${kofi}<a class="btn sec" href="#rally">${T("haveCode")}</a></div>
-   <details><summary>▸ ${L(["Compare Free and Pro","Comparar Gratis y Pro"])}</summary><div class="price">
-    <div class="pc"><h3>${T("free")}</h3><div class="amt">0 €</div><ul>${["pf1","pf5","pf2","pf3","pf4"].map(k=>`<li>${T(k)}</li>`).join("")}</ul></div>
-    <div class="pc pro2"><h3>Pro</h3>${proStatus()?`<div>${proStatus()}</div>`:""}${plansHtml()}<span class="note">${T("founder")}</span><ul>${["pp9","pp10","pp13","pp12","pp11","pp8","pp1","pp2","pp3","pp7","pp4","pp5"].map(k=>`<li>${T(k)}</li>`).join("")}</ul>${KOFI_URL?`<a href="${esc(KOFI_URL)}" target="_blank" rel="noopener" style="color:var(--fire);font-weight:600">${T("tip")}</a>`:""}<span class="note">${T("compare")}</span></div></div></details></div>`}
   <div class="hshare"><div><b>${T("hShare")}</b><span>${T("shareTxt")}</span></div><button class="btn sec" type="button" id="shareBtn">${T("shareBtn")}</button><span class="note" id="shareMsg" aria-live="polite"></span></div>
-  <h2>FAQ</h2><div class="faq">${(FREE_ALL?[1,2,5]:[1,2,3,4,5]).map(i=>`<details><summary>${T("q"+i)}</summary><p>${T("a"+i)}</p></details>`).join("")}</div>`;
+  <h2>FAQ</h2><div class="faq">${[1,2,5].map(i=>`<details><summary>${T("q"+i)}</summary><p>${T("a"+i)}</p></details>`).join("")}</div>`;
 }
 function rRost(){
-  const pro=isPro(),max=pro?MAXR_PRO:MAXR_FREE;
+  const max=MAXR;
   document.getElementById("rost").innerHTML=`<div class="prow"><b>${T("rosters")}</b><span class="seg" id="rostSel">${RS.list.map((r,i)=>`<button type="button" data-ro="${i}" aria-pressed="${i===RS.cur}">${esc(r.name||"#"+(i+1))}</button>`).join("")}</span><button class="btn sec" type="button" id="rostNew">${T("newRoster")}</button></div>
   <div class="prow"><input id="rostName" value="${esc(RP.name||"")}" aria-label="${T("rosterName")}" maxlength="24" style="flex:1;min-width:0">${RS.list.length>1?`<button class="btn sec" type="button" id="rostDel">${T("delRoster")}</button>`:""}</div>
-  <div class="prow"><button class="btn sec" type="button" id="rostExp">${T("expCode")}</button><button class="btn sec" type="button" id="rostImpT">${T("impCode")}</button>${pro?"":`<span class="lock">${T("proOnly")}</span>`}</div>
+  <div class="prow"><button class="btn sec" type="button" id="rostExp">${T("expCode")}</button><button class="btn sec" type="button" id="rostImpT">${T("impCode")}</button></div>
   <div id="rostIO"></div><span class="lock" id="rostMsg" aria-live="polite"></span>`;
   document.getElementById("rostNew").disabled=false;document.getElementById("rostNew").dataset.max=max;
 }
@@ -1748,7 +1685,7 @@ function rFg(){const box=document.getElementById("fgBox"),g=FG(),gs=fgGroups(),p
    <label><span>${L(["Second marches to","Segundas marchas a"])}</span><select data-fgr="${i}">${FREP.map((r,k)=>`<option value="${k}"${g.rep[i]===k?" selected":""}>${L(r)}</option>`).join("")}</select></label>
    <div class="fgm">${gs[i].map((x,k)=>`<div><span>${k===0?"👑 ":k===gs[i].length-1&&gs[i].length>=3?"🔩 ":""}${esc(x.n)}${x.c?" ⭐":""}<small>${x.p?fN(x.p)+"M · ":""}${L(FJA[x.a]||FJA[3])}</small></span><select data-fga="${esc(x.n)}" aria-label="${L(["Group of","Grupo de"])} ${esc(x.n)}">${FGG.map((gg,j)=>`<option value="${j}"${j===i?" selected":""}>${L([["Proto I","Proto II","Boiler","Transit"][j],["Proto I","Proto II","Calderas","Tránsito"][j]])}</option>`).join("")}</select></div>`).join("")||`<p class="note">–</p>`}</div>
    <p class="cap" style="margin:4px 0 0">${L(["Total","Total"])}: ${fN(gs[i].reduce((a,x)=>a+x.p,0))}M</p></div>`).join("")}</div>
-  <div class="prow"><button class="btn" type="button" id="fgCopy">${T("copy")}</button><button class="btn sec" type="button" id="fgImg">🖼️ ${L(["Save as image","Guardar como imagen"])}${isPro()?"":" · Pro"}</button><span class="note" id="fgMsg2" aria-live="polite"></span></div>
+  <div class="prow"><button class="btn" type="button" id="fgCopy">${T("copy")}</button><button class="btn sec" type="button" id="fgImg">🖼️ ${L(["Save as image","Guardar como imagen"])}</button><span class="note" id="fgMsg2" aria-live="polite"></span></div>
   <p class="cap">${L(["👑 = group lead (first captain, then highest power). 🔩 = bolt collector: the group's weakest member uses a spare march to pick up bolts and gather workshops. Split balances power between the groups.","👑 = jefe de grupo (primer capitán y luego el de más poder). 🔩 = recolector de tornillos: el más débil del grupo usa una marcha libre para recoger tornillos y talleres. Repartir equilibra el poder entre los grupos."])}</p></div>
   <div class="tl"><h3>${L(["🔩 Bolts and workshops: free points","🔩 Tornillos y talleres: puntos gratis"])}</h3><ul>
   ${[["<b>Every time you take a building, bolts appear right next to it.</b> Send a march to pick them up straight away, before the enemy does. They come from the points the old owner built up there (Arsenal Supplies, the yellow dots).","<b>Cada vez que tomas un edificio, aparecen tornillos justo al lado.</b> Manda una marcha a recogerlos enseguida, antes que el enemigo. Salen de los puntos que el dueño anterior acumuló ahí (suministros del arsenal, los puntos amarillos)."],
@@ -1764,7 +1701,7 @@ function fgText(){const g=FG(),gs=fgGroups();return [L(["🏭 FOUNDRY PLAN","�
   "⏱ 15:00 "+g.m15,L(["🔩 Collectors: after every capture, grab the bolts next to the building. Workshops from ~30:00.","🔩 Recolectores: después de cada captura, coged los tornillos junto al edificio. Talleres desde ~30:00."])].join("\n")+brandLine()}
 
 /* ---------- Pro: battle sheet images, sign-up limits, backup ---------- */
-const FREE_SIGN=15,PRO_SIGN=100,signMax=()=>isPro()?PRO_SIGN:FREE_SIGN;
+const SIGN_MAX=100,signMax=()=>SIGN_MAX;
 function cssVars(svg){const cs=getComputedStyle(document.documentElement);return svg.replace(/var\(--([a-z0-9-]+)\)/gi,(m,k)=>cs.getPropertyValue("--"+k).trim()||"#888")}
 async function sheetPng(title,mapSvg,text){
   const lines=text.split("\n").filter(x=>x&&!/WOS Guide ·/.test(x)),W=760,mw=560,mh=Math.round(mw*(/viewBox="0 0 360 380"/.test(mapSvg)?380:340)/360),lh=30;
@@ -1780,7 +1717,6 @@ async function sheetPng(title,mapSvg,text){
   const c=document.createElement("canvas");c.width=W*2;c.height=H*2;const x=c.getContext("2d");x.scale(2,2);x.drawImage(img,0,0);URL.revokeObjectURL(url);
   return new Promise(r=>c.toBlob(r,"image/png"))}
 async function shareSheet(name,title,mapSvg,text,msgId){const m=document.getElementById(msgId);
-  if(!isPro()){upsell("img",true);return}
   try{const blob=await sheetPng(title,mapSvg,text),file=new File([blob],name+".png",{type:"image/png"});
     let dl=null;try{dl=window.claude&&window.claude.use?await Promise.race([window.claude.use("downloads"),new Promise(r=>setTimeout(()=>r(null),4000))]):null}catch(e){dl=null}
     if(dl){try{await dl.save({filename:name+".png",data:blob});m.textContent=L(["Image saved. Post it in Discord or WhatsApp.","Imagen guardada. Publícala en Discord o WhatsApp."])}catch(e){m.textContent=e&&e.code==="declined"?"":e&&e.code==="host_unavailable"?L(["This app can't save files. Open the guide in a browser to save the image.","Esta app no puede guardar archivos. Abre la guía en un navegador para guardar la imagen."]):L(["Couldn't save the image here.","No se pudo guardar la imagen aquí."])}return}
@@ -1853,14 +1789,14 @@ function stParse(t){const rows={};t.split(/\n/).forEach(line=>{const m=line.trim
   let name=m[1].replace(/^\d+[.)]\s*/,"").trim().slice(0,30),num=m[2],u=m[3].toLowerCase();if(!name)return;
   let v;if(u){v=parseFloat(num.replace(",","."));v=u==="m"?v:u==="k"?v/1000:v*1000}else{const n=+num.replace(/[.,]/g,"");v=n>=1e5?n/1e6:parseFloat(num.replace(",","."))}
   if(isFinite(v)&&v>0)rows[name]=Math.round(v*10)/10});return rows}
-function rStats(){const box=document.getElementById("statsBox");if(!box)return;const o=stGet(),pro=isPro(),s=o.s,cur=s[s.length-1],prev=s[s.length-2],prev2=s[s.length-3];
+function rStats(){const box=document.getElementById("statsBox");if(!box)return;const o=stGet(),s=o.s,cur=s[s.length-1],prev=s[s.length-2],prev2=s[s.length-3];
   let table="",sum="";
   if(cur){const names=Object.keys(cur.r).sort((a,b)=>cur.r[b]-cur.r[a]),tot=names.reduce((a,n)=>a+cur.r[n],0),gr=prev?names.filter(n=>prev.r[n]!=null).reduce((a,n)=>a+cur.r[n]-prev.r[n],0):0,left=prev?Object.keys(prev.r).filter(n=>cur.r[n]==null):[];
     const ch=n=>prev&&prev.r[n]!=null?cur.r[n]-prev.r[n]:null,idle=n=>prev&&prev2&&prev.r[n]!=null&&prev2.r[n]!=null&&cur.r[n]<=prev.r[n]&&prev.r[n]<=prev2.r[n];
-    sum=`<div class="setr"><div><span>${L(["Members","Miembros"])}</span><b>${names.length}</b></div><div><span>${L(["Total power","Poder total"])}</span><b>${fN(tot)}M</b></div><div><span>${L(["Average","Media"])}</span><b>${fN(tot/names.length)}M</b></div><div><span>${L(["Growth (same members)","Crecimiento (mismos miembros)"])}</span><b>${pro&&prev?(gr>=0?"+":"")+fN(gr)+"M":"🔒"}</b></div></div>${pro&&left.length?`<p class="note" style="margin:0 0 4px">👋 ${L(["Not in this week's list:","No están esta semana:"])} ${left.map(esc).join(", ")}</p>`:""}`;
-    table=`<div class="stt"><div class="sth"><span>#</span><span>${L(["Name","Nombre"])}</span><span>${L(["Power","Poder"])}</span><span>${L(["Week","Semana"])}</span></div>${names.map((n,i)=>{const c=ch(n);return `<div><span>${i+1}</span><span>${esc(n)}${prev&&prev.r[n]==null?" 🆕":""}${pro&&idle(n)?" 😴":""}</span><span>${fN(cur.r[n])}M</span><span class="${c>0?"good":c<0?"badv":""}">${!pro?"🔒":c==null?"–":(c>=0?"+":"")+fN(c)}</span></div>`}).join("")}</div>
-    <p class="cap">${L([`Snapshot of ${cur.d}.`,`Foto del ${cur.d}.`,`${cur.d} kaydı.`])} ${s.length} ${L(["saved","guardadas"])}. ${pro?L(["🆕 new this week · 😴 no growth for 2 weeks.","🆕 nuevo esta semana · 😴 sin crecer 2 semanas."]):L(["Weekly change, growth leaders and inactive flags come with Pro.","El cambio semanal, los que más crecen y los inactivos vienen con Pro."])}</p>
-    <div class="prow"><button class="btn" type="button" id="stTop">${L(["Copy top growers for chat","Copiar los que más crecen"])}${pro?"":" · Pro"}</button><button class="btn sec" type="button" id="stDel">${L(["Delete last snapshot","Borrar la última foto"])}</button><span class="note" id="stMsg2" aria-live="polite"></span></div>`}
+    sum=`<div class="setr"><div><span>${L(["Members","Miembros"])}</span><b>${names.length}</b></div><div><span>${L(["Total power","Poder total"])}</span><b>${fN(tot)}M</b></div><div><span>${L(["Average","Media"])}</span><b>${fN(tot/names.length)}M</b></div><div><span>${L(["Growth (same members)","Crecimiento (mismos miembros)"])}</span><b>${prev?(gr>=0?"+":"")+fN(gr)+"M":"–"}</b></div></div>${left.length?`<p class="note" style="margin:0 0 4px">👋 ${L(["Not in this week's list:","No están esta semana:"])} ${left.map(esc).join(", ")}</p>`:""}`;
+    table=`<div class="stt"><div class="sth"><span>#</span><span>${L(["Name","Nombre"])}</span><span>${L(["Power","Poder"])}</span><span>${L(["Week","Semana"])}</span></div>${names.map((n,i)=>{const c=ch(n);return `<div><span>${i+1}</span><span>${esc(n)}${prev&&prev.r[n]==null?" 🆕":""}${idle(n)?" 😴":""}</span><span>${fN(cur.r[n])}M</span><span class="${c>0?"good":c<0?"badv":""}">${c==null?"–":(c>=0?"+":"")+fN(c)}</span></div>`}).join("")}</div>
+    <p class="cap">${L([`Snapshot of ${cur.d}.`,`Foto del ${cur.d}.`,`${cur.d} kaydı.`])} ${s.length} ${L(["saved","guardadas"])}. ${L(["🆕 new this week · 😴 no growth for 2 weeks.","🆕 nuevo esta semana · 😴 sin crecer 2 semanas.","🆕 bu hafta yeni · 😴 2 haftadır büyüme yok."])}</p>
+    <div class="prow"><button class="btn" type="button" id="stTop">${L(["Copy top growers for chat","Copiar los que más crecen"])}</button><button class="btn sec" type="button" id="stDel">${L(["Delete last snapshot","Borrar la última foto"])}</button><span class="note" id="stMsg2" aria-live="polite"></span></div>`}
   box.innerHTML=`<h2>${L(["📊 Alliance stats","📊 Estadísticas de alianza"])}</h2>
   <p class="note">${L(["Once a week, paste everyone's name and power (one per line, e.g. “Badr 52.3M”). See who's growing, who's new and who has stopped.","Una vez por semana, pega el nombre y poder de cada uno (uno por línea, p. ej. “Badr 52,3M”). Mira quién crece, quién es nuevo y quién se ha parado."])}</p>
   <textarea id="stIn" placeholder="Badr 52.3M&#10;Sofia 61M&#10;Omar 38,450,000" style="width:100%;min-height:110px"></textarea>
@@ -1922,7 +1858,7 @@ function rCanyon(){const c=CCG(),gs=ccGroups(),ps=ccPeople(),opts=sel=>`<option 
   <div class="prow"><button class="btn sec" type="button" id="ccAuto">${L(["Split into Attack, Defend, Support","Repartir en Ataque, Defensa y Apoyo"])}</button><span class="note" id="ccMsg" aria-live="polite">${ps.length?"":L(["Collect sign-ups above first, or add members in Rallies.","Recoge primero inscripciones arriba o añade miembros en Rallies."])}</span></div>
   <div class="fgg">${CCR.map(([en,es,col,ic],i)=>`<div class="fgc" style="border-top:4px solid ${col}"><h4 style="color:${col}">${ic} ${L([en,es])} · ${gs[i].length}</h4><p class="cap" style="margin:0 0 6px">${esc(L(CCJOB[i]))}</p><div class="fgm">${gs[i].map((x,k)=>`<div><span>${k===0?"👑 ":""}${esc(x.n)}${x.c?" ⭐":""}<small>${x.p?fN(x.p)+"M · ":""}${L(FJA[x.a]||FJA[3])}</small></span><select data-cca="${esc(x.n)}" aria-label="${L(["Group of","Grupo de"])} ${esc(x.n)}">${CCR.map((r,j)=>`<option value="${j}"${j===i?" selected":""}>${L([r[0],r[1]])}</option>`).join("")}</select></div>`).join("")||`<p class="note">–</p>`}</div><p class="cap" style="margin:4px 0 0">${L(["Total","Total"])}: ${fN(gs[i].reduce((a,x)=>a+x.p,0))}M</p></div>`).join("")}</div>
   <p class="cap">${L(["Split: strongest 35% to Attack, next 35% to Defend, the rest to Support. 👑 = group lead.","Reparto: el 35% más fuerte a Ataque, el siguiente 35% a Defensa y el resto a Apoyo. 👑 = jefe de grupo."])}</p>
-  <div class="prow"><button class="btn" type="button" id="ccCopy">${T("copy")}</button><button class="btn sec" type="button" id="ccImg">🖼️ ${L(["Save as image","Guardar como imagen"])}${isPro()?"":" · Pro"}</button><span class="note" id="ccMsg2" aria-live="polite"></span></div></div>
+  <div class="prow"><button class="btn" type="button" id="ccCopy">${T("copy")}</button><button class="btn sec" type="button" id="ccImg">🖼️ ${L(["Save as image","Guardar como imagen"])}</button><span class="note" id="ccMsg2" aria-live="polite"></span></div></div>
   <div class="tl"><h3>${L(["⏱ The 4 phases","⏱ Las 4 fases"])}</h3><div class="fgt">${CCPH.map(([t,h,d])=>`<div><b>${t}</b><span><b>${L(h)}.</b> ${esc(L(d))}</span></div>`).join("")}</div></div>
   <div class="tl"><h3>${L(["⚔️ Your 3 squads","⚔️ Tus 3 escuadras"])}</h3><p class="note" style="margin:0 0 6px">${L(["Each squad = 3 heroes (one Infantry, one Lancer, one Marksman). Troops are fixed at 100,000 per type, so heroes decide everything.","Cada escuadra = 3 héroes (uno de infantería, uno de lanceros y uno de tiradores). Las tropas son fijas, 100.000 por tipo, así que los héroes lo deciden todo."])}</p>
   <ol class="fk">${[[["Squad 1 · main","Escuadra 1 · principal"],["Your 3 strongest heroes. Newest generation first; Mythic over Epic at similar power. Leave Gina out: march speed bonuses don't work here.","Tus 3 héroes más fuertes. Primero la generación más nueva; mítico antes que épico con poder parecido. Deja fuera a Gina: aquí no sirven los bonus de velocidad."]],
@@ -1964,7 +1900,7 @@ function rCj(){const box=document.getElementById("cjBox");let me={};try{me=JSON.
   <ol class="fjs"><li>${L(["Send the invite to alliance chat.","Manda la invitación al chat de alianza."])} <button class="btn sec" type="button" id="cjInv">${L(["Copy invite","Copiar invitación"])}</button></li><li>${L(["Paste every code members send you (all at once is fine).","Pega todos los códigos que te manden (todos a la vez vale)."])}</li></ol>
   <textarea id="cjPaste" placeholder="WC1:…" style="min-height:80px;width:100%"></textarea>
   <div class="prow"><button class="btn" type="button" id="cjImp">${L(["Add to list","Añadir a la lista"])}</button>${cs.length?`<button class="btn sec" type="button" id="cjClr">${L(["Clear list","Vaciar lista"])}</button>`:""}<span class="note" id="cjMsg2" aria-live="polite"></span></div>
-  ${cs.length?`<div class="setr"><div><span>${L(["Signed up","Inscritos"])}</span><b>${cs.length}<small style="font-size:14px;color:var(--mute)"> / ${signMax()}</small></b>${!isPro()&&cs.length>=FREE_SIGN-3?`<em class="nearfull">${cs.length>=FREE_SIGN?L(["Full: unlock 100 spots with Pro","Llena: desbloquea 100 plazas con Pro","Dolu: Pro ile 100 yer aç"]):L([`${FREE_SIGN-cs.length} free spots left`,`Quedan ${FREE_SIGN-cs.length} plazas gratis`,`${FREE_SIGN-cs.length} ücretsiz yer kaldı`])}</em>`:""}</div><div><span>${L(FJL[0])}</span><b>${cnt(0)}</b></div><div><span>${L(FJL[1])}</span><b>${cnt(1)}</b></div><div><span>${L(["Can lead","Pueden liderar"])}</span><b>${cs.filter(x=>x.c).length}</b></div><div><span>${L(["Total power","Poder total"])}</span><b>${fN(tot)}M</b></div></div>
+  ${cs.length?`<div class="setr"><div><span>${L(["Signed up","Inscritos"])}</span><b>${cs.length}<small style="font-size:14px;color:var(--mute)"> / ${signMax()}</small></b></div><div><span>${L(FJL[0])}</span><b>${cnt(0)}</b></div><div><span>${L(FJL[1])}</span><b>${cnt(1)}</b></div><div><span>${L(["Can lead","Pueden liderar"])}</span><b>${cs.filter(x=>x.c).length}</b></div><div><span>${L(["Total power","Poder total"])}</span><b>${fN(tot)}M</b></div></div>
   <div class="fjt">${[...cs].sort((a,b)=>b.p-a.p).map(x=>`<div><b>${esc(x.n)}${x.c?" ⭐":""}</b><span>${L(FJL[x.l])} · ${fN(x.p)}M · ${L(FJA[x.a]??FJA[3])}</span><button type="button" data-cjdel="${esc(x.n)}" aria-label="${L(["Remove","Quitar"])} ${esc(x.n)}">✕</button></div>`).join("")}</div>`:`<p class="note">${L(["No sign-ups yet.","Aún no hay inscritos."])}</p>`}</div>`;
   if(cjOpen){cjOpen=false;setTimeout(()=>document.getElementById("cjJoin").scrollIntoView({block:"start"}),50)}
 }
@@ -1983,8 +1919,8 @@ function fjImport(txt){RP.fs=RP.fs||[];let n=0;
   rsave();return n}
 function fjAuto(){RP.fd=RP.fd||{};const used=new Set(Object.values(RP.fd).flatMap(a=>[a.c,a.b]).filter(Boolean));
   const pool=(RP.fs||[]).filter(x=>x.c&&!used.has(x.n)).sort((a,b)=>b.p-a.p);let k=0;
-  FB.filter(([p])=>p===1||isPro()).forEach(([p,n])=>{const a=RP.fd[n]=RP.fd[n]||{};if(!a.c&&pool[k])a.c=pool[k++].n});
-  FB.filter(([p])=>p===1||isPro()).forEach(([p,n])=>{const a=RP.fd[n];if(!a.b&&pool[k])a.b=pool[k++].n});
+  FB.forEach(([p,n])=>{const a=RP.fd[n]=RP.fd[n]||{};if(!a.c&&pool[k])a.c=pool[k++].n});
+  FB.forEach(([p,n])=>{const a=RP.fd[n];if(!a.b&&pool[k])a.b=pool[k++].n});
   rsave();return k}
 function rFj(){
   const box=document.getElementById("fjBox");let me={};try{me=JSON.parse(localStorage.getItem("wosguia.me"))||{}}catch(e){}
@@ -2002,7 +1938,7 @@ function rFj(){
   <li>${L(["Paste every code members send you (all at once is fine).","Pega todos los códigos que te manden (todos a la vez vale)."])}</li></ol>
   <textarea id="fjPaste" placeholder="WF1:…" style="min-height:80px;width:100%"></textarea>
   <div class="prow"><button class="btn" type="button" id="fjImp">${L(["Add to list","Añadir a la lista"])}</button>${fs.length?`<button class="btn sec" type="button" id="fjClr">${L(["Clear list","Vaciar lista"])}</button>`:""}<span class="note" id="fjMsg2" aria-live="polite"></span></div>
-  ${fs.length?`<div class="setr"><div><span>${L(["Signed up","Inscritos"])}</span><b>${fs.length}<small style="font-size:14px;color:var(--mute)"> / ${signMax()}</small></b>${!isPro()&&fs.length>=FREE_SIGN-3?`<em class="nearfull">${fs.length>=FREE_SIGN?L(["Full: unlock 100 spots with Pro","Llena: desbloquea 100 plazas con Pro","Dolu: Pro ile 100 yer aç"]):L([`${FREE_SIGN-fs.length} free spots left`,`Quedan ${FREE_SIGN-fs.length} plazas gratis`,`${FREE_SIGN-fs.length} ücretsiz yer kaldı`])}</em>`:""}</div><div><span>${L(FJL[0])}</span><b>${cnt(0)}</b></div><div><span>${L(FJL[1])}</span><b>${cnt(1)}</b></div><div><span>${L(["Either","Cualquiera"])}</span><b>${cnt(2)}</b></div><div><span>${L(["Can lead","Pueden liderar","Yönetebilir"])}</span><b>${fs.filter(x=>x.c).length}</b></div><div><span>${L(["Total power","Poder total"])}</span><b>${fN(tot)}M</b></div></div>
+  ${fs.length?`<div class="setr"><div><span>${L(["Signed up","Inscritos"])}</span><b>${fs.length}<small style="font-size:14px;color:var(--mute)"> / ${signMax()}</small></b></div><div><span>${L(FJL[0])}</span><b>${cnt(0)}</b></div><div><span>${L(FJL[1])}</span><b>${cnt(1)}</b></div><div><span>${L(["Either","Cualquiera"])}</span><b>${cnt(2)}</b></div><div><span>${L(["Can lead","Pueden liderar","Yönetebilir"])}</span><b>${fs.filter(x=>x.c).length}</b></div><div><span>${L(["Total power","Poder total"])}</span><b>${fN(tot)}M</b></div></div>
   <div class="fjt">${[...fs].sort((a,b)=>b.p-a.p).map(x=>`<div><b>${esc(x.n)}${x.c?" ⭐":""}</b><span>${L(FJL[x.l])} · ${fN(x.p)}M · ${L(FJA[x.a]??FJA[3])}</span><button type="button" data-fjdel="${esc(x.n)}" aria-label="${L(["Remove","Quitar"])} ${esc(x.n)}">✕</button></div>`).join("")}</div>
   <p class="cap">${L(["⭐ = can lead a group. Everyone is also added to your roster, ready for the 4 groups below.","⭐ = puede liderar un grupo. Todos se añaden también a tu lista, listos para los 4 grupos de abajo.","⭐ = bir grubu yönetebilir. Herkes kadrona da eklenir, aşağıdaki 4 grup için hazır."])}</p>`:`<p class="note">${L(["No sign-ups yet.","Aún no hay inscritos."])}</p>`}</div>`;
   if(fjOpen){fjOpen=false;setTimeout(()=>document.getElementById("fjJoin").scrollIntoView({block:"start"}),50)}
@@ -2182,10 +2118,10 @@ let SV={};try{SV=JSON.parse(localStorage.getItem("wosguia.svs"))||{}}catch(e){}
 function rSvs(){document.getElementById("svsList").innerHTML=SVS.map(([k,en,es],d)=>{const trl=SVTR[k]||en;return `<details${d===0?" open":""}><summary>${T(k)}</summary>${(lang==="es"?es:lang==="tr"?trl:en).map((x,i)=>`<label><input type="checkbox" data-sv="${d}-${i}"${SV[d+"-"+i]?" checked":""}> <span>${esc(x)}</span></label>`).join("")}</details>`}).join("")}
 const TPL_L={en:"English",es:"Español",fr:"Français",de:"Deutsch",pt:"Português",tr:"Türkçe"};
 const TPL={
-recruit:{pro:false,en:"[{tag}] is recruiting in State #{state}! Active alliance, Bear Trap every 2 days at {time} UTC, friendly R4s and rally plans for everyone. Message us to join!",es:"¡[{tag}] recluta en el Estado #{state}! Alianza activa, Bear Trap cada 2 días a las {time} UTC, R4 amables y planes de rally para todos. ¡Escríbenos para unirte!",fr:"[{tag}] recrute dans l'État #{state} ! Alliance active, Bear Trap tous les 2 jours à {time} UTC, R4 sympas et plans de rally pour tous. Écris-nous pour rejoindre !",de:"[{tag}] rekrutiert in Staat #{state}! Aktive Allianz, Bärenfalle alle 2 Tage um {time} UTC, freundliche R4 und Rally-Pläne für alle. Schreib uns, um beizutreten!",pt:"[{tag}] está recrutando no Estado #{state}! Aliança ativa, Bear Trap a cada 2 dias às {time} UTC, R4 amigáveis e planos de rally para todos. Fale com a gente para entrar!",tr:"[{tag}] #{state} numaralı eyalette üye alıyor! Aktif ittifak, her 2 günde bir {time} UTC'de Bear Trap, yardımsever R4'ler ve herkese rally planı. Katılmak için bize yaz!"},
-rules:{pro:true,en:"[{tag}] rules:\n1. Join Bear Trap and Foundry when you can.\n2. When joining a rally, put your joiner hero FIRST (skill level 5).\n3. Donate to Alliance Tech every day.\n4. Respect everyone. No attacking allies.\n5. Inactive 7+ days without notice = removed.",es:"Normas de [{tag}]:\n1. Únete al Bear Trap y a la Foundry cuando puedas.\n2. Al unirte a un rally, pon tu héroe de apoyo el PRIMERO (habilidad a nivel 5).\n3. Dona a la tecnología de alianza cada día.\n4. Respeta a todos. No ataques a aliados.\n5. 7+ días inactivo sin avisar = expulsión.",fr:"Règles de [{tag}] :\n1. Participe au Bear Trap et à la Foundry quand tu peux.\n2. En rejoignant un rally, mets ton héros de soutien EN PREMIER (compétence niveau 5).\n3. Donne à la technologie d'alliance chaque jour.\n4. Respecte tout le monde. Pas d'attaque entre alliés.\n5. Inactif 7+ jours sans prévenir = exclu.",de:"Regeln von [{tag}]:\n1. Nimm an Bärenfalle und Foundry teil, wenn du kannst.\n2. Beim Beitritt zu einer Rally: Unterstützungsheld ZUERST (Fähigkeit Stufe 5).\n3. Spende täglich für die Allianztechnik.\n4. Respektiere alle. Keine Angriffe auf Verbündete.\n5. 7+ Tage inaktiv ohne Bescheid = Ausschluss.",pt:"Regras da [{tag}]:\n1. Participe do Bear Trap e da Foundry quando puder.\n2. Ao entrar num rally, coloque seu herói de apoio PRIMEIRO (habilidade nível 5).\n3. Doe para a tecnologia da aliança todo dia.\n4. Respeite todos. Não ataque aliados.\n5. 7+ dias inativo sem avisar = removido.",tr:"[{tag}] kuralları:\n1. Fırsat buldukça Bear Trap ve Foundry'ye katıl.\n2. Rallye katılırken destek kahramanını EN BAŞA koy (yetenek seviyesi 5).\n3. Her gün İttifak Teknolojisine bağış yap.\n4. Herkese saygı göster. Müttefiklere saldırı yok.\n5. Haber vermeden 7+ gün aktif olmayan çıkarılır."},
-bear:{pro:true,en:"🐻 Bear Trap at {time} UTC! Move your city close to the trap, put your joiner hero first and fill rallies with marksmen. Rally leaders: be online 5 minutes early.",es:"🐻 ¡Bear Trap a las {time} UTC! Acerca tu ciudad a la trampa, pon tu héroe de apoyo el primero y llena los rallies con tiradores. Líderes de rally: conectaos 5 minutos antes.",fr:"🐻 Bear Trap à {time} UTC ! Rapproche ta ville du piège, mets ton héros de soutien en premier et remplis les rallies de tireurs. Chefs de rally : soyez en ligne 5 minutes avant.",de:"🐻 Bärenfalle um {time} UTC! Stadt nah an die Falle setzen, Unterstützungsheld zuerst und Rallys mit Schützen füllen. Rally-Leiter: 5 Minuten vorher online sein.",pt:"🐻 Bear Trap às {time} UTC! Aproxime sua cidade da armadilha, coloque seu herói de apoio primeiro e encha os rallies de atiradores. Líderes de rally: fiquem online 5 minutos antes.",tr:"🐻 Bear Trap {time} UTC'de! Şehrini tuzağa yaklaştır, destek kahramanını başa koy ve rallyleri nişancıyla doldur. Rally liderleri: 5 dakika önce çevrimiçi olun."},
-svs:{pro:true,en:"⚔️ SvS prep starts soon! SAVE: speedups, Fire Crystals, hero shards, Lucky Wheel spins, stamina, Mithril, chief gear and pet materials. Use each item on its day for full points. Questions? Ask the R4s.",es:"⚔️ ¡La preparación del SvS empieza pronto! GUARDA: aceleradores, cristales de fuego, fragmentos de héroe, tiradas de la rueda, energía, Mithril, equipo de jefe y materiales de mascota. Usa cada cosa en su día para puntos completos. ¿Dudas? Pregunta a los R4.",fr:"⚔️ La préparation du SvS commence bientôt ! GARDE : accélérateurs, cristaux de feu, fragments de héros, tours de roue, endurance, Mithril, équipement de chef et matériaux de familier. Utilise chaque objet le bon jour. Des questions ? Demande aux R4.",de:"⚔️ Die SvS-Vorbereitung beginnt bald! SPAREN: Beschleuniger, Feuerkristalle, Heldensplitter, Glücksrad-Drehungen, Ausdauer, Mithril, Häuptlingsausrüstung und Haustiermaterial. Nutze alles am richtigen Tag. Fragen? Frag die R4.",pt:"⚔️ A preparação do SvS começa em breve! GUARDE: aceleradores, cristais de fogo, fragmentos de herói, giros da roda, energia, Mithril, equipamento de chefe e materiais de pet. Use cada item no dia certo. Dúvidas? Pergunte aos R4.",tr:"⚔️ SvS hazırlığı yakında başlıyor! SAKLA: hızlandırıcılar, Ateş Kristalleri, kahraman parçaları, Şans Çarkı çevirmeleri, enerji, Mithril, şef ekipmanı ve evcil hayvan malzemeleri. Her şeyi doğru günde kullan. Sorun mu var? R4'lere sor."}};
+recruit:{en:"[{tag}] is recruiting in State #{state}! Active alliance, Bear Trap every 2 days at {time} UTC, friendly R4s and rally plans for everyone. Message us to join!",es:"¡[{tag}] recluta en el Estado #{state}! Alianza activa, Bear Trap cada 2 días a las {time} UTC, R4 amables y planes de rally para todos. ¡Escríbenos para unirte!",fr:"[{tag}] recrute dans l'État #{state} ! Alliance active, Bear Trap tous les 2 jours à {time} UTC, R4 sympas et plans de rally pour tous. Écris-nous pour rejoindre !",de:"[{tag}] rekrutiert in Staat #{state}! Aktive Allianz, Bärenfalle alle 2 Tage um {time} UTC, freundliche R4 und Rally-Pläne für alle. Schreib uns, um beizutreten!",pt:"[{tag}] está recrutando no Estado #{state}! Aliança ativa, Bear Trap a cada 2 dias às {time} UTC, R4 amigáveis e planos de rally para todos. Fale com a gente para entrar!",tr:"[{tag}] #{state} numaralı eyalette üye alıyor! Aktif ittifak, her 2 günde bir {time} UTC'de Bear Trap, yardımsever R4'ler ve herkese rally planı. Katılmak için bize yaz!"},
+rules:{en:"[{tag}] rules:\n1. Join Bear Trap and Foundry when you can.\n2. When joining a rally, put your joiner hero FIRST (skill level 5).\n3. Donate to Alliance Tech every day.\n4. Respect everyone. No attacking allies.\n5. Inactive 7+ days without notice = removed.",es:"Normas de [{tag}]:\n1. Únete al Bear Trap y a la Foundry cuando puedas.\n2. Al unirte a un rally, pon tu héroe de apoyo el PRIMERO (habilidad a nivel 5).\n3. Dona a la tecnología de alianza cada día.\n4. Respeta a todos. No ataques a aliados.\n5. 7+ días inactivo sin avisar = expulsión.",fr:"Règles de [{tag}] :\n1. Participe au Bear Trap et à la Foundry quand tu peux.\n2. En rejoignant un rally, mets ton héros de soutien EN PREMIER (compétence niveau 5).\n3. Donne à la technologie d'alliance chaque jour.\n4. Respecte tout le monde. Pas d'attaque entre alliés.\n5. Inactif 7+ jours sans prévenir = exclu.",de:"Regeln von [{tag}]:\n1. Nimm an Bärenfalle und Foundry teil, wenn du kannst.\n2. Beim Beitritt zu einer Rally: Unterstützungsheld ZUERST (Fähigkeit Stufe 5).\n3. Spende täglich für die Allianztechnik.\n4. Respektiere alle. Keine Angriffe auf Verbündete.\n5. 7+ Tage inaktiv ohne Bescheid = Ausschluss.",pt:"Regras da [{tag}]:\n1. Participe do Bear Trap e da Foundry quando puder.\n2. Ao entrar num rally, coloque seu herói de apoio PRIMEIRO (habilidade nível 5).\n3. Doe para a tecnologia da aliança todo dia.\n4. Respeite todos. Não ataque aliados.\n5. 7+ dias inativo sem avisar = removido.",tr:"[{tag}] kuralları:\n1. Fırsat buldukça Bear Trap ve Foundry'ye katıl.\n2. Rallye katılırken destek kahramanını EN BAŞA koy (yetenek seviyesi 5).\n3. Her gün İttifak Teknolojisine bağış yap.\n4. Herkese saygı göster. Müttefiklere saldırı yok.\n5. Haber vermeden 7+ gün aktif olmayan çıkarılır."},
+bear:{en:"🐻 Bear Trap at {time} UTC! Move your city close to the trap, put your joiner hero first and fill rallies with marksmen. Rally leaders: be online 5 minutes early.",es:"🐻 ¡Bear Trap a las {time} UTC! Acerca tu ciudad a la trampa, pon tu héroe de apoyo el primero y llena los rallies con tiradores. Líderes de rally: conectaos 5 minutos antes.",fr:"🐻 Bear Trap à {time} UTC ! Rapproche ta ville du piège, mets ton héros de soutien en premier et remplis les rallies de tireurs. Chefs de rally : soyez en ligne 5 minutes avant.",de:"🐻 Bärenfalle um {time} UTC! Stadt nah an die Falle setzen, Unterstützungsheld zuerst und Rallys mit Schützen füllen. Rally-Leiter: 5 Minuten vorher online sein.",pt:"🐻 Bear Trap às {time} UTC! Aproxime sua cidade da armadilha, coloque seu herói de apoio primeiro e encha os rallies de atiradores. Líderes de rally: fiquem online 5 minutos antes.",tr:"🐻 Bear Trap {time} UTC'de! Şehrini tuzağa yaklaştır, destek kahramanını başa koy ve rallyleri nişancıyla doldur. Rally liderleri: 5 dakika önce çevrimiçi olun."},
+svs:{en:"⚔️ SvS prep starts soon! SAVE: speedups, Fire Crystals, hero shards, Lucky Wheel spins, stamina, Mithril, chief gear and pet materials. Use each item on its day for full points. Questions? Ask the R4s.",es:"⚔️ ¡La preparación del SvS empieza pronto! GUARDA: aceleradores, cristales de fuego, fragmentos de héroe, tiradas de la rueda, energía, Mithril, equipo de jefe y materiales de mascota. Usa cada cosa en su día para puntos completos. ¿Dudas? Pregunta a los R4.",fr:"⚔️ La préparation du SvS commence bientôt ! GARDE : accélérateurs, cristaux de feu, fragments de héros, tours de roue, endurance, Mithril, équipement de chef et matériaux de familier. Utilise chaque objet le bon jour. Des questions ? Demande aux R4.",de:"⚔️ Die SvS-Vorbereitung beginnt bald! SPAREN: Beschleuniger, Feuerkristalle, Heldensplitter, Glücksrad-Drehungen, Ausdauer, Mithril, Häuptlingsausrüstung und Haustiermaterial. Nutze alles am richtigen Tag. Fragen? Frag die R4.",pt:"⚔️ A preparação do SvS começa em breve! GUARDE: aceleradores, cristais de fogo, fragmentos de herói, giros da roda, energia, Mithril, equipamento de chefe e materiais de pet. Use cada item no dia certo. Dúvidas? Pergunte aos R4.",tr:"⚔️ SvS hazırlığı yakında başlıyor! SAKLA: hızlandırıcılar, Ateş Kristalleri, kahraman parçaları, Şans Çarkı çevirmeleri, enerji, Mithril, şef ekipmanı ve evcil hayvan malzemeleri. Her şeyi doğru günde kullan. Sorun mu var? R4'lere sor."}};
 function rTools(){
   const sel=(id,opts,v)=>{const e=document.getElementById(id);e.innerHTML=opts.map(([val,l])=>`<option value="${val}"${String(val)===String(v)?" selected":""}>${l}</option>`).join("")};
   const keep=id=>{const e=document.getElementById(id);return e&&e.value!==""?e.value:null};
@@ -2195,14 +2131,13 @@ function rTools(){
 function rTpls(){
   const sel=(id,opts,v)=>{const e=document.getElementById(id);e.innerHTML=opts.map(([val,l])=>`<option value="${val}"${String(val)===String(v)?" selected":""}>${l}</option>`).join("")};
   const keep=id=>{const e=document.getElementById(id);return e&&e.value!==""?e.value:null};
-  sel("tpSel",Object.keys(TPL).map(k=>[k,T("tp_"+k)+(TPL[k].pro&&!isPro()?" (Pro)":"")]),keep("tpSel")??"recruit");
+  sel("tpSel",Object.keys(TPL).map(k=>[k,T("tp_"+k)]),keep("tpSel")??"recruit");
   sel("tpLang",Object.entries(TPL_L),keep("tpLang")??lang);
   tpRender();rArt();
 }
 function tpRender(){
   const k=document.getElementById("tpSel").value,l=document.getElementById("tpLang").value,t=TPL[k],msg=document.getElementById("tpMsg"),out=document.getElementById("tpOut");
   const clean=id=>document.getElementById(id).value.replace(/[<>]/g,"").slice(0,12);
-  if(t.pro&&!isPro()){out.value=T("tpLocked");msg.textContent="";document.getElementById("tpCopy").disabled=true;if(tpRender.user)upsell("tpl");return}
   document.getElementById("tpCopy").disabled=false;
   out.value=t[l].replace(/\{tag\}/g,clean("tpTag")).replace(/\{state\}/g,clean("tpState")).replace(/\{time\}/g,clean("tpTime"));
 }
@@ -2225,7 +2160,7 @@ function rBear(){
    <li>${L(["<b>Leading:</b> use your strongest heroes. Your troops' Lethality and Attack matter most, because the joiners bring the extra buffs.","<b>Liderando:</b> usa tus héroes más fuertes. Lo que más cuenta es la letalidad y el ataque de tus tropas, porque los que se unen aportan los bonus extra."])}</li></ul></div>
   <div class="tl"><h3>${L(["Trap timer","Temporizador de la trampa"])}</h3>
   <div class="g3"><label><span>${L(["Next (or last) hunt","Próxima (o última) caza"])}</span><input data-b="nx" type="datetime-local" value="${esc(b.nx)}"></label>
-  <label><span>${L(["Trap 2 (next hunt)","Trampa 2 (próxima caza)"])}${isPro()?"":" · Pro"}</span><input data-b="nx2" type="datetime-local" value="${esc(b.nx2||"")}"${isPro()?"":" readonly"}></label>
+  <label><span>${L(["Trap 2 (next hunt)","Trampa 2 (próxima caza)"])}</span><input data-b="nx2" type="datetime-local" value="${esc(b.nx2||"")}"></label>
   <label><span>${L(["Cooldown","Recarga"])}</span><select data-b="cyc">${[46,47,47.5,48].map(h=>`<option value="${h}"${+b.cyc===h?" selected":""}>${String(h).replace(".",lang==="en"?".":",")} h</option>`).join("")}</select></label></div>
   <div class="qrow"><button type="button" id="bNow">${L(["The hunt is starting now","La caza empieza ahora","Av şimdi başlıyor"])}</button></div>
   <div id="bNext" aria-live="polite"></div><p class="note" style="margin:0">${L(["Guides report different cooldowns by season (46 to 48 hours). Check yours once in the game and pick it here. Times show in your phone's time zone.","Las guías dan recargas distintas según la temporada (de 46 a 48 horas). Mira la tuya una vez en el juego y elígela aquí. Las horas salen en la zona horaria de tu móvil."])}</p></div>
@@ -2255,7 +2190,7 @@ function bCalc(){
 function bTimes(k="nx"){const b=BB();if(!b[k])return[];let t=new Date(b[k]).getTime();if(isNaN(t))return[];const c=(+b.cyc||47)*36e5,now=Date.now();
   if(t<now){t+=Math.floor((now-t)/c)*c;if(now-t>30*6e4)t+=c} // a hunt lasts 30 min: one that started less than 30 min ago is still on
   return [t,t+c,t+2*c]}
-function bNext(){const e=document.getElementById("bNext");if(!e)return;const ts=bTimes(),t2=isPro()?bTimes("nx2"):[];
+function bNext(){const e=document.getElementById("bNext");if(!e)return;const ts=bTimes(),t2=bTimes("nx2");
   if(!ts.length){e.innerHTML=`<p class="note">${L(["Enter the time of a hunt to see the next ones.","Pon la hora de una caza para ver las siguientes."])}</p>`;return}
   const f=new Intl.DateTimeFormat(loc(),{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
   const left=t=>{const m=Math.max(0,Math.round((t-Date.now())/6e4));return Math.floor(m/60)+" h "+(m%60)+" min"};
@@ -2420,29 +2355,7 @@ function importMembers(txt){let n=0;
     const ex=RP.mem.find(x=>x.n.toLowerCase()===name.toLowerCase());if(ex)ex.h=h;else if(RP.mem.length<100)RP.mem.push({n:name,h});n++}catch(e){}}
   return n}
 
-const UPSEEN=new Set();
 function flash(t){const e=document.getElementById("toast");e.textContent=t;e.hidden=false;clearTimeout(flash.t);flash.t=setTimeout(()=>{e.hidden=true},3500)}
-function closeUp(){document.getElementById("up").hidden=true}
-function upsell(k,big){if(FREE_ALL)return;return upsell0(k,big)}
-function upsell0(key,force){
-  if(isPro())return;if(!force&&UPSEEN.has(key))return;UPSEEN.add(key);
-  const kofi=KOFI_URL?`<a class="btn" href="${esc(KOFI_URL)}" target="_blank" rel="noopener">${T("getPro")}</a>`:`<span class="btn" aria-disabled="true">${T("kofiSoon")}</span>`;
-  document.getElementById("upT").textContent=D[lang]["upT_"+key]||T("upT");
-  document.getElementById("upWhy").textContent=D[lang]["upW_"+key]||"";
-  document.getElementById("upList").innerHTML=["pp9","pp10","pp12","pp8"].map(k=>`<li>${T(k)}</li>`).join("");
-  document.getElementById("upBtns").innerHTML=(S.trial?kofi:`<button class="btn" type="button" id="upTrial">${T("trialBtn")(TRIAL_D)}</button>`)+`<button class="btn sec" type="button" id="upNo">${T("notNow")}</button>`;
-  document.getElementById("upFine").textContent=S.trial?T("upPrice")(L(PRO_PRICE)):T("trialFine");
-  document.getElementById("up").hidden=false;
-  const f=document.getElementById("upTrial")||document.getElementById("upNo");if(f)f.focus();
-}
-const LIFE_URL="",LIFE_PRICE=["€39 once","39 € una vez"];
-function plansHtml(){return `<div class="plans"><div class="plan best"><span class="note">${T("monthly")}</span><b>${L(PRO_PRICE)}</b><span class="note">${T("perDay")} · ${T("cancelAny")}</span></div>${LIFE_URL?`<a class="plan" href="${esc(LIFE_URL)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="note">${L(["Lifetime","De por vida"])}</span><b>${L(LIFE_PRICE)}</b><span class="note">${L(["Pay once, Pro forever","Paga una vez, Pro para siempre"])}</span></a>`:""}</div>`}
-function proStatus(){
-  if(paid())return `<b>${T("proOn")}</b><span class="note">${T("proThanks")}</span>`;
-  if(trialLeft())return `<b>${T("trialOn")(trialLeft())}</b><span class="note">${T("trialKeep")(RS.list.length)}</span>`;
-  if(trialEnded())return `<b>${T("trialOver")}</b><span class="note">${T("trialOverTxt")(RS.list.length)}</span>`;
-  return "";
-}
 
 /* ---------- Spend smart ---------- */
 const PV=[["gems",["Gems","Gemas"],0.00016],["fc",["Fire Crystal","Cristal de fuego"],0.053],["mgs",["Mythic General Hero Shard","Fragmento general mítico"],0.46],["sp1h",["1h speedup (any type)","Acelerador 1 h (cualquier tipo)"],0.072],["sp5m",["5m speedup (any type)","Acelerador 5 min (cualquier tipo)"],0.006],
@@ -2461,9 +2374,6 @@ const PVM=Object.fromEntries(PV.map(x=>[x[0],x]));
 let PK=null;try{PK=JSON.parse(localStorage.getItem("wosguia.pack"))}catch(e){}
 if(!PK||!Array.isArray(PK.rows))PK={price:4.99,rows:[["gems",2500],["fc",52],["sp1h",20],["sp5m",180]]};
 const pkSave=()=>{try{localStorage.setItem("wosguia.pack",JSON.stringify(PK))}catch(e){}};
-const FREE_CHECKS=3;
-function checksLeft(){let c={};try{c=JSON.parse(localStorage.getItem("wosguia.checks"))||{}}catch(e){}const k=new Date().toDateString();return c.d===k?Math.max(0,FREE_CHECKS-c.n):FREE_CHECKS}
-function useCheck(){let c={};try{c=JSON.parse(localStorage.getItem("wosguia.checks"))||{}}catch(e){}const k=new Date().toDateString();if(c.d!==k)c={d:k,n:0};c.n++;try{localStorage.setItem("wosguia.checks",JSON.stringify(c))}catch(e){}}
 const money=v=>v.toLocaleString(loc(),{minimumFractionDigits:2,maximumFractionDigits:2});
 function rPackRows(){
   document.getElementById("pkPre").innerHTML=`<option value="">${T("pkCustom")}</option>`+PRESETS.map((p,i)=>`<option value="${i}"${PK.pre===i?" selected":""}>${esc(p[0])}</option>`).join("");
@@ -2472,18 +2382,14 @@ function rPackRows(){
   rPack();
 }
 function rPack(){
-  const pro=isPro(),price=Math.max(0,+PK.price||0);let val=0;
-  PK.rows.forEach(([k,q],i)=>{const v=(PVM[k]?PVM[k][2]:0)*Math.max(0,+q||0);val+=v;const e=document.getElementById("pkv"+i);if(e)e.textContent=pro?money(v):""});
+  const price=Math.max(0,+PK.price||0);let val=0;
+  PK.rows.forEach(([k,q],i)=>{const v=(PVM[k]?PVM[k][2]:0)*Math.max(0,+q||0);val+=v;const e=document.getElementById("pkv"+i);if(e)e.textContent=money(v)});
   const pct=price?Math.round(val/price*100):0,cls=pct>=130?"good":pct>=100?"ok":"badv",verd=pct>=130?T("vGreat"):pct>=100?T("vOk"):T("vSkip");
-  const left=checksLeft();
-  document.getElementById("pkLeft").textContent=pro?"":T("checksLeft")(left);
   const top=PK.rows.map(([k,q])=>[k,(PVM[k]?PVM[k][2]:0)*q]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>0).slice(0,2).map(x=>L(PVM[x[0]][1])).join(", ");
   const res=`<div class="verdict"><span class="big2 ${cls}">${pct}%</span><b class="${cls}" style="font-size:22px">${verd}</b></div><p style="margin:4px 0">${T("pkVal")(money(val),money(price))}</p>${top?`<p class="note" style="margin:0">${T("pkTop")(top)}</p>`:""}<p class="note" style="margin:6px 0 0">${T("pkNeed")}</p>`;
   const out=document.getElementById("pkOut");
-  if(pro||pkUnlocked)out.innerHTML=res;
-  else out.innerHTML=left?`<button class="btn" type="button" id="pkCheck">${T("pkCheck")}</button>`:`<div class="gate"><div class="blur">${res}</div><div class="gbtn"><button class="btn" type="button" id="pkPro">${T("pkUnl")}</button></div></div>`;
+  out.innerHTML=res;
 }
-let pkUnlocked=false;
 /* SvS */
 const SVI=[["cs",["Construction speedups (hours)","Aceleradores de construcción (horas)","İnşaat hızlandırıcıları (saat)"],30,1,1440],["rs",["Research speedups (hours)","Aceleradores de investigación (horas)","Araştırma hızlandırıcıları (saat)"],30,2,1440],["gs",["General speedups (hours)","Aceleradores generales (horas)","Genel hızlandırıcılar (saat)"],30,0,1440],
 ["fc",["Fire Crystals","Cristales de fuego"],2000,1,0],["rfc",["Refined Fire Crystals","Cristales de fuego refinados"],30000,1,0],["fcs",["Fire Crystal Shards","Fragmentos de cristal de fuego"],1000,2,0],["sig",["Expert Sigils","Sellos de experto"],6000,2,0],["bok",["Books of Knowledge","Libros de conocimiento"],60,2,0],
@@ -2496,11 +2402,11 @@ function rSvsIn(){document.getElementById("svIn").innerHTML=SVI.map(([k,n])=>{co
   const p=document.getElementById("svPush");const cur=p.value||"1";p.innerHTML=[1,2,5].map(d=>`<option value="${d}"${String(d)===cur?" selected":""}>${T("dayN")(d)}</option>`).join("");rSvsPlan()}
 function rSvsPlan(){
   document.querySelectorAll("[data-svpre]").forEach(b=>b.setAttribute("aria-pressed",String(Object.entries(SVDEF).every(([k,v])=>+(SVV[k]??v)===SVPRE[b.dataset.svpre](v)))));
-  const pro=isPro(),push=+document.getElementById("svPush").value||1,days=[0,0,0,0,0,0],items=[[],[],[],[],[],[]];
+  const push=+document.getElementById("svPush").value||1,days=[0,0,0,0,0,0],items=[[],[],[],[],[],[]];
   SVI.forEach(([k,n,pts,d])=>{const q=Math.max(0,+(SVV[k]??SVDEF[k])||0);if(!q)return;const day=d||push;days[day]+=q*pts;items[day].push(L(n).replace(/ \(.*\)/,""))});
   const tot=days.reduce((a,b)=>a+b,0),mx=Math.max(...days,1),fmtP=v=>Math.round(v).toLocaleString(loc());
   const plan=[1,2,3,4,5].map(d=>`<div class="dayrow"><b>${T("dayN")(d)}</b><div><div class="bar2"><i style="width:${days[d]/mx*100}%"></i></div><span class="note" style="font-size:13px">${esc(items[d].join(", ")||T("nothing"))}</span></div><span class="pts">${fmtP(days[d])}</span></div>`).join("");
-  document.getElementById("svOut").innerHTML=`<div class="res">${T("svTot")(fmtP(tot))}</div>`+(pro?plan:`<div class="gate"><div class="blur">${plan}</div><div class="gbtn"><button class="btn" type="button" id="svPro">${T("svUnl")}</button></div></div>`)+`<p class="note">${T("svNote")}</p>`;
+  document.getElementById("svOut").innerHTML=`<div class="res">${T("svTot")(fmtP(tot))}</div>`+plan+`<p class="note">${T("svNote")}</p>`;
 }
 /* Furnace */
 const FCS=[["Lv 30",0,0],["FC1",660,0],["FC2",790,0],["FC3",1190,0],["FC4",1400,0],["FC5",1675,0],["FC6",900,60],["FC7",1080,90],["FC8",1080,120],["FC9",1260,180],["FC10",1575,420]];
@@ -2565,17 +2471,17 @@ function rUpg(){
   upCalc();
 }
 function upCalc(){
-  const pro=isPro(),a=+document.getElementById("upFrom").value,b=+document.getElementById("upTo").value,v=id=>Math.max(0,+document.getElementById(id).value||0);
+  const a=+document.getElementById("upFrom").value,b=+document.getElementById("upTo").value,v=id=>Math.max(0,+document.getElementById(id).value||0);
   let fc=0,rfc=0;for(let i=a+1;i<=b;i++){fc+=FCS[i][1];rfc+=FCS[i][2]}
   const mfc=Math.max(0,fc-v("upFc")),mr=Math.max(0,rfc-v("upRfc")),wf=mfc?(v("upFcW")?Math.ceil(mfc/v("upFcW")):Infinity):0,wr=mr?(v("upRfcW")?Math.ceil(mr/v("upRfcW")):Infinity):0,w=Math.max(wf,wr);
   const n=x=>x.toLocaleString(loc());
   const timeline=b<=a?"":`<p style="margin:6px 0">${w===0?T("upReady"):w===Infinity?T("upNever"):T("upWeeks")(w,fmt(add(today(),w*7)))}</p><p class="note" style="margin:0">${wf>=wr&&wf?T("upLimF"):wr?T("upLimR"):""}</p>`;
-  document.getElementById("upOut").innerHTML=b<=a?`<p class="note">${T("upPick")}</p>`:`<div class="res${mfc||mr?" bad":""}">${T("upNeed")(n(mfc),n(mr))}</div><p class="note" style="margin:0">${T("upTot")(FCS[a][0],FCS[b][0],n(fc),n(rfc))}</p>`+(pro?timeline:`<div class="gate"><div class="blur">${timeline||"<p>…</p>"}</div><div class="gbtn"><button class="btn" type="button" id="upPro">${T("upUnl")}</button></div></div>`)+`<p class="note">${T("upOnly")}</p>`;
+  document.getElementById("upOut").innerHTML=b<=a?`<p class="note">${T("upPick")}</p>`:`<div class="res${mfc||mr?" bad":""}">${T("upNeed")(n(mfc),n(mr))}</div><p class="note" style="margin:0">${T("upTot")(FCS[a][0],FCS[b][0],n(fc),n(rfc))}</p>`+timeline+`<p class="note">${T("upOnly")}</p>`;
 }
 function rRank(){
-  const pro=isPro(),r=PRESETS.map((p,i)=>({i,n:p[0],pct:Math.round(pVal(p[2])/p[1]*100)})).sort((a,b)=>b.pct-a.pct);
+  const r=PRESETS.map((p,i)=>({i,n:p[0],pct:Math.round(pVal(p[2])/p[1]*100)})).sort((a,b)=>b.pct-a.pct);
   const row=x=>`<div class="trow" style="grid-template-columns:minmax(0,1fr) 4em"><button type="button" class="btn sec" data-rk="${x.i}" style="justify-content:flex-start;min-height:40px;text-align:left">${esc(x.n)}</button><span class="v ${x.pct>=130?"good":x.pct>=100?"ok":"badv"}">${x.pct}%</span></div>`;
-  document.getElementById("pkRank").innerHTML=`<div class="tbars" style="margin-top:8px">${r.slice(0,3).map(row).join("")}</div>`+(pro?`<div class="tbars" style="margin-top:12px">${r.slice(3).map(row).join("")}</div>`:`<div class="gate" style="margin-top:12px"><div class="blur tbars">${r.slice(3,8).map(row).join("")}</div><div class="gbtn"><button class="btn" type="button" id="rkPro">${T("rankUnl")(r.length)}</button></div></div>`)+`<p class="note">${T("rankNote")}</p>`;
+  document.getElementById("pkRank").innerHTML=`<div class="tbars" style="margin-top:8px">${r.slice(0,3).map(row).join("")}</div>`+`<div class="tbars" style="margin-top:12px">${r.slice(3).map(row).join("")}</div>`+`<p class="note">${T("rankNote")}</p>`;
 }
 function rSvsPage(){rSvsIn();rSvs();}
 function rGasto(){rEvents();rPackRows();rRank()}
@@ -2813,13 +2719,13 @@ function sqBuild(m){
   let join=null;if(m.j){join=sqOwned().map(h=>{const t=sqTags(h),hit=m.j.filter(x=>t.includes(x)).length;return {h,hit,v:hit*10+score(h)}}).filter(x=>x.hit).sort((a,b)=>b.v-a.v).slice(0,3)}
   return {lead,join}}
 function sqSlots(arr){return `<div class="sqs">${arr.map(({c,p})=>!c&&!p?`<div class="sqc empty"><b>${L(["Empty slot","Hueco libre"])}</b><em>${L(["Add more heroes in My data","Añade más héroes en Mis datos"])}</em></div>`:p?`<div class="sqc ${c}"><span class="cls ${c}">${L(CL[c])}</span><b>${esc(p.h.n)}</b><span class="st">${starTxt(st(p.h))}</span>${p.hit?`<em>${L(RN[p.hit]||[p.hit,p.hit])}</em>`:""}</div>`:(sqOwned().some(h=>h.c===c)?`<div class="sqc ${c} empty"><span class="cls ${c}">${L(CL[c])}</span><b>${L(["No spare hero","Sin héroe libre"])}</b><em>${L(["All yours are used above","Los tuyos ya están arriba"])}</em></div>`:`<div class="sqc ${c} empty"><span class="cls ${c}">${L(CL[c])}</span><b>${L(["No hero yet","Sin héroe aún"])}</b><em>${L(["Add yours in My data","Añádelos en Mis datos"])}</em></div>`)).join("")}</div>`}
-function rSquad(){const box=document.getElementById("sqBox");if(!box)return;const pro=isPro(),own=sqOwned();
-  const cur=SQM.find(m=>m.k===S.sqm)||SQM[0],locked=!cur.free&&!pro,r=locked?null:sqBuild(cur);
+function rSquad(){const box=document.getElementById("sqBox");if(!box)return;const own=sqOwned();
+  const cur=SQM.find(m=>m.k===S.sqm)||SQM[0],r=sqBuild(cur);
   box.innerHTML=`<h2>${L(["🧩 My best squads","🧩 Mis mejores escuadras"])}</h2>
   <p class="note">${L(["Built from the heroes and stars you entered in My data, for each kind of fight.","Hechas con los héroes y estrellas que pusiste en Mis datos, para cada tipo de combate."])} ${own.length?"":`<a href="#datos">${L(["Add your heroes first.","Añade primero tus héroes."])}</a>`}</p>
-  <div class="seg" id="sqSel">${SQM.map(m=>`<button type="button" data-sq="${m.k}" aria-pressed="${m.k===cur.k}">${L(m.n)}${!m.free&&!pro?" · Pro":""}</button>`).join("")}</div>
+  <div class="seg" id="sqSel">${SQM.map(m=>`<button type="button" data-sq="${m.k}" aria-pressed="${m.k===cur.k}">${L(m.n)}</button>`).join("")}</div>
   <p style="margin:10px 0 6px">${esc(L(cur.d))}</p>
-  ${locked?`<div class="tl" style="text-align:center"><p><b>${L(["Pro squad","Escuadra Pro"])}</b><br>${L(["Bear Trap and Rally squads are free. Garrison, Canyon, Arena and Exploration squads come with Pro.","Las escuadras de Bear Trap y rally son gratis. Guarnición, Canyon, Arena y Exploración vienen con Pro."])}</p><button class="btn" type="button" id="sqPro">${L(["Unlock with Pro","Desbloquear con Pro"])}</button></div>`:
+  ${
    cur.t==="canyon"?r.sq.map((s,i)=>`<h4 style="margin:10px 0 4px">${L([["Squad 1 · main","Squad 2 · attack","Squad 3 · defense"][i],["Escuadra 1 · principal","Escuadra 2 · ataque","Escuadra 3 · defensa"][i]])}</h4>${sqSlots(s)}`).join(""):
    `<h4 style="margin:10px 0 4px">${cur.t==="five"?L(["Your 5 heroes","Tus 5 héroes"]):L(["Leading","Liderando"])}</h4>${sqSlots(r.lead)}
     ${r.join?`<h4 style="margin:12px 0 4px">${L(["Joining: put first","Al unirte: pon primero"])}</h4>${r.join.length?`<ol class="sqj">${r.join.map(x=>`<li><b>${esc(x.h.n)}</b> ${starTxt(st(x.h))}<span>${esc(L([(RO[x.h.n]||[])[1]||"",(RO[x.h.n]||[])[2]||""]).split(". ")[0])}.</span></li>`).join("")}</ol>`:`<p class="note">${L(["You have no joiner hero yet. Jessie (free) is the classic first joiner.","Aún no tienes héroe de apoyo. Jessie (gratis) es el clásico primer héroe de apoyo."])}</p>`}`:""}`}
@@ -2853,7 +2759,7 @@ function rStatic(){
 
 function rSum(){
   const d=day();
-  document.getElementById("sum").innerHTML=`${S.estado?`<span>${T("state")} <b>#${esc(S.estado)}</b></span>`:""}<span>${T("day")} <b>${d}</b></span><span>${T("gen")} <b>${gen(d)}</b></span><span>${T("spend")} <b>${L(PERF[S.perfil]||PERF.f2p)}</b></span>${paid()?`<span class="pbadge">⭐ Pro</span>`:trialLeft()?`<a href="#rally" class="pbadge${trialLeft()<=3?" warn":""}" style="text-decoration:none">⭐ ${T("trialPill")(trialLeft())}</a>`:""}`;
+  document.getElementById("sum").innerHTML=`${S.estado?`<span>${T("state")} <b>#${esc(S.estado)}</b></span>`:""}<span>${T("day")} <b>${d}</b></span><span>${T("gen")} <b>${gen(d)}</b></span><span>${T("spend")} <b>${L(PERF[S.perfil]||PERF.f2p)}</b></span>`;
   document.getElementById("demo").hidden=!S.ej;
 }
 
@@ -3326,30 +3232,27 @@ document.getElementById("tTot").addEventListener("input",rTropas);
 
 document.getElementById("rMode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;RP.mode=b.dataset.m;rsave();rRally()});
 document.getElementById("rLeaders").addEventListener("input",e=>{RP.leaders=e.target.value;rsave();rPlan()});
-document.getElementById("rLeaders").addEventListener("change",e=>{if(!isPro()&&e.target.value.split(",").filter(x=>x.trim()).length>FREE_R)upsell("rally")});
 document.getElementById("rMarch").addEventListener("input",e=>{RP.march=Math.max(1,Math.min(6,+e.target.value||1));rsave();rPlan()});
 document.getElementById("mList").addEventListener("input",e=>{const i=e.target.dataset.mi;if(i==null)return;RP.mem[+i].n=e.target.value.slice(0,30);const n=document.getElementById("mn"+i);if(n)n.textContent=RP.mem[+i].n||"…";rsave();rPlan()});
 document.getElementById("mList").addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(d){RP.mem.splice(+d.dataset.del,1);rsave();rRally();return}
   const b=e.target.closest("[data-mh]");if(!b)return;const m=RP.mem[+b.dataset.mh],h=b.dataset.h;m.h=m.h.includes(h)?m.h.filter(x=>x!==h):[...m.h,h];rsave();b.setAttribute("aria-pressed",m.h.includes(h));const hs2=JH[RP.mode].map(x=>x[0]),sm=document.getElementById("ms"+b.dataset.mh);if(sm)sm.textContent=m.h.filter(x=>hs2.includes(x)).join(", ")||T("noJoiner");rPlan()});
-document.getElementById("mAdd").addEventListener("click",()=>{if(RP.mem.length>=100)return;if(!isPro()&&RP.mem.length>=FREE_M)upsell("mem");RP.mem.push({n:(lang==="es"?"Miembro ":lang==="tr"?"Üye ":"Member ")+(RP.mem.length+1),h:[]});openMem=RP.mem.length-1;rsave();rRally();const ins=document.querySelectorAll("#mList input[data-mi]");const last=ins[ins.length-1];if(last){last.focus();last.select()}});
-document.getElementById("proStrip").addEventListener("click",e=>{if(e.target.id==="stripTrial")startTrial()});
-document.getElementById("proBox").addEventListener("click",e=>{if(e.target.id==="proTrial"){startTrial();return}if(e.target.id!=="proGo")return;const c=document.getElementById("proCode").value.trim().toUpperCase();if(PRO_H.includes(fnv(c))){S.pro=c;store();rRally()}else document.getElementById("proMsg").textContent=T("badCode")});
+document.getElementById("mAdd").addEventListener("click",()=>{if(RP.mem.length>=100)return;RP.mem.push({n:(lang==="es"?"Miembro ":lang==="tr"?"Üye ":"Member ")+(RP.mem.length+1),h:[]});openMem=RP.mem.length-1;rsave();rRally();const ins=document.querySelectorAll("#mList input[data-mi]");const last=ins[ins.length-1];if(last){last.focus();last.select()}});
 document.getElementById("rCopy").addEventListener("click",async()=>{const t=copyText(),msg=document.getElementById("rCopied");try{await navigator.clipboard.writeText(t);msg.textContent=T("copied")}catch(err){msg.innerHTML=esc(T("copyFail"))+"<br><textarea readonly style='width:100%;min-height:120px;margin-top:6px;font-size:15px'>"+esc(t)+"</textarea>"}});
-document.getElementById("homeBox").addEventListener("click",async e=>{if(e.target.id==="homeTrial"){startTrial();return}if(e.target.id==="instX"){S.noInst=1;store();rHome();return}if(e.target.id==="instGo"&&instEvt){instEvt.prompt();try{await instEvt.userChoice}catch(_){}instEvt=null;rHome();return}if(e.target.id!=="shareBtn")return;const m=document.getElementById("shareMsg");const t=T("shareMsgTxt")+" "+SITE_URL;try{await navigator.clipboard.writeText(t);m.textContent=T("copied")}catch(err){m.textContent=t}});
+document.getElementById("homeBox").addEventListener("click",async e=>{if(e.target.id==="instX"){S.noInst=1;store();rHome();return}if(e.target.id==="instGo"&&instEvt){instEvt.prompt();try{await instEvt.userChoice}catch(_){}instEvt=null;rHome();return}if(e.target.id!=="shareBtn")return;const m=document.getElementById("shareMsg");const t=T("shareMsgTxt")+" "+SITE_URL;try{await navigator.clipboard.writeText(t);m.textContent=T("copied")}catch(err){m.textContent=t}});
 document.getElementById("rost").addEventListener("input",e=>{if(e.target.id==="rostName"){RP.name=e.target.value.slice(0,24);rsave();const b=document.querySelector(`#rostSel [data-ro="${RS.cur}"]`);if(b)b.textContent=RP.name||"#"+(RS.cur+1)}});
 document.getElementById("rost").addEventListener("click",e=>{
-  const t=e.target,pro=isPro(),msg=document.getElementById("rostMsg");
+  const t=e.target,msg=document.getElementById("rostMsg");
   const ro=t.closest("[data-ro]");if(ro){RS.cur=+ro.dataset.ro;RP=RS.list[RS.cur];rsave();rRally();return}
-  if(t.id==="rostNew"){if(RS.list.length>=(pro?MAXR_PRO:MAXR_FREE)){msg.textContent=pro?T("maxRost"):T("proRost");if(!pro)upsell("rost",true);return}
+  if(t.id==="rostNew"){if(RS.list.length>=MAXR){msg.textContent=T("maxRost");return}
     RS.list.push({name:(lang==="es"?"Lista ":lang==="tr"?"Kadro ":"Roster ")+(RS.list.length+1),mode:"atk",leaders:"",march:2,mem:[]});RS.cur=RS.list.length-1;RP=RS.list[RS.cur];rsave();rRally();return}
   if(t.id==="rostDel"){RS.list.splice(RS.cur,1);RS.cur=0;RP=RS.list[0];rsave();rRally();return}
-  if(t.id==="rostExp"){if(!pro){msg.textContent=T("proOnlyLong");upsell("code",true);return}
+  if(t.id==="rostExp"){
     const code=b64e({name:RP.name,mode:RP.mode,leaders:RP.leaders,march:RP.march,mem:RP.mem});
     document.getElementById("rostIO").innerHTML=`<p class="note">${T("expHelp")}</p><textarea readonly id="rostCode">${esc(code)}</textarea><button class="btn sec" type="button" id="rostCopy">${T("copy")}</button>`;return}
   if(t.id==="rostCopy"){const c=document.getElementById("rostCode").value;navigator.clipboard.writeText(c).then(()=>{msg.textContent=T("copied")},()=>{document.getElementById("rostCode").select()});return}
-  if(t.id==="rostImpT"){if(!pro){msg.textContent=T("proOnlyLong");upsell("code",true);return}
+  if(t.id==="rostImpT"){
     document.getElementById("rostIO").innerHTML=`<p class="note">${T("impHelp")}</p><textarea id="rostIn"></textarea><button class="btn" type="button" id="rostImp">${T("impGo")}</button>`;return}
-  if(t.id==="rostImp"){try{const r=cleanRoster(b64d(document.getElementById("rostIn").value));if(RS.list.length>=MAXR_PRO){msg.textContent=T("maxRost");return}
+  if(t.id==="rostImp"){try{const r=cleanRoster(b64d(document.getElementById("rostIn").value));if(RS.list.length>=MAXR){msg.textContent=T("maxRost");return}
     RS.list.push(r);RS.cur=RS.list.length-1;RP=r;rsave();rRally();document.getElementById("rostMsg").textContent=T("impOk")}catch(err){msg.textContent=T("impBad")}}
 });
 document.getElementById("noBrand").addEventListener("change",e=>{S.noBrand=e.target.checked;store()});
@@ -3358,7 +3261,7 @@ document.getElementById("codeList").addEventListener("click",async e=>{const b=e
 document.getElementById("hoyCopy").addEventListener("click",async()=>{const t=todayText(),m=document.getElementById("hoyMsg");try{await navigator.clipboard.writeText(t);m.textContent=T("copied")}catch(err){m.textContent=t}});
 document.getElementById("evEd").addEventListener("change",e=>{const d=e.target.dataset;if(d.en!=null)EV[+d.en].n=e.target.value.slice(0,30);else if(d.et!=null)EV[+d.et].t=e.target.value;else if(d.ee!=null)EV[+d.ee].e=+e.target.value;else return;evSave();rHoy()});
 document.getElementById("evEd").addEventListener("click",e=>{const b=e.target.closest("[data-ed]");if(!b)return;EV.splice(+b.dataset.ed,1);evSave();rHoy()});
-document.getElementById("evAdd").addEventListener("click",()=>{if(!isPro()&&EV.length>=5){flash(T("evLim"));upsell("ev",true);return}if(EV.length>=30)return;EV.push({n:lang==="es"?"Evento":lang==="tr"?"Etkinlik":"Event",t:toLocalInput(new Date(Date.now()+36e5)),e:7});evSave();rHoy()});
+document.getElementById("evAdd").addEventListener("click",()=>{if(EV.length>=30)return;EV.push({n:lang==="es"?"Evento":lang==="tr"?"Etkinlik":"Event",t:toLocalInput(new Date(Date.now()+36e5)),e:7});evSave();rHoy()});
 setInterval(()=>{if(location.hash==="#hoy"&&!document.activeElement.closest?.("#evEd"))rHoy()},60000);
 document.getElementById("waTroop").addEventListener("input",e=>{waSt().troop=e.target.value;store();rWa()});
 ["waFcs","waFcsW","waSteel"].forEach(id=>document.getElementById(id).addEventListener("input",waCalc));
@@ -3395,7 +3298,7 @@ document.getElementById("fjBox").addEventListener("click",async e=>{const t=e.ta
   if(id==="fjSend"){const n=document.getElementById("fjName").value.trim(),m=document.getElementById("fjMsg");if(!n){m.textContent=L(["Add your in-game name first.","Pon primero tu nombre del juego."]);document.getElementById("fjName").focus();return}
     try{const me=JSON.parse(localStorage.getItem("wosguia.me")||"{}");me.n=n;localStorage.setItem("wosguia.me",JSON.stringify(me))}catch(err){}fjShare(fjMsg(),"fjMsg");return}
   if(id==="fjInv"){fjShare(fjInvite(),"fjMsg2");return}
-  if(id==="fjImp"){fjImport.over=0;const n=fjImport(document.getElementById("fjPaste").value),ov=fjImport.over;rFoundry();document.getElementById("fjMsg2").textContent=(n?L([`${n} added.`,`${n} añadidos.`,`${n} eklendi.`]):L(["No valid codes found.","No hay códigos válidos."]))+(ov?" "+L([`${ov} not added: free lists hold ${FREE_SIGN}.`,`${ov} sin añadir: la lista gratis admite ${FREE_SIGN}.`,`${ov} eklenmedi: ücretsiz listeler ${FREE_SIGN} kişi alır.`]):"");if(ov)upsell("sign",true);return}
+  if(id==="fjImp"){fjImport.over=0;const n=fjImport(document.getElementById("fjPaste").value),ov=fjImport.over;rFoundry();document.getElementById("fjMsg2").textContent=(n?L([`${n} added.`,`${n} añadidos.`,`${n} eklendi.`]):L(["No valid codes found.","No hay códigos válidos."]))+(ov?" "+L([`${ov} not added: a list holds ${SIGN_MAX}.`,`${ov} sin añadir: la lista admite ${SIGN_MAX}.`,`${ov} eklenmedi: liste ${SIGN_MAX} kişi alır.`]):"");return}
   
   if(id==="fjClr"){if(!t.dataset.sure){t.dataset.sure="1";t.textContent=L(["Tap again to clear","Toca otra vez para vaciar"]);return}RP.fs=[];rsave();rFoundry();return}
   const d=t.closest("[data-fjdel]");if(d){RP.fs=(RP.fs||[]).filter(x=>x.n!==d.dataset.fjdel);rsave();rFoundry()}});
@@ -3423,7 +3326,7 @@ ccBox.addEventListener("click",async e=>{const t=e.target,id=t.id;
   if(id==="cjSend"){const n=document.getElementById("cjName").value.trim(),m=document.getElementById("cjMsg");if(!n){m.textContent=L(["Add your in-game name first.","Pon primero tu nombre del juego."]);document.getElementById("cjName").focus();return}
     try{const me=JSON.parse(localStorage.getItem("wosguia.me")||"{}");me.n=n;localStorage.setItem("wosguia.me",JSON.stringify(me))}catch(err){}fjShare(L(["🏜️ Canyon sign-up","🏜️ Inscripción Canyon"])+"\n"+cjCode(),"cjMsg");return}
   if(id==="cjInv"){fjShare(cjInvite(),"cjMsg2");return}
-  if(id==="cjImp"){cjImport.over=0;const n=cjImport(document.getElementById("cjPaste").value),ov=cjImport.over;rCanyon();document.getElementById("cjMsg2").textContent=(n?L([`${n} added.`,`${n} añadidos.`,`${n} eklendi.`]):L(["No valid codes found.","No hay códigos válidos."]))+(ov?" "+L([`${ov} not added: free lists hold ${FREE_SIGN}.`,`${ov} sin añadir: la lista gratis admite ${FREE_SIGN}.`,`${ov} eklenmedi: ücretsiz listeler ${FREE_SIGN} kişi alır.`]):"");if(ov)upsell("sign",true);return}
+  if(id==="cjImp"){cjImport.over=0;const n=cjImport(document.getElementById("cjPaste").value),ov=cjImport.over;rCanyon();document.getElementById("cjMsg2").textContent=(n?L([`${n} added.`,`${n} añadidos.`,`${n} eklendi.`]):L(["No valid codes found.","No hay códigos válidos."]))+(ov?" "+L([`${ov} not added: a list holds ${SIGN_MAX}.`,`${ov} sin añadir: la lista admite ${SIGN_MAX}.`,`${ov} eklenmedi: liste ${SIGN_MAX} kişi alır.`]):"");return}
   if(id==="cjClr"){if(!t.dataset.sure){t.dataset.sure="1";t.textContent=L(["Tap again to clear","Toca otra vez para vaciar"]);return}RP.cs=[];rsave();rCanyon();return}
   const d=t.closest("[data-cjdel]");if(d){RP.cs=(RP.cs||[]).filter(x=>x.n!==d.dataset.cjdel);rsave();rCanyon()}});
 document.getElementById("bkBox").addEventListener("click",async e=>{const m=document.getElementById("bkMsg");
@@ -3456,7 +3359,7 @@ document.getElementById("hcBox").addEventListener("change",e=>{const k=e.target.
 document.getElementById("goalBox").addEventListener("click",e=>{const b=e.target.closest("[data-gk]");if(b){S.goal=Object.assign(GO(),{k:b.dataset.gk});store();rGoal()}});
 document.getElementById("goalBox").addEventListener("change",e=>{const k=e.target.dataset.gi;if(!k)return;const g=GO();g[k]=e.target.tagName==="SELECT"&&k==="st"?e.target.value:Math.max(0,parseInt(e.target.value,10)||0);S.goal=g;store();rGoal()});
 document.getElementById("tgBox").addEventListener("change",e=>{if(e.target.id==="tgIn"){S.tgs=e.target.value.replace(/\D/g,"").slice(0,6);store();rTgroups()}});
-document.getElementById("sqBox").addEventListener("click",e=>{const b=e.target.closest("[data-sq]");if(b){S.sqm=b.dataset.sq;store();rSquad();return}if(e.target.id==="sqPro")upsell("squad",true)});
+document.getElementById("sqBox").addEventListener("click",e=>{const b=e.target.closest("[data-sq]");if(b){S.sqm=b.dataset.sq;store();rSquad()}});
 document.getElementById("codeAlert").addEventListener("click",async e=>{const c=e.target.closest("[data-cac]");
   if(c){try{await navigator.clipboard.writeText(c.dataset.cac);flash(T("copied"))}catch(err){}return}
   if(e.target.id==="caX"){markCodes();rCodeAlert()}});
@@ -3469,12 +3372,11 @@ document.getElementById("statsBox").addEventListener("click",async e=>{const id=
   if(id==="stSave"){const r=stParse(document.getElementById("stIn").value),n=Object.keys(r).length,m=document.getElementById("stMsg");
     if(!n){m.textContent=L(["No “name power” lines found.","No hay líneas “nombre poder”."]);return}
     const d=new Date().toISOString().slice(0,10);if(o.s.length&&o.s[o.s.length-1].d===d)o.s[o.s.length-1]={d,r};else o.s.push({d,r});
-    if(!isPro()&&o.s.length>1)o.s=o.s.slice(-2);if(o.s.length>52)o.s=o.s.slice(-52);stPut(o);rStats();document.getElementById("stMsg").textContent=L([`${n} members saved.`,`${n} miembros guardados.`,`${n} üye kaydedildi.`]);return}
+    if(o.s.length>52)o.s=o.s.slice(-52);stPut(o);rStats();document.getElementById("stMsg").textContent=L([`${n} members saved.`,`${n} miembros guardados.`,`${n} üye kaydedildi.`]);return}
   if(id==="stDel"){if(!e.target.dataset.sure){e.target.dataset.sure="1";e.target.textContent=L(["Tap again to delete","Toca otra vez para borrar"]);return}o.s.pop();stPut(o);rStats();return}
-  if(id==="stTop"){if(!isPro()){upsell("stats",true);return}const t=stTopText(),m=document.getElementById("stMsg2");if(!t){m.textContent=L(["Save two weeks first.","Guarda primero dos semanas."]);return}try{await navigator.clipboard.writeText(t);m.textContent=T("copied")}catch(err){m.textContent=t}}});
+  if(id==="stTop"){const t=stTopText(),m=document.getElementById("stMsg2");if(!t){m.textContent=L(["Save two weeks first.","Guarda primero dos semanas."]);return}try{await navigator.clipboard.writeText(t);m.textContent=T("copied")}catch(err){m.textContent=t}}});
 const bearBox=document.getElementById("bearBox");
-bearBox.addEventListener("focusin",e=>{if(e.target.dataset.b==="nx2"&&!isPro()){e.target.blur();upsell("trap",true)}});
-bearBox.addEventListener("input",e=>{const k=e.target.dataset.b;if(!k)return;if(k==="nx2"&&!isPro())return;S.bear=Object.assign({},S.bear||{},{[k]:(k==="nx"||k==="nx2")?e.target.value:e.target.value===""?0:+e.target.value});save();if(k==="nx"||k==="nx2"||k==="cyc")bNext();else bCalc()});
+bearBox.addEventListener("input",e=>{const k=e.target.dataset.b;if(!k)return;S.bear=Object.assign({},S.bear||{},{[k]:(k==="nx"||k==="nx2")?e.target.value:e.target.value===""?0:+e.target.value});save();if(k==="nx"||k==="nx2"||k==="cyc")bNext();else bCalc()});
 bearBox.addEventListener("click",async e=>{
   if(e.target.id==="bNow"){const d=new Date(),z=n=>String(n).padStart(2,"0"),i=bearBox.querySelector('[data-b="nx"]');
     i.value=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;i.dispatchEvent(new Event("input",{bubbles:true}));return}
@@ -3485,16 +3387,13 @@ document.getElementById("mcCopy").addEventListener("click",async()=>{const name=
   const h=[...document.querySelectorAll("#mcHeroes [aria-pressed=true]")].map(b=>b.dataset.h);try{localStorage.setItem("wosguia.me",JSON.stringify({n:name,h}))}catch(err){}
   const c=memCode();try{await navigator.clipboard.writeText(c);m.textContent=T("mcCopied")}catch(err){m.textContent=c}});
 document.getElementById("mcImport").addEventListener("click",()=>{const n=importMembers(document.getElementById("mcIn").value);document.getElementById("mcInMsg").textContent=T("mcAdded")(n);if(n){rsave();rRally()}});
-document.getElementById("up").addEventListener("click",e=>{if(e.target.id==="up"||e.target.id==="upX"||e.target.id==="upNo")closeUp();else if(e.target.id==="upTrial")startTrial()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeUp()});
-document.getElementById("pkPrice").addEventListener("input",e=>{PK.price=e.target.value;pkSave();pkUnlocked=false;rPack()});
-function loadPreset(i){const p=PRESETS[i];if(!p)return;PK={price:p[1],rows:p[2].map(r=>[...r]),pre:i};pkSave();pkUnlocked=false;rPackRows()}
+document.getElementById("pkPrice").addEventListener("input",e=>{PK.price=e.target.value;pkSave();rPack()});
+function loadPreset(i){const p=PRESETS[i];if(!p)return;PK={price:p[1],rows:p[2].map(r=>[...r]),pre:i};pkSave();rPackRows()}
 document.getElementById("pkPre").addEventListener("change",e=>{if(e.target.value==="")return;loadPreset(+e.target.value)});
-document.getElementById("pkRank").addEventListener("click",e=>{if(e.target.id==="rkPro"){upsell("pack",true);return}const b=e.target.closest("[data-rk]");if(!b)return;loadPreset(+b.dataset.rk);document.getElementById("pkPre").scrollIntoView({block:"center"})});
-document.getElementById("pkRows").addEventListener("input",e=>{PK.pre=null;document.getElementById("pkPre").value="";const d=e.target.dataset;if(d.pk!=null)PK.rows[+d.pk][0]=e.target.value;else if(d.pq!=null)PK.rows[+d.pq][1]=+e.target.value||0;else return;pkSave();pkUnlocked=false;rPack()});
+document.getElementById("pkRank").addEventListener("click",e=>{const b=e.target.closest("[data-rk]");if(!b)return;loadPreset(+b.dataset.rk);document.getElementById("pkPre").scrollIntoView({block:"center"})});
+document.getElementById("pkRows").addEventListener("input",e=>{PK.pre=null;document.getElementById("pkPre").value="";const d=e.target.dataset;if(d.pk!=null)PK.rows[+d.pk][0]=e.target.value;else if(d.pq!=null)PK.rows[+d.pq][1]=+e.target.value||0;else return;pkSave();rPack()});
 document.getElementById("pkRows").addEventListener("click",e=>{const b=e.target.closest("[data-pd]");if(!b)return;PK.rows.splice(+b.dataset.pd,1);pkSave();rPackRows()});
 document.getElementById("pkAdd").addEventListener("click",()=>{if(PK.rows.length>=20)return;PK.rows.push(["fc",0]);pkSave();rPackRows()});
-document.getElementById("pkOut").addEventListener("click",e=>{if(e.target.id==="pkCheck"){useCheck();pkUnlocked=true;rPack()}else if(e.target.id==="pkPro")upsell("pack",true)});
 document.getElementById("svIn").addEventListener("input",e=>{const k=e.target.dataset.sk;if(!k)return;SVV[k]=Math.max(0,SVH.has(k)?Math.round((+e.target.value||0)*60):(+e.target.value||0));try{localStorage.setItem("wosguia.svsinv",JSON.stringify(SVV))}catch(err){}rSvsPlan()});
 document.getElementById("svPush").addEventListener("change",rSvsPlan);
 let svUndo=null;
@@ -3503,9 +3402,7 @@ document.querySelector(".svpre").addEventListener("click",e=>{const u=document.g
   else{const p=e.target.closest("[data-svpre]")?.dataset.svpre;if(!p)return;svUndo={...SVV};u.style.display="";
     SVV=Object.fromEntries(Object.entries(SVDEF).map(([k,v])=>[k,SVPRE[p](v)]))}
   try{localStorage.setItem("wosguia.svsinv",JSON.stringify(SVV))}catch(err){}rSvsIn()});
-document.getElementById("svOut").addEventListener("click",e=>{if(e.target.id==="svPro")upsell("svs",true)});
 ["upFrom","upTo","upFc","upRfc","upFcW","upRfcW"].forEach(id=>document.getElementById(id).addEventListener("input",upCalc));
-document.getElementById("upOut").addEventListener("click",e=>{if(e.target.id==="upPro")upsell("upg",true)});
 document.getElementById("gSub").addEventListener("click",e=>{const b=e.target.closest("[data-gs]");if(!b)return;gsub=b.dataset.gs;S.gsub=gsub;store();rGear();document.getElementById("gSub").scrollIntoView({block:"start"})});
 document.getElementById("gPanel").addEventListener("change",e=>{if(e.target.dataset.gq!==undefined){setCalc();return}if(e.target.id==="gFurn"){S.furn=+e.target.value;store();rGear()}else if(e.target.closest(".cc"))ccCalc()});
 document.getElementById("gPanel").addEventListener("click",e=>{const b=e.target.closest("[data-gl]");if(!b)return;S.glens=b.dataset.gl;store();rGear()});
