@@ -312,3 +312,14 @@ test("tips give the daily shard exchange in three languages", async () => {
   }
   assert.equal(seen.size, 3);
 });
+
+test("sources line is in the page's language", async () => {
+  const want = { en: /shards, Steel\) and .*requirements/, es: /fragmentos, acero\) y .*requisitos/, tr: /parçalar, Çelik\) ve .*gereksinimler/ };
+  for (const [l, re] of Object.entries(want)) {
+    const { page } = await openPage();
+    await page.click(`.lang button[data-lang="${l}"]`);
+    const t = await page.locator("#waSrc").textContent();
+    assert.match(t, re, t);
+    if (l !== "en") assert.doesNotMatch(t, / and |requirements/, t);
+  }
+});
