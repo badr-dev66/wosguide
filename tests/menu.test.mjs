@@ -97,14 +97,14 @@ test("new pages in three languages", async () => {
 
 test("calculators live with what they are for", async () => {
   const { page } = await openPage("#costs");
-  assert.equal(await page.locator('section[data-v="herocalc"] #shRes').count(), 1, "hero shards on the Hero calculator");
+  assert.equal(await page.locator("#shRes, #shStar").count(), 0, "no second shard calculator: the Hero calculator has it");
   assert.equal(await page.locator('section[data-v="costs"] #spRes').count(), 1, "speedups on Upgrade costs");
   assert.equal(await page.locator('section[data-v="costs"] #upOut').count(), 1, "Furnace planner on Upgrade costs");
   assert.equal(await page.locator('section[data-v="gasto"] #upOut').count(), 0);
   assert.equal(await page.locator('section[data-v="tools"]').count(), 0, "no grab-bag Tools page");
   await page.waitForFunction(() => document.querySelectorAll("#spIn input").length > 0 && document.querySelectorAll("#upFrom option").length > 0);
   await page.evaluate(() => { location.hash = "#herocalc"; });
-  await page.waitForFunction(() => document.querySelectorAll("#shStar option").length > 0);
+  await page.waitForSelector('#hcBox [data-hc="sh"]');
 });
 
 test("old Tools links open the right page", async () => {

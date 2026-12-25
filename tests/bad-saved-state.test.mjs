@@ -66,3 +66,19 @@ test("a save without a spending profile shows F2P, not undefined", async () => {
     assert.doesNotMatch(t, /undefined/); assert.match(t, /F2P/i);
   } finally { await b.close(); site.server.close(); }
 });
+
+test("a save without its hero list still shows My plan", async () => {
+  const { chromium, startSite } = await import("./helpers.mjs");
+  const site = await startSite(), b = await chromium.launch();
+  try {
+    for (const stars of [undefined, null, "x", [1, 2]]) {
+      const ctx = await b.newContext({ serviceWorkers: "block" });
+      await ctx.addInitScript(s => localStorage.setItem("wosguia.v1", JSON.stringify({ open: "2026-07-01", estado: "1532", stars: s })), stars);
+      const p = await ctx.newPage(), errors = []; p.on("pageerror", e => errors.push(String(e)));
+      await p.goto(site.base + "#guia"); await p.waitForTimeout(400);
+      assert.ok((await p.locator("#march").innerText()).trim().length > 0, JSON.stringify(stars));
+      assert.deepEqual(errors, [], JSON.stringify(stars));
+      await ctx.close();
+    }
+  } finally { await b.close(); site.server.close(); }
+});

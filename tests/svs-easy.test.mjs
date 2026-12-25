@@ -23,12 +23,11 @@ const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem("wosgu
 const after_ = (page, a, b) => page.evaluate(([a, b]) =>
   !!(document.querySelector(a).compareDocumentPosition(document.querySelector(b)) & Node.DOCUMENT_POSITION_FOLLOWING), [a, b]);
 
-test("points card first, budget folded", async () => {
-  const { page } = await openPage();
-  assert.ok(await after_(page, "#svsPointsCard", "#svBudget"), "points card above the budget");
-  assert.equal(await page.locator("details#svbFold #svBudget").count(), 1);
-  assert.equal(await page.locator("details#svbFold #svbpBox").count(), 1, "budget points box goes with the budget");
-  assert.equal(await page.locator("details#svbFold").getAttribute("open"), null, "closed by default");
+test("one SvS points tool: the Budget is gone", async () => {
+  const { page, errors } = await openPage();
+  assert.equal(await page.locator("#svBudget, #svbFold, #svbpBox").count(), 0);
+  assert.equal(await page.locator("#svsPointsCard").count(), 1);
+  assert.deepEqual(errors, []);
 });
 
 test("item boxes folded, result above them", async () => {
@@ -71,17 +70,18 @@ test("same total as before for the same items", async () => {
   assert.match(await page.locator("#svOut .res").textContent(), /2,724,000/);
 });
 
-test("budget link opens the fold", async () => {
-  const { page } = await openPage("#svs-budget");
+test("old Budget links open the points planner", async () => {
+  const { page, errors } = await openPage("#svs-budget");
   await page.waitForTimeout(300);
-  assert.notEqual(await page.locator("details#svbFold").getAttribute("open"), null);
-  assert.ok(await page.locator("#svBudget").isVisible());
+  assert.equal(await page.evaluate(() => location.hash), "#svs-points");
+  assert.ok(await page.locator("#svsPointsCard").isVisible());
+  assert.deepEqual(errors, []);
 });
 
-test("jump order: points, budget, checklist", async () => {
+test("jump order: points, checklist", async () => {
   const { page } = await openPage();
   const order = await page.$$eval(".svs-jumps a", as => as.map(a => a.dataset.svsJump));
-  assert.deepEqual(order, ["points", "budget", "check"]);
+  assert.deepEqual(order, ["points", "check"]);
 });
 
 test("SvS in three languages", async () => {
@@ -94,7 +94,7 @@ test("SvS in three languages", async () => {
 
 test("folds show an open/closed arrow", async () => {
   const { page } = await openPage();
-  for (const id of ["svItems", "svbFold"]) {
+  for (const id of ["svItems"]) {
     const arrow = () => page.evaluate(id => getComputedStyle(document.querySelector(`#${id}>summary`), "::before").content, id);
     assert.match(await arrow(), /▸/, id);
     await page.click(`#${id}>summary`);
@@ -102,12 +102,3 @@ test("folds show an open/closed arrow", async () => {
   }
 });
 
-test("Budget button opens the fold again after closing it", async () => {
-  const { page } = await openPage("#svs-budget");
-  await page.waitForTimeout(300);
-  await page.click("#svbFold>summary");
-  assert.equal(await page.locator("details#svbFold").getAttribute("open"), null);
-  await page.click('[data-svs-jump="budget"]');
-  await page.waitForTimeout(300);
-  assert.notEqual(await page.locator("details#svbFold").getAttribute("open"), null);
-});

@@ -664,53 +664,20 @@ details.fj[open]{border-color:var(--fire)}
   <style>
   .svs-jumps{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 14px}
   #svsPointsCard,#svsCheckCard{scroll-margin-top:96px}
-  #svbpBox{display:grid;gap:8px;margin:10px 0 18px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--frost)}
-  #svbpBox p,#svbpBox h4{margin:0}
-  #svbpBox table{border-collapse:collapse;width:100%;table-layout:fixed;font-variant-numeric:tabular-nums}
-  #svbpBox td,#svbpBox th{padding:7px 5px;text-align:start;border-bottom:1px solid var(--line);overflow-wrap:anywhere;vertical-align:top}
-  #svbpBox th:first-child{width:20%}
-  #svbpBox td small{display:block;color:var(--mute)}
-  #svbpBox .svbp-zero{font-weight:700;color:var(--ink)}
-  #svbpBox .svbp-zero small{color:inherit}
-  #svbpBox details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ice);font-weight:700}
-  #svbpBox details summary::before{content:"▸";margin-inline-end:6px}
-  #svbpBox details[open] summary::before{content:"▾"}
-  #svbpBox input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px;padding:5px}
-  #svbpBox .svbp-notice{margin:7px 0 0}
   .svpre{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-  #svItems,#svbFold{scroll-margin-top:96px}
-  #svItems>summary,#svbFold>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ice);font-weight:700;list-style:none}
-  #svItems>summary::-webkit-details-marker,#svbFold>summary::-webkit-details-marker{display:none}
-  #svItems>summary::before,#svbFold>summary::before{content:"▸";margin-inline-end:6px}
-  #svItems[open]>summary::before,#svbFold[open]>summary::before{content:"▾"}
-  #svbFold #svBudget{margin-top:8px}
+  #svItems{scroll-margin-top:96px}
+  #svItems>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ice);font-weight:700;list-style:none}
+  #svItems>summary::-webkit-details-marker{display:none}
+  #svItems>summary::before{content:"▸";margin-inline-end:6px}
+  #svItems[open]>summary::before{content:"▾"}
   </style>
   <h2>SvS</h2>
-  <p class="note" data-svs-jump="intro">Budget your resources, plan your points, and track preparation.</p>
+  <p class="note" data-svs-jump="intro">Plan your points and track preparation.</p>
   <nav class="svs-jumps" aria-label="SvS tools">
     <a class="btn sec" href="#svs-points" data-svs-jump="points">Points</a>
-    <a class="btn sec" href="#svs-budget" data-svs-jump="budget">Budget</a>
     <a class="btn sec" href="#svs-checklist" data-svs-jump="check">Prep checklist</a>
   </nav>
   <style>
-  #svBudget{scroll-margin-top:96px;display:grid;gap:12px}
-  #svBudget h3,#svBudget p{margin:0}
-  #svBudget .svb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  #svBudget fieldset{margin:0;padding:10px;display:grid;gap:8px;min-width:0;border:1px solid var(--line);border-radius:10px}
-  #svBudget legend{padding:0 6px;font-weight:700;color:var(--ice)}
-  #svBudget .svb-inputs{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
-  #svBudget .svb-inputs label{display:grid;gap:4px;font-size:14px}
-  #svBudget input[type=number]{box-sizing:border-box;width:100%;min-width:0;min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px}
-  #svBudget .svb-days{display:flex;flex-wrap:wrap;gap:6px}
-  #svBudget .svb-days label{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 5px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
-  #svBudget .svb-days label:has(input:checked){border-color:var(--ice);background:var(--bg);color:var(--ice)}
-  #svBudget .svb-days input{accent-color:var(--ice)}
-  #svBudget .svb-feedback{min-height:1.55em}
-  #svBudget .svb-table{border-collapse:collapse;width:100%;text-align:start;font-variant-numeric:tabular-nums}
-  #svBudget .svb-table td,#svBudget .svb-table th{border-bottom:1px solid var(--line);padding:7px 5px;text-align:start}
-  #svBudget .svb-table tbody th{font-weight:600}
-  #svBudget .svb-table tfoot th,#svBudget .svb-table tfoot td{color:var(--ice);font-weight:700}
-  @media(max-width:620px){#svBudget .svb-grid{grid-template-columns:1fr}}
   </style>
   <div class="tl" id="svsPointsCard"><h3 data-i="h_svsp">SvS points planner</h3>
     <p class="note" style="margin:0" data-i="n_svsp">Tap your account size for a quick answer, then change items if you want.</p>
@@ -721,34 +688,11 @@ details.fj[open]{border-color:var(--fire)}
     <label style="display:grid;gap:4px;font-size:14px;font-weight:600;max-width:320px"><span data-i="l_push">Use general speedups on</span><select id="svPush" style="min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 8px"></select></label>
     </details>
   </div>
-  <details class="tl" id="svbFold"><summary data-i="svbFold">Plan spending day by day</summary>
-  <div id="svBudget" aria-labelledby="svbTitle">
-    <h3 id="svbTitle" data-svb="title">SvS Budget</h3>
-    <p class="note" data-svb="hint">Set aside what you want to keep. Split the rest only across the days you select.</p>
-    <div class="svb-grid" id="svbInputs"></div>
-    <div id="svbPlan"></div>
-    <p class="note" data-svb="foot">This is a budget, not a points guide. Check your in-game goals before choosing days.</p>
-    <p class="note" id="svbSave" data-svb="saved">Saved on this device only.</p>
-    <div><a class="btn sec" href="#svs-points" data-svbp-l="jump">Check scoring days</a></div>
-  </div>
-    <section id="svbpBox" aria-labelledby="svbpTitle">
-      <h4 id="svbpTitle" data-svbp-l="title">Points from your budget</h4>
-      <p class="note" data-svbp-l="intro">Uses the spend you planned above. Set the rates from your event screen; no inventory to re-enter.</p>
-      <div id="svbpResult"></div>
-      <p class="note" id="svbpNotice" role="status"></p>
-      <details>
-        <summary data-svbp-l="rules">Set scoring rates</summary>
-        <p class="note" data-svbp-l="ruleHint">Enter 0 only if a resource does not score that day. Leave unknown rates blank.</p>
-        <div id="svbpRules"></div>
-        <p class="note svbp-notice" id="svbpStore"></p>
-      </details>
-    </section>
-  </details>
   <div class="tl" id="svsCheckCard"><h3 data-i="h_svs">SvS prep checklist</h3><p class="note" style="margin:0" data-i="n_svs">Save these items for about 3 weeks before SvS and use each one on its day. Ticks are saved on this phone.</p><div class="svs" id="svsList"></div><button class="btn sec" type="button" id="svsReset" data-i="svsReset">Clear ticks</button></div>
 </section>
 <section data-v="gasto">
   <h2 data-i="h_spend">Spend smart</h2>
-  <p class="note" data-i="n_spend">Three tools for players who spend money or save hard: check if a pack is worth it, plan SvS points, and see how long your next upgrade will take.</p>
+  <p class="note" data-i="n_spend">For players who spend money or save hard: which events are worth it, and whether a pack is worth its price.</p>
 <style>
 .evw{display:grid;gap:8px;margin-top:10px}
 .evw details{border:1px solid var(--line);border-radius:12px;padding:8px 12px}
@@ -985,11 +929,6 @@ section[data-v]>div.tl>h2:first-child::before{display:none}
   <h2 data-i="h_hcalc">Hero calculator</h2>
   <p class="note" data-i="n_hcalc">Pick a hero, its stars, its widget and its gear to see what they give.</p>
   <div id="hcBox"><p class="note">…</p></div>
-  <div class="tl"><h3 data-i="h_shard">Hero shard calculator</h3>
-    <div class="res" id="shRes"></div><p class="note" id="shNote" style="margin:0 0 8px"></p>
-    <div class="g3"><label><span data-i="l_owned">Recruited?</span><select id="shOwn"></select></label><label><span data-i="l_star">Current stars</span><select id="shStar"></select></label><label><span data-i="l_tier">Current tier</span><select id="shTier"></select></label>
-    <label><span data-i="l_target">Target stars</span><select id="shTarget"></select></label><label><span data-i="l_have">Shards I have</span><input id="shHave" type="number" min="0" inputmode="numeric" value="0"></label></div>
-</div>
 </section>
 <section data-v="heroes">
   <div class="tl" id="sqBox"></div>
@@ -1363,6 +1302,7 @@ const starTxt=k=>"★".repeat(k)+"☆".repeat(5-k);
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.open){S={estado:"",open:ymd(add(today(),-150)),perfil:"f2p",stars:{Molly:4,Sergey:3,Bahiti:4,Alonso:2,Mia:1},ej:true}}
+if(!S.stars||typeof S.stars!=="object"||Array.isArray(S.stars))S.stars={}; // an old or damaged save without its hero list used to blank My plan
 if(isNaN(parse(String(S.open))))S.open=ymd(add(today(),-150));
 if(!S.ej&&!S.openSrc)S.openSrc="me"; // saved before the estimate existed: treat the day as the player's own
 let lang=["es","tr"].includes(S.lang)?S.lang:"en";
@@ -1382,7 +1322,7 @@ function stateOpen(n){n=Math.floor(+n);const A=STATE_AGE;if(!(n>=A[0][0]))return
   const o=add(t0,Math.round((n-n0)*days/(n1-n0)));if(o>today())return null;return{open:ymd(o),rough}}
 const day=()=>Math.max(0,Math.round((today()-parse(VIEWST?VIEWST.open:S.open))/864e5));
 const gen=d=>{let g=1;for(let n=2;n<=LATEST;n++)if(genDay(n)<=d)g=n;return g};
-const st=h=>S.stars[h.n]||0;
+const st=h=>(S.stars||{})[h.n]||0;
 const score=h=>(h.g||.5)+st(h)*.4;
 
 function plan(){
@@ -1584,17 +1524,17 @@ function rHome(){
     "handoff":["📋",["Pass the next three jobs to another R4","Pasa las próximas tres tareas a otro R4","Sonraki üç görevi başka bir R4’e devret"]],
     "chat-templates":["💬",["Messages ready to copy","Mensajes listos para copiar","Kopyalamaya hazır mesajlar"]],
     "svs":["⚔️",["Budget, points and prep checklist","Presupuesto, puntos y lista de preparación","Bütçe, puan ve hazırlık listesi"]],
-    "svs-budget":["🧮",["Plan speedups and shards","Planifica aceleradores y fragmentos","Hızlandırmaları ve parçaları planla"]]
+    "svs-points":["🧮",["Points from your speedups, day by day","Puntos de tus aceleradores, día a día","Hızlandırmalarından gün gün puan"]]
   };
   const search=(v)=>tools.find(a=>a.dataset.v===v||a.dataset.x===v);
-  const budgetTitle=L(["SvS Budget","Presupuesto SvS","SvS Bütçesi"]);
+  const pointsTitle=L(["SvS points","Puntos del SvS","SvS puanları"]);
   const title=(a)=>a.id==="navSvs"?"SvS":T(a.dataset.i);
   const tile=(a)=>{
     if(!a)return "";
     const v=a.dataset.v||a.dataset.x,[ic,desc]=extra[v]??[HIC[v],HSD[v]];
     return '<a class="ht" href="'+esc(a.getAttribute("href"))+'"><i aria-hidden="true">'+ic+'</i><b>'+esc(title(a))+'</b><span>'+esc(L(desc))+'</span></a>';
   };
-  const quick=["hoy","foundry","svs-budget","codigos"].map(v=>v==="svs-budget"?'<a class="ht" href="#svs-budget"><i aria-hidden="true">🧮</i><b>'+esc(budgetTitle)+'</b><span>'+esc(L(extra[v][1]))+'</span></a>':tile(search(v))).join("");
+  const quick=["hoy","foundry","svs-points","codigos"].map(v=>v==="svs-points"?'<a class="ht" href="#svs-points"><i aria-hidden="true">🧮</i><b>'+esc(pointsTitle)+'</b><span>'+esc(L(extra[v][1]))+'</span></a>':tile(search(v))).join("");
   const groups=GRP.map(([g,ic,n])=>'<details><summary><span aria-hidden="true">'+ic+'</span> '+esc(L(n))+'</summary><div class="htg">'+tools.filter(a=>a.dataset.g===g).map(tile).join("")+'</div></details>').join("");
   const startHere=S.ej||!S.estado?`<div class="tl hstart"><h3>👋 ${L(["Start here","Empieza aquí","Buradan başla"])}</h3><ol>
    <li><a href="#datos"><b>${L(["Type your state number","Escribe el número de tu estado","Eyalet numaranı yaz"])}</b><span>${L(["Your state day and generation fill in by themselves.","El día y la generación de tu estado se rellenan solos.","Eyalet günün ve neslin kendiliğinden dolar."])}</span></a></li>
@@ -1660,7 +1600,7 @@ const SEARCH=[
  {v:"training",k:"troop training train troops tier t10 t11 t12 promote promotion infantry lancer marksman camp power meat wood coal iron entrenar entrenamiento tropas ascender infanteria lancero tirador campamento poder birlik egitim egitmek terfi piyade mizrakci nisanci kamp guc",d:["Resources, time and power to train troops","Recursos, tiempo y poder para entrenar tropas","Birlik eğitimi için kaynak, süre ve güç"]},
  {v:"research",k:"research tech technology tree battle growth economy lethality attack defense health deployment capacity rally research center steel t11 t12 helios exalted investigacion tecnologia arbol batalla crecimiento economia letalidad ataque defensa salud acero arastirma teknoloji savas gelisim ekonomi saldiri savunma can celik",d:["Research cost, time and bonus","Coste, tiempo y bonus de investigación","Araştırma maliyeti, süresi ve bonusu"]},
  {v:"costs",k:"upgrade cost costs materials resources furnace building fire crystal fc chief gear charm alloy polishing design plans lunar amber charm guide design secrets enhancement xp essence stones mithril svs points coste costes materiales recursos horno edificio cristal equipo jefe amuleto aleacion maliyet malzeme kaynak firin bina kristal sef ekipman tilsim alasim puan",d:["What each upgrade costs, and its SvS points","Lo que cuesta cada mejora y sus puntos de SvS","Her geliştirmenin maliyeti ve SvS puanı"]},
- {v:"herocalc",k:"hero calculator stats stars star widget exclusive gear goggles gloves belt boots mastery calculadora heroe estrellas estadisticas equipo exclusivo kahraman hesaplayici yildiz istatistik ekipman lethality letalidad",d:["Hero stats by stars, widget and gear","Estadísticas del héroe según estrellas, widget y equipo","Yıldız, widget ve ekipmana göre kahraman istatistikleri"]},
+ {v:"herocalc",k:"shards hero stars fragmentos estrellas parca yildiz mythic calculator hero calculator stats stars star widget exclusive gear goggles gloves belt boots mastery calculadora heroe estrellas estadisticas equipo exclusivo kahraman hesaplayici yildiz istatistik ekipman lethality letalidad",d:["Hero stats by stars, widget and gear","Estadísticas del héroe según estrellas, widget y equipo","Yıldız, widget ve ekipmana göre kahraman istatistikleri"]},
  {v:"heroes",k:"heroes hero skills generation heroe habilidades kahraman yetenek nesil tier list best mejores kahramanlar beceriler",d:["What each hero is for, and the generation calendar","Para qué sirve cada héroe y calendario de generaciones","Her kahramanın görevi ve nesil takvimi"]},
  {v:"gear",k:"gear chief charms hero equipo jefe amuletos ekipman sef tilsim charm diseno pulimento ekipmani",d:["Hero gear, chief gear and charms: what to upgrade","Equipo de héroe, de jefe y amuletos: qué mejorar","Kahraman ekipmanı, şef ekipmanı ve tılsımlar"]},
  {v:"tropas",k:"troops formation infantry lancers marksmen t11 helios counter tropas formacion infanteria lanceros tiradores asker dizilis piyade mizrakci nisanci ratio ratios march ejercito escuadron birlikler dizilim formasyon oran",d:["Troop formation and how to counter the enemy","Formación de tropas y cómo contrarrestar al enemigo","Asker dizilişi ve düşmana karşı taktikler"]},
@@ -1670,7 +1610,6 @@ const SEARCH=[
  {v:"chat-templates",k:"chat templates messages copy plantillas mensajes copiar sohbet sablon mesaj kopyala alliance mail announcement anuncios texto pegar sablonlari hazir duyuru yapistir",d:["Messages ready to copy into alliance chat","Mensajes listos para copiar en el chat de la alianza","İttifak sohbetine kopyalamaya hazır mesajlar"]},
  {v:"costs",h:"h_upg",k:"fc rfc fire crystal refined furnace upgrade planner cristal fuego refinado horno mejoras ates kristali rafine firin gelistirme",d:["Fire Crystals you still need for your Furnace goal","Cristales de fuego que te faltan para tu meta de horno","Fırın hedefin için gereken Ateş Kristalleri"]},
  {v:"gasto",h:"h_pack",k:"pack value worth price money paquete valor precio vale paket deger fiyat bundle deal",d:["Check if a pack is worth its price","Comprueba si un pack vale lo que cuesta","Bir paketin fiyatına değip değmediğini kontrol et"]},
- {v:"herocalc",h:"h_shard",k:"shards hero stars fragmentos estrellas parca yildiz mythic calculator",d:["Hero shards you need for the next stars","Fragmentos que necesitas para las siguientes estrellas","Sonraki yıldızlar için gereken kahraman parçaları"]},
  {v:"costs",h:"h_speed",k:"speedups speed ups time days aceleradores tiempo hizlandirici sure calculator hours",d:["Add up your speedups in days and hours","Suma tus aceleradores en días y horas","Hızlandırıcılarını gün ve saat olarak topla"]},
  {v:"svs",h:"h_svsp",k:"svs points score prep day puntos dia puan gun preparation planner calculator",d:["Plan your SvS prep-day points","Planifica tus puntos de los días de preparación de SvS","SvS hazırlık aşaması puanlarını planla"]},
  {v:"rally",h:"h_rost",k:"roster rosters saved share code lista guardada compartir kadro kayitli paylas lineup import export",d:["Saved rally rosters and share codes","Listas de rally guardadas y códigos para compartir","Kayıtlı ralli kadroları ve paylaşım kodları"]},
@@ -2224,15 +2163,6 @@ function rFoundrySwap(){
 function rFoundry(){rFoundrySwap();rFoundryNotice();rFj();rFg()}
 /* ---------- Tools ---------- */
 const STEPS=[[1,1,2,2,2,2],[5,5,5,5,5,15],[15,15,15,15,15,40],[40,40,40,40,40,100],[100,100,100,100,100,100]];
-function shCalc(){
-  const own=document.getElementById("shOwn").value==="1",s=+document.getElementById("shStar").value,t=+document.getElementById("shTier").value,T2=+document.getElementById("shTarget").value,have=Math.max(0,+document.getElementById("shHave").value||0);
-  let need=own?0:10;if(!own){}
-  const ss=own?s:0,tt=own?t:0;
-  for(let k=ss;k<T2;k++){const tiers=STEPS[k];need+=tiers.slice(k===ss?tt:0).reduce((a,b)=>a+b,0)}
-  const miss=Math.max(0,need-have),r=document.getElementById("shRes");
-  r.className="res"+(miss?" bad":"");r.textContent=need<=0?T("shDone"):miss?T("shMiss")(miss.toLocaleString(loc()),need.toLocaleString(loc())):T("shOk")(need.toLocaleString(loc()));
-  document.getElementById("shNote").textContent=T("shNote");
-}
 const SPD=[[1,"1m"],[5,"5m"],[10,"10m"],[15,"15m"],[30,"30m"],[60,"1h"],[180,"3h"],[480,"8h"],[1440,"24h"]];
 const dhm=m=>{m=Math.round(m);const d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;return `${d}d ${h}h ${mm}m`};
 function spCalc(){
@@ -2259,12 +2189,8 @@ svs:{pro:true,en:"⚔️ SvS prep starts soon! SAVE: speedups, Fire Crystals, he
 function rTools(){
   const sel=(id,opts,v)=>{const e=document.getElementById(id);e.innerHTML=opts.map(([val,l])=>`<option value="${val}"${String(val)===String(v)?" selected":""}>${l}</option>`).join("")};
   const keep=id=>{const e=document.getElementById(id);return e&&e.value!==""?e.value:null};
-  sel("shOwn",[["1",T("yes")],["0",T("no")]],keep("shOwn")??"1");
-  sel("shStar",[0,1,2,3,4].map(x=>[x,x+"★"]),keep("shStar")??"2");
-  sel("shTier",[0,1,2,3,4,5].map(x=>[x,x+"/6"]),keep("shTier")??"0");
-  sel("shTarget",[1,2,3,4,5].map(x=>[x,x+"★"]),keep("shTarget")??"4");
   const sp=document.getElementById("spIn");if(!sp.children.length)sp.innerHTML=SPD.map(([v,l],i)=>`<label><span>${l}</span><input id="sp${i}" type="number" min="0" inputmode="numeric" value="${[0,20,0,0,6,10,2,1,1][i]}"></label>`).join("");
-  shCalc();spCalc();
+  spCalc();
 }
 function rTpls(){
   const sel=(id,opts,v)=>{const e=document.getElementById(id);e.innerHTML=opts.map(([val,l])=>`<option value="${val}"${String(val)===String(v)?" selected":""}>${l}</option>`).join("")};
@@ -2651,118 +2577,7 @@ function rRank(){
   const row=x=>`<div class="trow" style="grid-template-columns:minmax(0,1fr) 4em"><button type="button" class="btn sec" data-rk="${x.i}" style="justify-content:flex-start;min-height:40px;text-align:left">${esc(x.n)}</button><span class="v ${x.pct>=130?"good":x.pct>=100?"ok":"badv"}">${x.pct}%</span></div>`;
   document.getElementById("pkRank").innerHTML=`<div class="tbars" style="margin-top:8px">${r.slice(0,3).map(row).join("")}</div>`+(pro?`<div class="tbars" style="margin-top:12px">${r.slice(3).map(row).join("")}</div>`:`<div class="gate" style="margin-top:12px"><div class="blur tbars">${r.slice(3,8).map(row).join("")}</div><div class="gbtn"><button class="btn" type="button" id="rkPro">${T("rankUnl")(r.length)}</button></div></div>`)+`<p class="note">${T("rankNote")}</p>`;
 }
-const SVB_LABELS={
- en:{title:"SvS Budget",hint:"Set aside what you want to keep. Split the rest only across the days you select.",speed:"Speedups",shards:"Hero shards",owned:"You have",keep:"Keep in reserve",hours:"(hours)",pick:"Spend on",day:n=>"Day "+n,short:"The reserve is higher than what you have. No spending planned.",invalid:"Enter a positive amount or zero. Shards must be whole numbers.",choose:"Select your spending days.",available:(a,b)=>a+" to spend · "+b+" stays in reserve",dayCol:"Day",total:"Total planned",foot:"This is a budget, not a points guide. Check your in-game goals before choosing days.",saved:"Saved on this device only.",unsaved:"This browser couldn’t save the plan."},
- es:{title:"Presupuesto SvS",hint:"Aparta lo que quieres guardar. Reparte el resto solo entre los días que elijas.",speed:"Aceleradores",shards:"Fragmentos de héroe",owned:"Tienes",keep:"Dejar en reserva",hours:"(horas)",pick:"Gastar en",day:n=>"Día "+n,short:"La reserva supera lo que tienes. No se asigna gasto.",invalid:"Introduce una cantidad positiva o cero. Los fragmentos son enteros.",choose:"Elige los días en que quieres gastar.",available:(a,b)=>a+" para gastar · "+b+" en reserva",dayCol:"Día",total:"Gasto previsto",foot:"Esto es un presupuesto, no una guía de puntos. Comprueba los objetivos del juego antes de elegir los días.",saved:"Se guarda solo en este dispositivo.",unsaved:"Este navegador no pudo guardar el plan."},
- tr:{title:"SvS Bütçesi",hint:"Saklamak istediğini ayır. Kalanı yalnızca seçtiğin günlere böl.",speed:"Hızlandırmalar",shards:"Kahraman parçaları",owned:"Mevcut",keep:"Yedekte tut",hours:"(saat)",pick:"Harcama günleri",day:n=>n+". gün",short:"Yedek miktarı elindekinden fazla. Harcama planlanmadı.",invalid:"Pozitif bir miktar veya sıfır gir. Parçalar tam sayı olmalı.",choose:"Harcama yapacağın günleri seç.",available:(a,b)=>a+" harcanabilir · "+b+" yedekte",dayCol:"Gün",total:"Planlanan toplam",foot:"Bu bir puan rehberi değil, bütçedir. Günleri seçmeden önce oyun içi hedefleri kontrol et.",saved:"Yalnızca bu cihazda saklanır.",unsaved:"Bu tarayıcı planı kaydedemedi."}
-};
-const SVB_KEYS=["speed","shards"],SVB_DAYS=[1,2,3,4,5];
-const SVB_STORE="wosguia.svsBudget.v1";
-let SVB_STATE={};
-try{const p=JSON.parse(localStorage.getItem(SVB_STORE));if(p&&typeof p==="object")SVB_STATE=p;}catch{}
-function svbPlan(stock,reserve,selected,speed){
- const valid=x=>typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=100000000&&(speed||Number.isInteger(x));
- const plan=[0,0,0,0,0];
- if(!valid(stock)||!valid(reserve))return {status:"invalid",plan,total:0};
- if(reserve>stock)return {status:"short",plan,total:0};
- const have=speed?Math.floor(stock*60+1e-8):stock;
- const keep=speed?Math.ceil(reserve*60-1e-8):reserve;
- const available=Math.max(0,have-keep);
- const days=SVB_DAYS.filter(d=>selected.includes(d));
- if(!days.length)return {status:"choose",plan,total:0,available,keep};
- const each=Math.floor(available/days.length),extra=available%days.length;
- days.forEach((d,i)=>{plan[d-1]=each+(i<extra?1:0)});
- return {status:"available",plan,total:available,available,keep};
-}
-function rSvBudget(){
- const panel=document.getElementById("svBudget"),inputs=document.getElementById("svbInputs"),o=document.getElementById("svbPlan");
- const t=SVB_LABELS[lang]??SVB_LABELS.en;
- const fv=(q,k)=>inputs.querySelector('[data-svb-'+q+'="'+k+'"]');
- const fmt=(n,key)=>key==="speed"?(n<60?n+" min":Math.floor(n/60).toLocaleString(loc())+" h"+(n%60?" "+(n%60)+" min":"")):n.toLocaleString(loc());
- const raw=(s)=>s===""?0:Number(s);
- function update(persist){
-   const state={},result={};
-   for(const k of SVB_KEYS){
-     let a=fv("stock",k),b=fv("keep",k);
-     const days=[...inputs.querySelectorAll('[data-svb-day="'+k+'"]:checked')].map(e=>Number(e.value));
-     state[k]={have:a.value,keep:b.value,days};
-     result[k]=svbPlan(a.validity.badInput?NaN:raw(a.value),b.validity.badInput?NaN:raw(b.value),days,k==="speed");
-     const x=result[k];
-     fv("feedback",k).textContent=x.status==="available"?t.available(fmt(x.available,k),fmt(x.keep,k)):t[x.status];
-   }
-   o.innerHTML='<table class="svb-table" aria-label="'+esc(t.title)+'"><thead><tr><th scope="col">'+t.dayCol+'</th>'+SVB_KEYS.map(k=>'<th scope="col">'+t[k]+'</th>').join("")+'</tr></thead><tbody>'+SVB_DAYS.map((d,i)=>'<tr><th scope="row">'+t.day(d)+'</th>'+SVB_KEYS.map(k=>'<td>'+(result[k].status==="available"?fmt(result[k].plan[i],k):"–")+'</td>').join("")+'</tr>').join("")+'</tbody><tfoot><tr><th scope="row">'+t.total+'</th>'+SVB_KEYS.map(k=>'<td>'+(result[k].status==="available"?fmt(result[k].total,k):"–")+'</td>').join("")+'</tr></tfoot></table>';
-   if(persist){
-     SVB_STATE=state;
-     try{localStorage.setItem(SVB_STORE,JSON.stringify(state));document.getElementById("svbSave").textContent=t.saved;}
-     catch{document.getElementById("svbSave").textContent=t.unsaved;}
-   }
-   renderSvBudgetPoints(result);
- }
- for(const node of panel.querySelectorAll("[data-svb]"))node.textContent=t[node.dataset.svb];
- inputs.innerHTML=SVB_KEYS.map(k=>{
-   const hours=k==="speed",unit=hours?" "+t.hours:"",step=hours?"any":"1",mode=hours?"decimal":"numeric";
-   const x=SVB_STATE[k]??{},saved=y=>typeof y==="string"&&/^\d{0,9}(?:\.\d{0,9})?$/.test(y)?y:"";
-   const select=Array.isArray(x.days)?x.days:[];
-   return '<fieldset><legend>'+t[k]+'</legend><div class="svb-inputs"><label>'+t.owned+unit+'<input type="number" min="0" max="100000000" inputmode="'+mode+'" step="'+step+'" data-svb-stock="'+k+'" value="'+saved(x.have)+'"></label><label>'+t.keep+unit+'<input type="number" min="0" max="100000000" inputmode="'+mode+'" step="'+step+'" data-svb-keep="'+k+'" value="'+saved(x.keep)+'"></label></div><p class="note">'+t.pick+'</p><div class="svb-days">'+SVB_DAYS.map(d=>'<label><input type="checkbox" value="'+d+'" data-svb-day="'+k+'" aria-label="'+esc(t[k]+" "+t.day(d))+'"'+(select.includes(d)?" checked":"")+'>'+d+'</label>').join("")+'</div><p class="note svb-feedback" data-svb-feedback="'+k+'" aria-live="polite"></p></fieldset>';
- }).join("");
- inputs.oninput=()=>update(true);
- inputs.onchange=()=>update(true);
- update(false);
-}
-const SVBP_COPY={
- en:{jump:"Check scoring days",title:"Points from your budget",intro:"Uses the spend you planned above. Set the rates from your event screen; no inventory to re-enter.",rules:"Set scoring rates",ruleHint:"Enter 0 only if a resource does not score that day. Leave unknown rates blank.",manual:"Manual points estimate (separate)",speed:"Points per speedup minute",shards:"Points per hero shard",none:"No planned spend yet. Set your budget first.",unknown:"Rate needed",zero:"Won’t score",points:n=>n+" pts",warning:n=>n+(n===1?" day has spending that won’t score.":" days have spending that won’t score."),pending:n=>n+(n===1?" planned day has an unknown rate.":" planned days have unknown rates."),known:n=>"Points at entered rates: "+n,saved:"Rates saved only in this browser.",unsaved:"This browser couldn’t save the rates.",invalid:"Use a nonnegative whole number or leave it blank."},
- es:{jump:"Comprobar qué días puntúan",title:"Puntos de tu presupuesto",intro:"Usa el gasto que ya planificaste. Pon los valores de la pantalla del evento; no repitas cantidades.",rules:"Configurar la puntuación",ruleHint:"Pon 0 solo si ese recurso no puntúa ese día. Si no lo sabes, déjalo en blanco.",manual:"Estimación manual (por separado)",speed:"Puntos por minuto de aceleración",shards:"Puntos por fragmento de héroe",none:"Aún no hay gasto planeado. Configura primero el presupuesto.",unknown:"Falta la puntuación",zero:"No puntúa",points:n=>n+" pts",warning:n=>n+(n===1?" día tiene gasto que no puntúa.":" días tienen gasto que no puntúa."),pending:n=>n+(n===1?" día tiene una puntuación sin confirmar.":" días tienen puntuaciones sin confirmar."),known:n=>"Puntos con los valores introducidos: "+n,saved:"Los valores se guardan solo en este navegador.",unsaved:"Este navegador no pudo guardar los valores.",invalid:"Usa un número entero no negativo o déjalo en blanco."},
- tr:{jump:"Puan veren günleri kontrol et",title:"Bütçe puanları",intro:"Yukarıdaki harcama planını kullanır. Etkinlikteki puanları gir; miktarları tekrar girmen gerekmez.",rules:"Puan değerlerini ayarla",ruleHint:"Bir kaynak o gün puan vermiyorsa 0 gir. Bilmediğin değerleri boş bırak.",manual:"Manuel puan tahmini (ayrı)",speed:"Hızlandırma dakikası başına puan",shards:"Kahraman parçası başına puan",none:"Henüz planlanan harcama yok. Önce bütçeyi ayarla.",unknown:"Puan değeri gerekli",zero:"Puan vermez",points:n=>n+" puan",warning:n=>n+" günde puan vermeyen harcama var.",pending:n=>n+" günde puan değeri bilinmiyor.",known:n=>"Girilen değerlere göre puan: "+n,saved:"Değerler yalnızca bu tarayıcıda saklanır.",unsaved:"Tarayıcı değerleri kaydedemedi.",invalid:"Negatif olmayan bir tam sayı gir ya da boş bırak."}
-};
-const SVBP_KEY="wosguia.svsBudgetScore.v1";
-let SVBP_RATES={},SVBP_LAST=null;
-try{const x=JSON.parse(localStorage.getItem(SVBP_KEY));if(x&&typeof x==="object")SVBP_RATES=x;}catch{}
-function svbpRate(raw){
- return typeof raw==="string"&&/^\d{1,7}$/.test(raw)&&Number(raw)<=1000000?Number(raw):null;
-}
-function svbpCompute(plan,rates){
- const output=SVB_DAYS.map((d,i)=>SVB_KEYS.map(k=>{
-   const quantity=plan?.[k]?.plan?.[i]??0,rate=svbpRate(rates[k]?.[d]);
-   return {quantity,kind:!quantity?"empty":rate===null?"unknown":rate===0?"zero":"scored",value:quantity*(rate??0)};
- }));
- return {output,planned:output.some(r=>r.some(x=>x.quantity>0)),total:output.flat().reduce((s,x)=>s+x.value,0),
-   zeroDays:output.filter(r=>r.some(x=>x.kind==="zero")).length,unknownDays:output.filter(r=>r.some(x=>x.kind==="unknown")).length,
-   rated:output.some(r=>r.some(x=>x.kind==="zero"||x.kind==="scored"))};
-}
-function renderSvBudgetPoints(result){
- if(result)SVBP_LAST=result;
- const t=SVBP_COPY[lang]??SVBP_COPY.en,d=SVB_LABELS[lang]??SVB_LABELS.en;
- const r=svbpCompute(SVBP_LAST,SVBP_RATES),box=document.getElementById("svbpResult"),note=document.getElementById("svbpNotice");
- const n=x=>x.toLocaleString(loc());
- const qty=(k,x)=>k==="speed"?(x<60?n(x)+" min":n(Math.floor(x/60))+" h"+(x%60?" "+(x%60)+" min":"")):n(x);
- if(!r.planned){box.innerHTML="";note.textContent=t.none;return;}
- const head="<tr><th scope='col'>"+d.dayCol+"</th><th scope='col'>"+d.speed+"</th><th scope='col'>"+d.shards+"</th></tr>";
- box.innerHTML="<table aria-label='"+esc(t.title)+"'><thead>"+head+"</thead><tbody>"+r.output.map((row,i)=>row.every(x=>x.kind==="empty")?"":"<tr><th scope='row'>"+d.day(i+1)+"</th>"+row.map((x,j)=>x.kind==="empty"?"<td>–</td>":"<td"+(x.kind==="zero"?" class='svbp-zero'":"")+">"+qty(SVB_KEYS[j],x.quantity)+"<small>"+(x.kind==="unknown"?t.unknown:x.kind==="zero"?t.zero:t.points(n(x.value)))+"</small></td>").join("")+"</tr>").join("")+"</tbody></table>";
- note.textContent=[r.rated?t.known(n(r.total)):"",r.zeroDays?t.warning(r.zeroDays):"",r.unknownDays?t.pending(r.unknownDays):""].filter(Boolean).join(" ");
-}
-function rSvBudgetScoring(){
- const t=SVBP_COPY[lang]??SVBP_COPY.en,d=SVB_LABELS[lang]??SVB_LABELS.en;
- document.querySelectorAll("[data-svbp-l]").forEach(el=>{el.textContent=t[el.dataset.svbpL];});
- const rules=document.getElementById("svbpRules"),notice=document.getElementById("svbpStore");
- const head="<tr><th scope='col'>"+d.dayCol+"</th><th scope='col'>"+t.speed+"</th><th scope='col'>"+t.shards+"</th></tr>";
- rules.innerHTML="<table aria-label='"+esc(t.rules)+"'><thead>"+head+"</thead><tbody>"+SVB_DAYS.map(day=>"<tr><th scope='row'>"+d.day(day)+"</th>"+SVB_KEYS.map(k=>{
-   const raw=SVBP_RATES[k]?.[day]??"";
-   return "<td><input aria-label='"+esc(d.day(day)+": "+t[k])+"' type='number' min='0' max='1000000' step='1' inputmode='numeric' data-svbp-key='"+k+"' data-svbp-day='"+day+"' value='"+(svbpRate(raw)===null?"":raw)+"'></td>";
- }).join("")+"</tr>").join("")+"</tbody></table>";
- notice.textContent="";
- rules.oninput=e=>{
-  const k=e.target.dataset.svbpKey,day=Number(e.target.dataset.svbpDay);
-  if(!SVB_KEYS.includes(k)||!SVB_DAYS.includes(day))return;
-  const raw=e.target.value;
-  const safe=svbpRate(raw)===null?"":raw;
-  SVBP_RATES={...SVBP_RATES,[k]:{...SVBP_RATES[k],[day]:safe}};
-  let msg=(e.target.validity.badInput||(raw!==""&&safe===""))?t.invalid:t.saved;
-  try{localStorage.setItem(SVBP_KEY,JSON.stringify(SVBP_RATES));}catch{msg=t.unsaved;}
-  notice.textContent=msg;renderSvBudgetPoints();
- };
- rules.onchange=rules.oninput;
-}
-function rSvsPage(){rSvBudgetScoring();rSvBudget();rSvsIn();rSvs();}
+function rSvsPage(){rSvsIn();rSvs();}
 function rGasto(){rEvents();rPackRows();rRank()}
 
 /* ---------- Gear ---------- */
@@ -3028,9 +2843,9 @@ function rStatic(){
   document.querySelectorAll("[data-i]").forEach(el=>{el.textContent=T(el.dataset.i)});
   document.querySelectorAll("[data-ih]").forEach(el=>{el.innerHTML=T(el.dataset.ih)});
   const jumps={
-    intro:["Budget your resources, plan your points, and track preparation.","Reparte tus recursos, planifica los puntos y sigue la preparación.","Kaynak bütçeni, puanlarını ve hazırlığını tek yerden planla."],
+    intro:["Plan your points and track preparation.","Planifica los puntos y sigue la preparación.","Puanlarını ve hazırlığını tek yerden planla."],
     page:["Open the SvS event tools","Abrir las herramientas del evento SvS","SvS etkinlik araçlarını aç"],
-    budget:["Budget","Presupuesto","Bütçe"],points:["Points","Puntos","Puanlar"],check:["Prep checklist","Lista de preparación","Hazırlık listesi"]
+    points:["Points","Puntos","Puanlar"],check:["Prep checklist","Lista de preparación","Hazırlık listesi"]
   };
   document.querySelectorAll("[data-svs-jump]").forEach(el=>{el.textContent=L(jumps[el.dataset.svsJump]);});
   document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
@@ -3336,8 +3151,8 @@ function rCosts(){const box=document.getElementById("ucBox");if(!box)return;
 /* ---------- Hero calculator: stars, widget and gear ---------- */
 // Data: data/heroes.json (whiteout-survival-data by Christopher Pezza, MIT License; per-star troop % and widget levels 1-9 of 3 heroes from wosheroes.com).
 let HD=null,hdLoading=false;
-const HC0={h:"jeronimo",st:3,tr:0,w:0,g:[[0,0],[0,0],[0,0],[0,0]]};
-const HCO=()=>{const o=Object.assign({},HC0,S.hc||{});if(!Array.isArray(o.g)||o.g.length!==4)o.g=HC0.g.map(x=>[...x]);o.g=o.g.map(x=>Array.isArray(x)?[ci(x[0],0,200,0),ci(x[1],0,HD?HD.mastery.length:84,0)]:[0,0]);return o};
+const HC0={h:"jeronimo",st:3,tr:0,w:0,sh:0,g:[[0,0],[0,0],[0,0],[0,0]]};
+const HCO=()=>{const o=Object.assign({},HC0,S.hc||{});o.sh=ci(o.sh,0,99999,0);if(!Array.isArray(o.g)||o.g.length!==4)o.g=HC0.g.map(x=>[...x]);o.g=o.g.map(x=>Array.isArray(x)?[ci(x[0],0,200,0),ci(x[1],0,HD?HD.mastery.length:84,0)]:[0,0]);return o};
 const HSLOT=[["goggles","gGog"],["gloves","gGlove"],["belt","gBelt"],["boots","gBoot"]];
 const hcN=n=>n==null?"–":(+n).toLocaleString(loc(),{maximumFractionDigits:2});
 function rHcalc(){const box=document.getElementById("hcBox");if(!box)return;
@@ -3362,6 +3177,9 @@ function rHcalc(){const box=document.getElementById("hcBox");if(!box)return;
    <label><span>${L(["Step (of 6)","Paso (de 6)","Adım (6’da)"])}</span><select data-hc="tr"${st>=5?" disabled":""}>${[0,1,2,3,4,5].map(i=>opt(i,i+"/6",tr)).join("")}</select></label></div>
    <p style="margin:10px 0 4px"><b>${esc(h.n)} ${st}.${tr} ★</b></p>${starRes}
    <p class="note" style="margin:8px 0 0">${L(["Shards","Fragmentos","Parça"])}: ${st>=5?L(["fully starred","al máximo","tam yıldız"]):L(["next step","siguiente paso","sonraki adım"])+" <b>"+shN+"</b> · "+L(["to 5 stars","hasta 5 estrellas","5 yıldıza kadar"])+" <b>"+shAll+"</b>"}</p>
+   ${st>=5?"":`<div class="g3" style="margin-top:6px"><label><span>${L(["Shards I have","Fragmentos que tengo","Elimdeki parçalar"])}</span><input data-hc="sh" type="number" min="0" inputmode="numeric" value="${o.sh}"></label></div>
+   <p style="margin:4px 0 0" id="hcShMiss">${o.sh>=shAll?`<b style="color:var(--ok,#2e9d5b)">${L(["Enough for 5 stars.","Suficiente para 5 estrellas.","5 yıldız için yeterli."])}</b>`:o.sh>=shN?`${L(["Next step covered. Still missing for 5 stars:","Siguiente paso cubierto. Faltan para 5 estrellas:","Sonraki adım tamam. 5 yıldız için eksik:"])} <b>${hcN(shAll-o.sh)}</b>`:`${L(["Missing for the next step:","Faltan para el siguiente paso:","Sonraki adım için eksik:"])} <b>${hcN(shN-o.sh)}</b> · ${L(["for 5 stars:","para 5 estrellas:","5 yıldız için:"])} <b>${hcN(shAll-o.sh)}</b>`}</p>
+   <p class="note" style="margin:2px 0 0">${L(["Not recruited yet? Recruiting takes 10 shards more.","¿Aún no reclutado? Reclutarlo cuesta 10 fragmentos más.","Henüz alınmadı mı? Almak için 10 parça daha gerekir."])}</p>`}
    <details style="margin-top:8px"><summary>${L(["Skills at this star","Habilidades con estas estrellas","Bu yıldızdaki yetenekler"])}</summary>
    <p class="note" style="margin:6px 0 2px">${L(["Exploration","Exploración","Keşif"])}</p><ul>${skTxt("x")}</ul>
    <p class="note" style="margin:6px 0 2px">${L(["Expedition","Expedición","Sefer"])}</p><ul>${skTxt("e")}</ul>${h.k.some(k=>k[1]==="t")?`<p class="note" style="margin:6px 0 2px">${L(["Talent","Talento","Yetenek"])}</p><ul>${skTxt("t")}</ul>`:""}
@@ -3452,11 +3270,12 @@ function route(){
   rCodeAlert();
   if(location.hash==="#tools~h_wa")history.replaceState(null,"","#academy");
   if(location.hash==="#tools"||location.hash==="#tools~h_speed")history.replaceState(null,"","#costs~h_speed"); // Tools was split up: speedups on Upgrade costs, shards on the Hero calculator
-  if(location.hash==="#tools~h_shard")history.replaceState(null,"","#herocalc~h_shard");
+  if(location.hash==="#tools~h_shard")history.replaceState(null,"","#herocalc");
   if(location.hash==="#gasto~h_upg")history.replaceState(null,"","#costs~h_upg");
   if(location.hash==="#goal"){history.replaceState(null,"","#power");goalJump=true} // Goals now lives inside Upgrade tips
   const requested=location.hash.slice(1);
-  const svsPane=({"svs-budget":"svBudget","svs-points":"svsPointsCard","svs-checklist":"svsCheckCard"})[requested];
+  if(location.hash==="#svs-budget")history.replaceState(null,"","#svs-points"); // the SvS Budget was merged into the points planner
+  const svsPane=({"svs-points":"svsPointsCard","svs-checklist":"svsCheckCard"})[location.hash.slice(1)];
   const sec=/^(\w+)~(\w+)$/.exec(requested),secV=sec&&VIEWS.includes(sec[1])?sec[1]:null; // #view~headingKey opens a section inside a tab
   // no page asked for: Today once the player has saved their state, Home before that
   const v=secV||(svsPane?"svs":VIEWS.includes(requested)?requested:(!requested&&S.estado&&!S.ej&&!VIEWST?"hoy":"home"));
@@ -3472,7 +3291,6 @@ function route(){
   if(goalJump){goalJump=false;requestAnimationFrame(()=>document.getElementById("goalBox").scrollIntoView({block:"start"}))}
   if(svsPane||secV)requestAnimationFrame(()=>{
     const head=secV&&document.querySelector(`section[data-v="${secV}"] [data-i="${sec[2]}"]`);
-    if(svsPane==="svBudget")document.getElementById("svbFold").open=true;
     const target=secV?(head?.closest(".tl")||head):document.getElementById(svsPane);
     target?.scrollIntoView({block:"start"});
   });
@@ -3542,7 +3360,6 @@ document.getElementById("evEd").addEventListener("change",e=>{const d=e.target.d
 document.getElementById("evEd").addEventListener("click",e=>{const b=e.target.closest("[data-ed]");if(!b)return;EV.splice(+b.dataset.ed,1);evSave();rHoy()});
 document.getElementById("evAdd").addEventListener("click",()=>{if(!isPro()&&EV.length>=5){flash(T("evLim"));upsell("ev",true);return}if(EV.length>=30)return;EV.push({n:lang==="es"?"Evento":lang==="tr"?"Etkinlik":"Event",t:toLocalInput(new Date(Date.now()+36e5)),e:7});evSave();rHoy()});
 setInterval(()=>{if(location.hash==="#hoy"&&!document.activeElement.closest?.("#evEd"))rHoy()},60000);
-["shOwn","shStar","shTier","shTarget","shHave"].forEach(id=>document.getElementById(id).addEventListener("input",shCalc));
 document.getElementById("waTroop").addEventListener("input",e=>{waSt().troop=e.target.value;store();rWa()});
 ["waFcs","waFcsW","waSteel"].forEach(id=>document.getElementById(id).addEventListener("input",waCalc));
 document.getElementById("waLv").addEventListener("input",waCalc);
@@ -3634,7 +3451,7 @@ document.getElementById("hcBox").addEventListener("click",e=>{const b=e.target.c
   const lv=o.g[i][0],num=lv>100?lv-100:Math.max(1,lv);o.g[i][0]=md===0?0:md===1?num:100+num;S.hc=o;store();rHcalc();
   const f=document.querySelector(`#hcBox [data-hcmode="${i}:${md}"]`);if(f)f.focus()});
 document.getElementById("hcBox").addEventListener("change",e=>{const k=e.target.dataset.hc;if(!k)return;const o=HCO(),v=e.target.value;
-  if(k==="h")o.h=v;else if(k==="st"||k==="tr"||k==="w")o[k]=+v;else{const i=+k[2];o.g=o.g.map(x=>[...x]);if(k[1]==="n"){const n=ci(v,1,100,1);o.g[i][0]=o.g[i][0]>100?100+n:n}else o.g[i][k[1]==="l"?0:1]=+v}
+  if(k==="h")o.h=v;else if(k==="sh")o.sh=ci(v,0,99999,0);else if(k==="st"||k==="tr"||k==="w")o[k]=+v;else{const i=+k[2];o.g=o.g.map(x=>[...x]);if(k[1]==="n"){const n=ci(v,1,100,1);o.g[i][0]=o.g[i][0]>100?100+n:n}else o.g[i][k[1]==="l"?0:1]=+v}
   S.hc=o;store();rHcalc()});
 document.getElementById("goalBox").addEventListener("click",e=>{const b=e.target.closest("[data-gk]");if(b){S.goal=Object.assign(GO(),{k:b.dataset.gk});store();rGoal()}});
 document.getElementById("goalBox").addEventListener("change",e=>{const k=e.target.dataset.gi;if(!k)return;const g=GO();g[k]=e.target.tagName==="SELECT"&&k==="st"?e.target.value:Math.max(0,parseInt(e.target.value,10)||0);S.goal=g;store();rGoal()});
@@ -3680,7 +3497,6 @@ document.getElementById("pkAdd").addEventListener("click",()=>{if(PK.rows.length
 document.getElementById("pkOut").addEventListener("click",e=>{if(e.target.id==="pkCheck"){useCheck();pkUnlocked=true;rPack()}else if(e.target.id==="pkPro")upsell("pack",true)});
 document.getElementById("svIn").addEventListener("input",e=>{const k=e.target.dataset.sk;if(!k)return;SVV[k]=Math.max(0,SVH.has(k)?Math.round((+e.target.value||0)*60):(+e.target.value||0));try{localStorage.setItem("wosguia.svsinv",JSON.stringify(SVV))}catch(err){}rSvsPlan()});
 document.getElementById("svPush").addEventListener("change",rSvsPlan);
-document.querySelector('[data-svs-jump="budget"]').addEventListener("click",()=>{document.getElementById("svbFold").open=true;if(location.hash==="#svs-budget")requestAnimationFrame(()=>document.getElementById("svBudget").scrollIntoView({block:"start"}))});
 let svUndo=null;
 document.querySelector(".svpre").addEventListener("click",e=>{const u=document.getElementById("svUndo");
   if(e.target.closest("#svUndo")&&svUndo){SVV=svUndo;svUndo=null;u.style.display="none"}
