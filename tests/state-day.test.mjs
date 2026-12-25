@@ -53,10 +53,12 @@ test("no estimate below the first dated state or for states that don't exist yet
   const before = await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() - 150); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); });
   await typeState(page, "20");
   assert.equal(await open(page), before, "sample date untouched");
-  assert.equal((await page.locator("#stEst").textContent()).trim(), "");
+  assert.match(await page.locator("#stEst").textContent(), /No date for state 20/);
   await typeState(page, "9999");
   assert.equal(await open(page), before);
-  assert.equal((await page.locator("#stEst").textContent()).trim(), "");
+  assert.match(await page.locator("#stEst").textContent(), /No date for state 9999/);
+  await typeState(page, "");
+  assert.equal((await page.locator("#stEst").textContent()).trim(), "", "no message with no state");
 });
 
 test("newer than the last dated state: a rougher estimate", async () => {
