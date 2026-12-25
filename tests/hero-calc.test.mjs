@@ -111,3 +111,22 @@ test("gear level: None, Mythic and Empower buttons, then − and + and typing", 
   assert.equal(await page.locator("#hcLv0").count(), 0);
   assert.deepEqual(errors, []);
 });
+
+test("shards I have: what is still missing", async () => {
+  const { chromium, startSite } = await import("./helpers.mjs");
+  const site = await startSite(), b = await chromium.launch();
+  try {
+    const ctx = await b.newContext({ serviceWorkers: "block" });
+    await ctx.addInitScript(() => { if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", "1"); localStorage.setItem("wosguia.v1", JSON.stringify({ open: "2026-07-01", hc: { h: "jeronimo", st: 3, tr: 0 } })); } });
+    const p = await ctx.newPage(); await p.goto(site.base + "#herocalc"); await p.waitForSelector('#hcBox [data-hc="sh"]');
+    const miss = () => p.locator("#hcShMiss").innerText();
+    // 3.0 stars: next step 40, to 5 stars 900
+    assert.match(await miss(), /next step: 40 · for 5 stars: 900/);
+    await p.fill('[data-hc="sh"]', "100"); await p.locator('[data-hc="sh"]').blur();
+    await p.waitForFunction(() => /Still missing for 5 stars: 800/.test(document.getElementById("hcShMiss")?.innerText || ""));
+    await p.fill('[data-hc="sh"]', "900"); await p.locator('[data-hc="sh"]').blur();
+    await p.waitForFunction(() => /Enough for 5 stars/.test(document.getElementById("hcShMiss")?.innerText || ""));
+    await p.reload(); await p.waitForSelector('#hcBox [data-hc="sh"]');
+    assert.equal(await p.inputValue('[data-hc="sh"]'), "900");
+  } finally { await b.close(); site.server.close(); }
+});

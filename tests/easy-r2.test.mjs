@@ -21,9 +21,7 @@ const text = (page, sel) => page.locator(sel).textContent();
 
 // ---------- Task 1: calculators (shards on the Hero calculator, speedups on Upgrade costs) ----------
 test("tools: answer first", async () => {
-  const { page } = await openPage("#herocalc");
-  assert.ok(await before(page, "#shRes", "#shStar"), "shard answer above inputs");
-  await page.evaluate(() => { location.hash = "#costs"; }); await page.waitForTimeout(150);
+  const { page } = await openPage("#costs");
   assert.ok(await before(page, "#spRes", "#spIn"), "speedup answer above inputs");
 });
 
