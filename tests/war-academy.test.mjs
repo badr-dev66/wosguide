@@ -201,7 +201,7 @@ test("a saved level named like a built-in does not break the Tools tab", async (
   await page.goto(base + "#academy");
   await page.waitForSelector("#waRes");
   assert.deepEqual(errors, []);
-  await page.evaluate(() => { location.hash = "#tools"; });
+  await page.evaluate(() => { location.hash = "#herocalc"; });
   await page.waitForFunction(() => document.querySelectorAll("#shStar option").length > 0);
   assert.deepEqual(errors, []);
   assert.equal(await lvBox(page, "flame_squad").inputValue(), "3");

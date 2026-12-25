@@ -55,10 +55,10 @@ test("phones: the page starts much higher", async () => {
 
 test("clearer names in three languages", async () => {
   const { page } = await openPage("#home", { viewport: { width: 1200, height: 900 } });
-  const want = { en: ["My plan", "Upgrade tips", "Calculators"], es: ["Mi plan", "Consejos de mejora", "Calculadoras"], tr: ["Planım", "Geliştirme ipuçları", "Hesaplayıcılar"] };
+  const want = { en: ["My plan", "Upgrade tips"], es: ["Mi plan", "Consejos de mejora"], tr: ["Planım", "Geliştirme ipuçları"] };
   for (const [l, names] of Object.entries(want)) {
     await page.click(`.lang button[data-lang="${l}"]`);
-    const got = await page.$$eval('.tabs a[data-v="guia"], .tabs a[data-v="power"], .tabs a[data-v="tools"]', as => as.map(a => a.textContent.trim()));
+    const got = await page.$$eval('.tabs a[data-v="guia"], .tabs a[data-v="power"]', as => as.map(a => a.textContent.trim()));
     assert.deepEqual(got, names, l);
   }
 });
@@ -68,9 +68,12 @@ test("alliance tabs: the next event comes first, with its day", async () => {
   const tabs = await page.$$eval('.tabs a[data-g="ally"]', as => as.map(a => [a.dataset.v || a.dataset.x, a.dataset.when || ""]));
   const times = await page.evaluate(() => ["svs", "foundry", "canyon", "bear"].map(v => [v, allyNext(v)?.getTime() ?? Infinity]));
   const order = [...times].sort((a, b) => a[1] - b[1]).map(x => x[0]);
-  assert.deepEqual(tabs.slice(0, 4).map(x => x[0]), order);
-  assert.ok(tabs.slice(0, 4).every(x => x[1]), JSON.stringify(tabs));
-  assert.equal(tabs[4][0], "rally", "pages without an event come after");
+  const ev = tabs.filter(x => x[0] !== "svshist");
+  assert.deepEqual(ev.slice(0, 4).map(x => x[0]), order);
+  assert.ok(ev.slice(0, 4).every(x => x[1]), JSON.stringify(tabs));
+  assert.equal(ev[4][0], "rally", "pages without an event come after");
+  const i = tabs.findIndex(x => x[0] === "svs");
+  assert.equal(tabs[i + 1][0], "svshist", "SvS history sits right after SvS");
 });
 
 test("floating search button appears after scrolling and brings the search back", async () => {
@@ -100,5 +103,5 @@ test("Goals lives inside Upgrade tips, and old #goal links still work", async ()
 test("phones: the menu headings show a short name next to the icon", async () => {
   const { page } = await openPage("#home");
   const t = await page.$$eval("#grps a", as => as.map(a => a.innerText.trim()));
-  assert.deepEqual(t.map(x => x.replace(/^\S+\s*/, "")), ["Start", "Alliance", "Grow", "Spend"], JSON.stringify(t));
+  assert.deepEqual(t.map(x => x.replace(/^\S+\s*/, "")), ["Start", "Alliance", "Heroes", "Upgrade", "Spend"], JSON.stringify(t));
 });

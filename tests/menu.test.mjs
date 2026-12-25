@@ -22,9 +22,10 @@ const onView = (page, v) => page.waitForFunction(v => document.querySelector(`se
 
 const ORDER = {
   start: "home hoy guia linea codigos datos",
-  ally: "svs foundry canyon bear rally svshist stats chat-templates handoff",
-  grow: "power heroes herocalc tropas training gear costs research academy",
-  spend: "gasto tiendas transfer tools",
+  ally: "svs svshist foundry canyon bear rally stats chat-templates handoff",
+  hero: "heroes herocalc gear tropas training academy",
+  grow: "power costs research",
+  spend: "gasto tiendas transfer",
 };
 
 test("menu order", async () => {
@@ -40,8 +41,8 @@ test("menu order", async () => {
 });
 
 test("headings open their first page", async () => {
-  const { page } = await openPage("#tools");
-  for (const [i, g] of ["start", "ally", "grow", "spend"].entries()) {
+  const { page } = await openPage("#costs");
+  for (const [i, g] of ["start", "ally", "hero", "grow", "spend"].entries()) {
     const v = await page.$eval(`.tabs a[data-g="${g}"]`, a => a.dataset.v);
     await page.locator("#grps a").nth(i).click();
     await onView(page, v);
@@ -94,26 +95,41 @@ test("new pages in three languages", async () => {
   assert.deepEqual(errors, []);
 });
 
-test("Tools keeps only the calculators", async () => {
-  const { page } = await openPage("#tools");
-  for (const sel of ["#waRes", "#tpOut", "[data-svs-jump]"])
-    assert.equal(await page.locator(`section[data-v="tools"] ${sel}`).count(), 0, sel);
-  assert.ok(await page.locator('section[data-v="tools"] #shRes').count() === 1);
+test("calculators live with what they are for", async () => {
+  const { page } = await openPage("#costs");
+  assert.equal(await page.locator('section[data-v="herocalc"] #shRes').count(), 1, "hero shards on the Hero calculator");
+  assert.equal(await page.locator('section[data-v="costs"] #spRes').count(), 1, "speedups on Upgrade costs");
+  assert.equal(await page.locator('section[data-v="costs"] #upOut').count(), 1, "Furnace planner on Upgrade costs");
+  assert.equal(await page.locator('section[data-v="gasto"] #upOut').count(), 0);
+  assert.equal(await page.locator('section[data-v="tools"]').count(), 0, "no grab-bag Tools page");
+  await page.waitForFunction(() => document.querySelectorAll("#spIn input").length > 0 && document.querySelectorAll("#upFrom option").length > 0);
+  await page.evaluate(() => { location.hash = "#herocalc"; });
+  await page.waitForFunction(() => document.querySelectorAll("#shStar option").length > 0);
 });
 
-test("Tools search result no longer mentions templates", async () => {
+test("old Tools links open the right page", async () => {
+  for (const [h, v] of [["#tools", "costs"], ["#tools~h_shard", "herocalc"], ["#gasto~h_upg", "costs"]]) {
+    const { page, errors } = await openPage(h);
+    await onView(page, v);
+    assert.deepEqual(errors, []);
+  }
+});
+
+test("search finds the moved calculators", async () => {
   const { page } = await openPage();
-  await page.fill("#q", "tools");
-  const d = await page.locator("#qList li").first().locator("span").textContent();
-  assert.ok(!/template/i.test(d), d);
+  for (const [q, v] of [["speedup", "costs"], ["hero shards", "herocalc"], ["fire crystal planner", "costs"]]) {
+    await page.fill("#q", q);
+    await page.press("#q", "Enter");
+    await onView(page, v);
+  }
 });
 
 test("home tile descriptions fit the new pages", async () => {
   const { page } = await openPage("#home");
   const wa = await page.locator('#homeBox a[href="#academy"]').first().textContent();
   assert.ok(/shards/i.test(wa), wa);
-  const tl = await page.locator('#homeBox a[href="#tools"]').first().textContent();
-  assert.ok(!/template/i.test(tl), tl);
+  assert.equal(await page.locator('#homeBox a[href="#tools"]').count(), 0);
+  assert.equal(await page.locator("#homeBox .hbrowse details").count(), 5, "one fold per menu group");
 });
 
 test("chat art lives with the templates", async () => {

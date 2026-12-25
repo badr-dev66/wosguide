@@ -54,3 +54,15 @@ test("times round to whole minutes", async () => {
   const one = await openWith("#training", { trn: { y: "I", t: 1, n: 1 } }, "#trRes .tgc");
   assert.match(one.text, /<1m/);
 });
+
+test("a save without a spending profile shows F2P, not undefined", async () => {
+  const { chromium, startSite } = await import("./helpers.mjs");
+  const site = await startSite(), b = await chromium.launch();
+  try {
+    const ctx = await b.newContext({ serviceWorkers: "block" });
+    await ctx.addInitScript(() => localStorage.setItem("wosguia.v1", JSON.stringify({ open: "2026-07-01", estado: "1532" })));
+    const p = await ctx.newPage(); await p.goto(site.base + "#home"); await p.waitForSelector("#sum b");
+    const t = await p.locator("#sum").innerText();
+    assert.doesNotMatch(t, /undefined/); assert.match(t, /F2P/i);
+  } finally { await b.close(); site.server.close(); }
+});
