@@ -23,21 +23,26 @@ const onView = (page, v) => page.waitForFunction(v => document.querySelector(`se
 const ORDER = {
   start: "home hoy guia linea codigos datos",
   ally: "svs foundry canyon bear rally stats chat-templates handoff",
-  grow: "power heroes tropas gear goal academy",
+  grow: "power heroes tropas gear academy",
   spend: "gasto tiendas transfer tools",
 };
 
 test("menu order", async () => {
   const { page } = await openPage();
   const got = await page.$$eval(".tabs a", as => as.map(a => [a.dataset.g, a.dataset.v || a.dataset.x]));
-  for (const [g, want] of Object.entries(ORDER))
-    assert.equal(got.filter(x => x[0] === g).map(x => x[1]).join(" "), want, g);
+  for (const [g, want] of Object.entries(ORDER)) {
+    const have = got.filter(x => x[0] === g).map(x => x[1]);
+    // alliance pages with an event are sorted by the next event, so only check what is there
+    if (g === "ally") assert.deepEqual([...have].sort(), want.split(" ").sort(), g);
+    else assert.equal(have.join(" "), want, g);
+  }
   assert.equal(got.length, Object.values(ORDER).join(" ").split(" ").length, "no page left out or extra");
 });
 
 test("headings open their first page", async () => {
   const { page } = await openPage("#tools");
-  for (const [i, v] of ["home", "svs", "power", "gasto"].entries()) {
+  for (const [i, g] of ["start", "ally", "grow", "spend"].entries()) {
+    const v = await page.$eval(`.tabs a[data-g="${g}"]`, a => a.dataset.v);
     await page.locator("#grps a").nth(i).click();
     await onView(page, v);
   }
