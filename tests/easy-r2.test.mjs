@@ -19,15 +19,16 @@ const before = (page, a, b) => page.evaluate(([a, b]) =>
   !!(document.querySelector(a).compareDocumentPosition(document.querySelector(b)) & Node.DOCUMENT_POSITION_FOLLOWING), [a, b]);
 const text = (page, sel) => page.locator(sel).textContent();
 
-// ---------- Task 1: Tools ----------
+// ---------- Task 1: calculators (shards on the Hero calculator, speedups on Upgrade costs) ----------
 test("tools: answer first", async () => {
-  const { page } = await openPage("#tools");
+  const { page } = await openPage("#herocalc");
   assert.ok(await before(page, "#shRes", "#shStar"), "shard answer above inputs");
+  await page.evaluate(() => { location.hash = "#costs"; }); await page.waitForTimeout(150);
   assert.ok(await before(page, "#spRes", "#spIn"), "speedup answer above inputs");
 });
 
 test("tools: needed-time quick picks", async () => {
-  const { page } = await openPage("#tools");
+  const { page } = await openPage("#costs");
   // sample speedups add up to 2d 4h 40m
   await page.click('button[data-spneed="4320"]');
   assert.deepEqual([await page.inputValue("#spD"), await page.inputValue("#spH"), await page.inputValue("#spM")], ["3", "0", "0"]);
@@ -39,8 +40,8 @@ test("tools: needed-time quick picks", async () => {
 });
 
 test("tools: tap buttons are 44px and outside labels", async () => {
-  const { page } = await openPage("#tools");
-  const bad = await page.$$eval("section[data-v=tools] button", bs => bs.filter(b => b.offsetParent && (b.closest("label") || b.getBoundingClientRect().height < 44)).length);
+  const { page } = await openPage("#costs");
+  const bad = await page.$$eval("section[data-v=costs] .tl:has(#spRes) button, section[data-v=costs] .tl:has(#upOut) button", bs => bs.filter(b => b.offsetParent && (b.closest("label") || b.getBoundingClientRect().height < 44)).length);
   assert.equal(bad, 0);
 });
 
@@ -48,11 +49,12 @@ test("tools: tap buttons are 44px and outside labels", async () => {
 test("spend: answer first", async () => {
   const { page } = await openPage("#gasto");
   assert.ok(await before(page, "#pkOut", "#pkRows"), "pack verdict above the item rows");
+  await page.evaluate(() => { location.hash = "#costs"; }); await page.waitForTimeout(150);
   assert.ok(await before(page, "#upOut", "#upFc"), "upgrade answer above the inputs");
 });
 
 test("spend: weekly Fire Crystal quick picks", async () => {
-  const { page } = await openPage("#gasto");
+  const { page } = await openPage("#costs");
   const was = await text(page, "#upOut");
   for (const v of [100, 300, 500, 150]) {
     await page.click(`button.qp[data-qsel="#upFcW"][data-qv="${v}"]`);
@@ -159,10 +161,10 @@ test("bear: tap buttons are 44px and outside labels", async () => {
 });
 
 test("round 2 pages in three languages", async () => {
-  const { page, errors } = await openPage("#tools");
+  const { page, errors } = await openPage("#costs");
   for (const l of ["es", "tr", "en"]) {
     await page.click(`[data-lang="${l}"]`);
-    for (const v of ["tools", "gasto", "transfer", "tropas", "bear"]) {
+    for (const v of ["costs", "herocalc", "gasto", "transfer", "tropas", "bear"]) {
       await page.evaluate(v => { location.hash = "#" + v }, v); await page.waitForTimeout(150);
       for (const b of await page.locator(`section[data-v="${v}"] .qrow button, section[data-v="${v}"] #bNow`).all()) assert.ok((await b.textContent()).trim(), v);
     }

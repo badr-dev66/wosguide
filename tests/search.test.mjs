@@ -102,7 +102,7 @@ test('"fc" finds the Upgrade planner', async () => {
 test("choosing a section result scrolls to it", async () => {
   const { page } = await openPage();
   await chooseUpgradePlanner(page);
-  assert.equal(await page.locator('section[data-v="gasto"]').getAttribute("class"), "on");
+  assert.equal(await page.locator('section[data-v="costs"]').getAttribute("class"), "on");
   assert.ok(await inView(page, '[data-i="h_upg"]'));
 });
 
