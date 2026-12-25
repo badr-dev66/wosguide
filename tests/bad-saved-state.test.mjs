@@ -1,0 +1,56 @@
+// Broken or old saved values (also from a pasted backup code) must not crash the calculators,
+// show NaN, or run HTML.
+// Run: node --test tests/*.test.mjs   (needs Playwright with Chromium)
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import { startSite, chromium } from "./helpers.mjs";
+
+const site = await startSite(), browser = await chromium.launch();
+after(async () => { await browser.close(); site.server.close(); });
+
+async function openWith(hash, saved, ready) {
+  const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
+  await ctx.addInitScript(s => { localStorage.setItem("wosguia.snow", "0"); localStorage.setItem("wosguia.v1", JSON.stringify({ open: "2026-07-01", ...s })); }, saved);
+  const page = await ctx.newPage(), errors = [];
+  page.on("pageerror", e => errors.push(String(e)));
+  await page.goto(site.base + hash);
+  await page.waitForSelector(ready, { timeout: 10000 });
+  await page.waitForTimeout(200);
+  const text = await page.locator(`section[data-v="${hash.slice(1)}"]`).innerText();
+  const pwned = await page.evaluate(() => window.__pwned === 1);
+  await ctx.close();
+  return { errors, text, pwned };
+}
+const CASES = [
+  ["#training", { trn: { t: "<img src=x onerror=window.__pwned=1>" } }, "#trRes .tgc"],
+  ["#training", { trn: { t: 13 } }, "#trRes .tgc"],
+  ["#training", { trn: { y: "X" } }, "#trRes .tgc"],
+  ["#training", { trn: { t: 11, fc: 12 } }, "#trRes .tgc"],
+  ["#costs", { uc: { b: { f: -3 } } }, "#ucBox [data-uct]"],
+  ["#costs", { uc: { b: { f: "x" } } }, "#ucBox [data-uct]"],
+  ["#costs", { uc: { t: "g", g: { f: -2 } } }, "#ucBox [data-uct]"],
+  ["#costs", { uc: { t: "zz" } }, '#ucBox [data-uct="b"][aria-pressed="true"]'],
+  ["#costs", { uc: { t: "h", h: { ef: 2.5, et: "x" } } }, "#ucBox [data-uct]"],
+  ["#herocalc", { hc: { g: [[300, 0], [0, 0], [0, 0], [0, 0]] } }, '#hcBox [data-hc="h"]'],
+  ["#herocalc", { hc: { g: [[0, 90], [0, 0], [0, 0], [0, 0]] } }, '#hcBox [data-hc="h"]'],
+  ["#herocalc", { hc: { g: [1, 2, 3, 4] } }, '#hcBox [data-hc="h"]'],
+  ["#herocalc", { hc: { st: 2.5, w: "x" } }, '#hcBox [data-hc="h"]'],
+  ["#research", { rs: { c: "x" } }, '#rsBox [data-rs="c"]'],
+  ["#research", { rs: { to: "x", f: -4 } }, '#rsBox [data-rs="c"]'],
+];
+for (const [hash, saved, ready] of CASES) {
+  test(`${hash} with ${JSON.stringify(saved)}`, async () => {
+    const { errors, text, pwned } = await openWith(hash, saved, ready);
+    assert.deepEqual(errors, []);
+    assert.equal(pwned, false);
+    assert.doesNotMatch(text, /NaN|undefined|Couldn't load/);
+  });
+}
+
+test("times round to whole minutes", async () => {
+  const { text } = await openWith("#training", { trn: { y: "I", t: 1, n: 598 } }, "#trRes .tgc");
+  assert.match(text, /Training time\s+2h 0m/);
+  assert.doesNotMatch(text, /60m/);
+  const one = await openWith("#training", { trn: { y: "I", t: 1, n: 1 } }, "#trRes .tgc");
+  assert.match(one.text, /<1m/);
+});
