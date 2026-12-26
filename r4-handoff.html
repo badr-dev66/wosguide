@@ -8,16 +8,20 @@
 <meta property="og:image" content="https://wosguide.org/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon-192.png">
+<meta name="theme-color" content="#0b3550">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Rubik:wght@600;700&display=optional" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b1219;--panel:#13212d;--line:#354d64;--ink:#f2f7fc;--muted:#aec4d9;--ice:#95ddfb;--amber:#ff9a61}
-*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 68% 0%,#10304a 0%,var(--bg) 43rem);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+:root{color-scheme:dark;--bg:#0b3550;--panel:#17496a;--line:#35698c;--ink:#f1f9fc;--muted:#c4dce8;--ice:#9ad8f7;--amber:#ff7a2f}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 Barlow,system-ui,sans-serif}
 main{width:min(100% - 2rem,66rem);margin-inline:auto;padding:2rem 0 3rem} header{margin-bottom:1.55rem} .tag{font-weight:750;color:var(--ice);letter-spacing:.13em;text-transform:uppercase;font-size:.75rem}
-h1,h2,p{margin:0} h1{font-size:clamp(2rem,6vw,3.8rem);line-height:1.08;letter-spacing:-.045em;margin:.55rem 0}.intro{max-width:45ch;color:var(--muted)}
+h1,h2,p{margin:0} h1,h2,h3{font-family:Rubik,system-ui,sans-serif} h1{font-size:clamp(2rem,6vw,3.8rem);line-height:1.08;letter-spacing:-.045em;margin:.55rem 0}.intro{max-width:45ch;color:var(--muted)}
 .grid{display:grid;gap:1rem;align-items:start}.panel{padding:1.15rem;border:1px solid var(--line);border-radius:1rem;background:var(--panel)}h2{font-size:1.2rem;margin-bottom:.75rem}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.field{min-width:0;margin-bottom:.8rem}label{display:block;font-weight:650;font-size:.9rem;margin-bottom:.22rem}
-input,select,textarea,button{font:inherit} input:not([type=checkbox]),select,textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:.5rem;background:#081421;color:var(--ink);padding:.55rem .65rem;min-height:44px}
+input,select,textarea,button{font:inherit} input:not([type=checkbox]),select,textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:.5rem;background:#0a2a40;color:var(--ink);padding:.55rem .65rem;min-height:44px}
 textarea{display:block;resize:vertical;min-height:5rem}textarea[readonly]{min-height:11rem;font-family:ui-monospace,monospace;font-size:.91rem;line-height:1.55}
 :focus-visible{outline:2px solid var(--ice);outline-offset:3px} .hint,.count,#status,.notes{color:var(--muted);font-size:.87rem}.hint{margin:.25rem 0 .7rem}.hint strong{color:var(--ice)}
-.actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.7rem}button{border:1px solid var(--line);border-radius:.5rem;min-height:44px;padding:.45rem .75rem;cursor:pointer;background:#162941;color:var(--ink);font-weight:700} .primary{background:var(--amber);border-color:var(--amber);color:#211404} button:disabled{opacity:.55;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.7rem}button{border:1px solid var(--line);border-radius:.5rem;min-height:44px;padding:.45rem .75rem;cursor:pointer;background:#1f557a;color:var(--ink);font-weight:700} .primary{background:var(--amber);border-color:var(--amber);color:#0a2436} button:disabled{opacity:.55;cursor:not-allowed}
 .meta{display:flex;gap:.75rem;justify-content:space-between;margin-top:.35rem} #status{min-height:1.5em;margin-top:.3rem}
 fieldset{margin:1rem 0 0;padding:.85rem 0 0;border:0;border-top:1px solid var(--line);min-inline-size:0}legend{padding-right:.45rem;font-weight:750;color:var(--ice)}.check{display:flex;align-items:center;gap:.55rem;min-height:44px;font-weight:500;cursor:pointer}.check input{width:1.1rem;height:1.1rem;accent-color:var(--amber);flex:none}.notes{margin:.85rem 0 0}
 [hidden]{display:none!important}@media(min-width:48rem){main{padding-top:3rem}.grid{grid-template-columns:1fr .95fr}.panel{padding:1.35rem}}@media(max-width:23rem){.row{grid-template-columns:1fr;gap:0}}
