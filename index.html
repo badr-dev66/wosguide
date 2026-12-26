@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"WOS Guide","url":"https://wosguide.org/","inLanguage":["en","es","tr"]},{"@type":"WebApplication","name":"WOS Guide","url":"https://wosguide.org/","description":"Free fan-made planner and calculators for Whiteout Survival.","applicationCategory":"GameApplication","operatingSystem":"Any","inLanguage":["en","es","tr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Badr"}}]}</script>
-<meta name="theme-color" content="#13283a">
+<meta name="theme-color" content="#0b3550">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -32,7 +32,7 @@
 
 <meta name="claude:search" content="Free Whiteout Survival assistant in English, Spanish and Turkish. It has a personal upgrade guide, today's events, gift codes, a rally joiner planner, Foundry and Canyon planners, troop counters, a pack value checker, a gear guide, what to buy in 17 shops, every hero explained, calculators and message templates.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Rubik:wght@400..800&display=swap" rel="stylesheet">
 <style>
 /* Loading without jumps: the menu's space is kept, the page shows once it is drawn (class rdy), and data boxes keep their height. */
 @font-face{font-family:BarlowFB;src:local("Arial"),local("Roboto"),local("Liberation Sans");size-adjust:93%}
@@ -93,7 +93,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <header class="top">
   <div class="wrap">
     <div class="tline"><h1 data-i="app">WOS Guide</h1>
-      <div class="tright"><button type="button" id="snowBtn" aria-pressed="false" aria-label="Snow" title="Snow">❄️</button>
+      <div class="tright"><button type="button" id="qBtn" aria-label="Search tools" aria-expanded="false" aria-controls="q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button type="button" id="snowBtn" aria-pressed="false" aria-label="Snow" title="Snow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9 3.500l3 2.500 3-2.500M9 20.500l3-2.500 3 2.500"/></svg></button>
       <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="es" aria-pressed="false">ES</button><button type="button" data-lang="tr" aria-pressed="false">TR</button></div></div></div>
     <div class="sum" id="sum"></div>
     <div class="srch" role="search"><input id="q" type="search" autocomplete="off" maxlength="40" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="qList" placeholder="Search tools…" aria-label="Search tools"><ul id="qList" role="listbox" hidden></ul><p id="qMsg" aria-live="polite"></p></div>
@@ -895,6 +895,135 @@ section[data-v]>div.tl>h2:first-child::before{display:none}
  main.wrap{padding-top:16px}
 }
 </style>
+<style id="theme3">
+/* Theme 3, "Signal fire": one night-blue look for everyone, ember only for action and "you are here".
+   Phones: a one-line header and the main menu in a bar at the bottom. Design: Subframe, project WOS Guide, page B. */
+:root,:root[data-theme]{color-scheme:dark;--bg:#0b3550;--card:#17496a;--band:#0b3550;--frost:#1f557a;--ink:#f1f9fc;--mute:#c4dce8;--line:#35698c;--ice:#9ad8f7;--fire:#ff9a5c;--on:#0a2436;--good:#7be0a4;--ok:#7be0a4;--bad:#ffa39b;--lan:#93d1fa;--inf:#efb67c;--tir:#dcc0fb;--deep:#0a2a40;--ember:#ff7a2f}
+.top h1,h2,.hbody h3,.top,#homeBox,.demo{font-family:Rubik,BarlowFB,system-ui,sans-serif}
+h2{letter-spacing:-.02em}
+section[data-v]>h2,section[data-v]>div>h2:first-child{font-size:clamp(24px,5.5vw,32px);line-height:1.1}
+.btn{background:var(--ember);color:var(--on)}
+.btn.sec{background:none;color:var(--ink)}
+:where(a){color:var(--ice)}
+/* header */
+.top{padding:0}
+.top .wrap{max-width:1164px;padding:0 max(16px,2.5vw)}
+.top h1{font-size:20px;font-weight:700;line-height:1;letter-spacing:-.01em;white-space:nowrap}
+.tline{min-height:52px;gap:8px}
+.tright{gap:2px}
+#snowBtn,#qBtn{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:10px;background:none;display:grid;place-items:center;cursor:pointer}
+#snowBtn svg,#qBtn svg{width:22px;height:22px;fill:none;stroke:#f1f9fc;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#snowBtn{opacity:.6}#snowBtn[aria-pressed=true]{opacity:1;background:none}#snowBtn[aria-pressed=true] svg{stroke:#9ad8f7}
+.lang{border:0;border-radius:0}
+.lang button{min-width:36px;min-height:44px;padding:0 6px;font-size:15px;font-weight:400;color:#c9e1ec}
+.lang button[aria-pressed=true]{background:none;color:var(--fire);font-weight:600}
+.sum{margin:0 0 8px;font-size:14px;color:#c9e1ec;gap:2px 14px}
+.srch{margin:0 0 8px}
+.srch input{border:0;background:#17496a;color:#f1f9fc}
+.srch input::placeholder{color:#c9e1ec;opacity:1}
+.srch li:hover,.srch li[aria-selected="true"]{background:var(--frost)}
+.tabs{background:none;gap:4px;margin:0 calc(-1*max(16px,2.5vw));padding:0 calc(max(16px,2.5vw) - 8px)}
+.tabs a,.tabs a[aria-current=page]{border:0;padding:11px 8px;font-size:15px;font-weight:400;line-height:20px;color:#c9e1ec;min-height:42px}
+.tabs a[aria-current=page]{color:var(--fire);font-weight:500}
+.grps a i{display:block;line-height:0}
+.grps a svg{width:24px;height:24px;fill:currentColor}
+.grps a .gl{display:none}.grps a .gs{display:inline}
+.grps a,.grps a[aria-current=true]{background:none;border-radius:0;color:#c9e1ec;font-weight:400}
+.grps a[aria-current=true]{color:var(--fire);font-weight:500}
+@media(max-width:899px){
+ body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+ .grps{position:fixed;left:0;right:0;bottom:0;z-index:44;margin:0;padding:0 4px env(safe-area-inset-bottom);background:var(--deep);gap:0}
+ .grps a{min-height:62px;font-size:12px;padding:6px 2px;gap:3px}
+ .top:not(.sopen) .srch{display:none}
+ .qfab{bottom:calc(76px + env(safe-area-inset-bottom))}
+ .toast{bottom:calc(78px + env(safe-area-inset-bottom))}
+}
+@media(min-width:900px){
+ .top .wrap{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;column-gap:32px}
+ .tline{display:contents}
+ .top h1{grid-area:1/1}.tright{grid-area:1/4}
+ .grps{grid-area:1/2;display:flex;gap:22px;margin:0}
+ .grps a{min-height:64px;padding:0 2px;font-size:16px;place-content:center}
+ .grps a i{display:none}
+ .srch{grid-area:1/3;margin:0;position:relative;justify-self:end;width:100%;max-width:240px}
+ .srch ul{position:absolute;right:0;width:340px;max-height:60vh;overflow:auto;z-index:60}
+ #qMsg{position:absolute}
+ #qBtn{display:none}
+ .tabs{grid-area:2/1/auto/-1}
+ .sum{grid-area:3/1/auto/-1}
+}
+/* home */
+html[data-view=home] main.wrap{max-width:1164px;padding:0 max(16px,2.5vw) 24px}
+.bleed{margin-inline:calc(50% - 50vw)}
+.in{max-width:1164px;margin:0 auto;padding-inline:max(16px,2.5vw)}
+.hfire{position:relative;overflow:hidden;min-height:clamp(520px,calc(100svh - 250px),680px);background:linear-gradient(#0b2f4c,#123f5f 60%,#33526b)}
+.hfire img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.hfire .in{position:relative;padding-top:28px}
+.hfire h2{font-size:clamp(46px,13.3vw,104px);font-weight:800;line-height:1;letter-spacing:-.03em;margin:0 0 16px;max-width:10.5em;text-wrap:balance}
+.hfire p{font-size:clamp(17px,2vw,19px);line-height:1.45;margin:0 0 18px;max-width:560px}
+.hfire .btn{min-height:60px;padding:8px 40px;border-radius:12px;font-size:19px}
+.hreset{background:var(--deep)}
+.hreset .in{padding-block:18px 20px;display:grid;gap:10px}
+.rl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:#c9e1ec}
+.rl b{font-size:26px;font-weight:600;line-height:1.1;color:#f1f9fc;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trk{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;width:100%}
+.trk i{height:20px;border-radius:4px;background:#1f557a}.trk i.on{background:var(--ember)}
+.hbody{padding-block:36px 40px;display:grid;gap:32px}
+.hbody h3{font-size:clamp(28px,5vw,40px);font-weight:700;letter-spacing:-.02em;margin:0 0 14px}
+#homeAcc .sum{margin:0;font-size:17px;gap:2px 18px}
+#homeAcc .demo{background:none;border:0;padding:4px 0 0;font-size:15px;color:var(--mute)}
+#homeAcc .demo .wrap{padding:0;margin:0}
+.hstart{border:0;margin:0}
+.hstart ol{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:10px}
+.hstart li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px 8px;align-items:center;background:var(--card);border-radius:14px;padding:16px 18px}
+.hstart li::before{content:counter(s);font-size:44px;font-weight:800;line-height:1}
+.hstart li:first-child{background:var(--frost)}.hstart li:first-child::before{color:var(--fire)}
+.hstart a b{color:var(--ink);font-size:20px;font-weight:600;line-height:1.3}
+.hstart a span{font-size:16px;line-height:1.45;color:#dcebf3}
+#stForm{grid-column:1/-1;display:flex;gap:8px}
+#stForm input{flex:1;min-width:0;height:52px;border:0;border-radius:10px;padding:0 16px;background:#f1f9fc;color:#0a2436;font-size:18px}
+#stForm input::placeholder{color:#4d6878;opacity:1}
+#stForm .btn{background:var(--deep);color:#f1f9fc;min-height:52px;padding:0 20px;font-size:17px}
+.hlaunch{margin:0}
+.hlaunch-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hlaunch-grid .ht{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:18px;border:0;border-radius:14px;padding:16px;min-height:0;background:var(--card);overflow-wrap:break-word;hyphens:auto}
+.hlaunch-grid .ht:hover{background:#1c5277}.hlaunch-grid .q-hoy:hover{background:#25608a}
+.ht .qx{display:grid;gap:3px;font-size:inherit;color:inherit}
+.ht .qx b{font-size:20px;font-weight:600;line-height:1.25}.ht .qx span{font-size:15px;line-height:1.4;color:#dcebf3}
+.hlaunch-grid .q-hoy{grid-column:1/-1;background:var(--frost);padding:18px}
+.q-hoy .qx b{font-size:26px;font-weight:700}
+.q-hoy .trk i{height:12px;border-radius:3px;background:#0b3550}.q-hoy .trk i.on{background:var(--ember)}
+.a4{display:grid;grid-template-columns:36px 36px;gap:6px}.a4 i{height:24px;border-radius:4px;background:#c9e1ec}
+.abar{display:flex;align-items:end;gap:6px;height:54px}.abar i{width:16px;border-radius:3px;background:#c9e1ec;height:36%}.abar i:nth-child(2){height:58%}.abar i:nth-child(3){height:44%}.abar i:nth-child(4){height:80%}.abar i:nth-child(5){height:100%}
+.hlaunch-grid .q-codigos{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:0;padding:0;overflow:hidden}
+.agift{flex:none;width:80px;display:grid;place-items:center;background:var(--frost);border-right:2px dashed #0b3550}.agift svg{width:34px;height:34px;fill:#f1f9fc}
+.q-codigos .qx{padding:18px}
+.inst{border:0;margin:0}
+.hshare{display:block;border:0;border-radius:0;padding:0;background:#d5ecf5;color:#0a2436;margin-block:0}
+.hshare .in{padding-block:40px;display:grid;flex:none;gap:14px;justify-items:start}
+.hshare b{font-size:clamp(34px,5vw,48px);font-weight:800;line-height:1.05;letter-spacing:-.02em;max-width:16em}
+.hshare span{color:#0a2436;font-size:18px;line-height:1.45;max-width:560px}
+.hshare .btn{background:#0a2436;color:#f1f9fc;min-height:56px;padding:8px 32px;border-radius:12px;font-size:18px;font-weight:500}
+.hshare .note:empty{display:none}
+.hfaq{background:#07202f}
+.hfaq .in{padding-block:40px 28px}
+.hfaq h2{font-size:clamp(28px,5vw,40px);margin:0 0 6px}
+.hfaq .faq details{max-width:none;padding:0;border-color:#1b4059}.hfaq .faq details:last-child{border:0}
+.hfaq .faq summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:18px;font-weight:500;list-style:none}
+.hfaq .faq summary::-webkit-details-marker{display:none}
+.hfaq .faq summary::after{content:"";flex:none;width:9px;height:9px;margin:-4px 4px 0 0;border:solid #c9e1ec;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.hfaq .faq details[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.hfaq .faq p{margin:0 0 18px;max-width:680px}
+@media(max-width:899px){.hfire .btn,.hshare .btn{width:100%}}
+@media(max-width:380px){.lang button{min-width:32px;padding:0 4px}.top h1{font-size:18px}}
+@media(min-width:900px){
+ .hbody{padding-block:56px 64px;gap:48px}
+ .hfire .in{padding-top:56px}
+ .hstart ol{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .hstart li{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:20px}
+ .hshare .in,.hfaq .in{padding-block:64px}
+}
+</style>
 <section data-v="research">
   <h2 data-i="h_research">Research calculator</h2>
   <p class="note" data-i="n_research">Pick a research and the levels you have and want. You get the cost, the time and the bonus it gives.</p>
@@ -1483,6 +1612,8 @@ rally:["Joiner heroes for every rally","Héroes de apoyo para cada rally"],bear:
 power:["Fastest ways to grow","Las formas más rápidas de crecer"],goal:["What to buy, where and when for red gear","Qué comprar, dónde y cuándo para equipo rojo"],heroes:["What every hero is for","Para qué sirve cada héroe"],gear:["Hero gear, chief gear, charms","Equipo de héroe, de jefe y amuletos"],tropas:["Counter any formation","Contra cualquier formación"],
 gasto:["Packs and events worth it","Packs y eventos que valen la pena"],tiendas:["What to buy in each shop","Qué comprar en cada tienda"],transfer:["Passes and cheapest packs","Pases y packs más baratos"],academy:["Shards, Steel and time to unlock T11","Fragmentos, acero y tiempo para desbloquear T11","T11'i açmak için parça, çelik ve süre"]};
 /* ===== Install on home screen (wosguide.org only) ===== */
+// Home photo (made with AI, not game art). Shown over a night-blue gradient, so the page works without it.
+const FIRE="https://res.cloudinary.com/subframe/image/upload/f_auto,q_auto,",FIRE_TALL=FIRE+"w_900/v1798247252/uploads/62169/xeile6zw9wersa4wciux.jpg",FIRE_WIDE=FIRE+"w_1600/v1798247395/uploads/62169/yfjnqnwdzpmkkzgevkqc.jpg";
 let instEvt=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEvt=e;if((location.hash.slice(1)||"home")==="home"&&document.getElementById("homeBox"))rHome()});
 const onSite=()=>/(^|\.)wosguide\.org$/.test(location.hostname);
@@ -1492,7 +1623,16 @@ function instHtml(){
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   const how=instEvt?"":ios?L(["In Safari, tap Share, then “Add to Home Screen”.","En Safari, toca Compartir y luego “Añadir a pantalla de inicio”.","Safari'de Paylaş'a, sonra “Ana Ekrana Ekle”ye dokun."]):L(["Open your browser menu and tap “Add to Home screen” or “Install app”.","Abre el menú del navegador y toca “Añadir a pantalla de inicio” o “Instalar app”.","Tarayıcı menüsünü aç ve “Ana ekrana ekle” veya “Uygulamayı yükle”ye dokun."]);
   return `<div class="inst"><img src="icon-192.png" alt=""><div><b>${L(["Put WOS Guide on your home screen","Pon WOS Guide en tu pantalla de inicio","WOS Guide'ı ana ekranına ekle"])}</b><span>${how||L(["Opens like an app, ready for every Foundry and Bear Hunt.","Se abre como una app, lista para cada Foundry y Bear Hunt.","Uygulama gibi açılır, her Foundry ve Bear Hunt için hazır."])}</span></div>${instEvt?`<button class="btn" type="button" id="instGo">${L(["Install","Instalar","Yükle"])}</button>`:""}<button class="x" type="button" id="instX" aria-label="${L(["Hide","Ocultar","Gizle"])}">✕</button></div>`}
+// The account line and the sample-data notice: under the photo on Home, at the top on every other page.
+function placeSum(v){const s=document.getElementById("sum"),d=document.getElementById("demo"),h=document.getElementById("homeAcc");
+  if(v==="home"&&h)h.append(s,d);else{document.querySelector(".top .tline").after(s);document.getElementById("codeAlert").after(d)}}
+// Time to the game's daily reset (00:00 UTC): 12 blocks of 2 hours.
+function rTrack(){const left=Math.ceil((864e5-Date.now()%864e5)/6e4),lit=Math.ceil(left/120);
+  document.querySelectorAll(".trk").forEach(e=>{e.innerHTML=Array.from({length:12},(_,i)=>`<i${i>=12-lit?' class="on"':""}></i>`).join("")});
+  const b=document.getElementById("trkT");if(b)b.textContent=L([`${Math.floor(left/60)}h ${left%60}m`,`${Math.floor(left/60)} h ${left%60} min`,`${Math.floor(left/60)} sa ${left%60} dk`])}
+setInterval(rTrack,3e4);
 function rHome(){
+  placeSum("");
   const d=day(),g=gen(d),nx=g<LATEST?Math.max(0,genDay(g+1)-d):null,hasData=!!S.estado||!!S.open;
   const tools=[...document.querySelectorAll(".tabs a")].filter(a=>a.dataset.v!=="home");
   const extra={
@@ -1504,26 +1644,40 @@ function rHome(){
   const search=(v)=>tools.find(a=>a.dataset.v===v||a.dataset.x===v);
   const pointsTitle=L(["SvS points","Puntos del SvS","SvS puanları"]);
   const title=(a)=>a.id==="navSvs"?"SvS":T(a.dataset.i);
-  const tile=(a)=>{
-    if(!a)return "";
-    const v=a.dataset.v||a.dataset.x,[ic,desc]=extra[v]??[HIC[v],HSD[v]];
-    return '<a class="ht" href="'+esc(a.getAttribute("href"))+'"><i aria-hidden="true">'+ic+'</i><b>'+esc(title(a))+'</b><span>'+esc(L(desc))+'</span></a>';
-  };
-  const quick=["hoy","foundry","svs-points","codigos"].map(v=>v==="svs-points"?'<a class="ht" href="#svs-points"><i aria-hidden="true">🧮</i><b>'+esc(pointsTitle)+'</b><span>'+esc(L(extra[v][1]))+'</span></a>':tile(search(v))).join("");
-  const startHere=S.ej||!S.estado?`<div class="tl hstart"><h3>👋 ${L(["Start here","Empieza aquí","Buradan başla"])}</h3><ol>
-   <li><a href="#datos"><b>${L(["Type your state number","Escribe el número de tu estado","Eyalet numaranı yaz"])}</b><span>${L(["Your state day and generation fill in by themselves.","El día y la generación de tu estado se rellenan solos.","Eyalet günün ve neslin kendiliğinden dolar."])}</span></a></li>
+  const ART={
+    hoy:'<span class="trk" aria-hidden="true"></span>',
+    foundry:'<span class="a4" aria-hidden="true"><i></i><i></i><i></i><i></i></span>',
+    "svs-points":'<span class="abar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>',
+    codigos:'<span class="agift" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h8v4H3zM13 8h8v4h-8zM4 13h7v7H4zM13 13h7v7h-7zM11 7C6 7 5 3 8 3c2 0 3 2 3 4zM13 7c5 0 6-4 3-4-2 0-3 2-3 4z"/></svg></span>'};
+  const qt=(v,href,name,desc)=>`<a class="ht q-${v}" href="${href}">${ART[v]}<span class="qx"><b>${esc(name)}</b><span>${esc(L(desc))}</span></span></a>`;
+  const quick=["hoy","foundry","svs-points","codigos"].map(v=>{if(v==="svs-points")return qt(v,"#svs-points",pointsTitle,extra[v][1]);const a=search(v);return a?qt(v,a.getAttribute("href"),title(a),HSD[v]):""}).join("");
+  const startHere=S.ej||!S.estado?`<div class="hstart"><h3>${L(["Start here","Empieza aquí","Buradan başla"])}</h3><ol>
+   <li><a href="#datos"><b>${L(["Type your state number","Escribe el número de tu estado","Eyalet numaranı yaz"])}</b><span>${L(["Your state day and generation fill in by themselves.","El día y la generación de tu estado se rellenan solos.","Eyalet günün ve neslin kendiliğinden dolar."])}</span></a>
+    <form id="stForm"><input id="hEstado" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="${T("l_state")}" placeholder="${T("ph_state")}"><button class="btn" type="submit">${L(["Save","Guardar","Kaydet"])}</button></form></li>
    <li><a href="#hoy"><b>${L(["See what's on today","Mira qué hay hoy","Bugün neler var, bak"])}</b><span>${L(["Events, countdowns and gift codes.","Eventos, cuentas atrás y códigos de regalo.","Etkinlikler, geri sayımlar ve hediye kodları."])}</span></a></li>
    <li><a href="#guia"><b>${L(["Open your plan","Abre tu plan","Planını aç"])}</b><span>${L(["Your march and what to upgrade first.","Tu marcha y qué mejorar primero.","Yürüyüşün ve önce neyi geliştireceğin."])}</span></a></li></ol></div>`:"";
-  document.getElementById("homeBox").innerHTML=`${startHere}
-  <div class="hh"><h2>${L(["Lead your alliance. Grow faster.","Lidera tu alianza. Crece más rápido."])}</h2>
+  document.getElementById("homeBox").innerHTML=`<div class="bleed hfire"><picture><source media="(min-width:700px)" srcset="${FIRE_WIDE}"><img src="${FIRE_TALL}" alt="" fetchpriority="high"></picture><div class="in">
+  <h2>${L(["Lead your alliance. Grow faster.","Lidera tu alianza. Crece más rápido."])}</h2>
   <p>${L(["Free planners for Bear Hunt, Foundry, Canyon and rallies, plus a guide made for your account.","Planificadores gratis para el oso, Foundry, Canyon y rallies, más una guía hecha para tu cuenta."])}</p>
-  </div>
+  ${hasData?`<a class="btn" href="#guia">${T("seeGuide")}</a>`:`<a class="btn" href="#datos">${T("ctaData")}</a>`}</div></div>
+  <div class="bleed hreset"><div class="in"><div class="rl"><span>${L(["Daily reset in","Reinicio diario en","Günlük sıfırlamaya kalan"])}</span><b id="trkT"></b></div><div class="trk" aria-hidden="true"></div></div></div>
+  <div class="bleed"><div class="in hbody">
+  <div id="homeAcc"></div>
+  ${startHere}
   <div class="hlaunch" aria-labelledby="hlaunch-title"><h3 id="hlaunch-title">${L(["Quick access","Accesos rápidos","Hızlı erişim"])}</h3><div class="hlaunch-grid">${quick}</div></div>
-  <div class="prow">${hasData?`<a class="btn sec" href="#guia">${T("seeGuide")}</a>`:`<a class="btn sec" href="#datos">${T("ctaData")}</a>`}</div>
   ${instHtml()}
-  <div class="hshare"><div><b>${T("hShare")}</b><span>${T("shareTxt")}</span></div><button class="btn sec" type="button" id="shareBtn">${T("shareBtn")}</button><span class="note" id="shareMsg" aria-live="polite"></span></div>
-  <h2>FAQ</h2><div class="faq">${[1,2,5].map(i=>`<details><summary>${T("q"+i)}</summary><p>${T("a"+i)}</p></details>`).join("")}</div>`;
+  </div></div>
+  <div class="bleed hshare"><div class="in"><b>${T("hShare")}</b><span>${T("shareTxt")}</span><button class="btn" type="button" id="shareBtn">${T("shareBtn")}</button><span class="note" id="shareMsg" aria-live="polite"></span></div></div>
+  <div class="bleed hfaq"><div class="in"><h2>FAQ</h2><div class="faq">${[1,2,5].map(i=>`<details><summary>${T("q"+i)}</summary><p>${T("a"+i)}</p></details>`).join("")}</div></div></div>`;
+  placeSum("home");rTrack();
 }
+// Home, step 1: the state number typed right there. Same rules as the field on My data.
+document.addEventListener("submit",e=>{if(e.target.id!=="stForm")return;e.preventDefault();
+  const i=document.getElementById("hEstado"),n=i.value.replace(/\D/g,"").slice(0,5);if(!+n){i.focus();return}
+  S.estado=n;const est=stateOpen(n),own=S.openSrc==="me";
+  if(est&&!own)realDay(est.open,"est");else store();
+  location.hash=est||own?"#hoy":"#datos"; // no date known for that state: My data asks for the day
+  flash(L([`State ${n} saved.`,`Estado ${n} guardado.`,`${n}. eyalet kaydedildi.`]))});
 function rRost(){
   const max=MAXR;
   document.getElementById("rost").innerHTML=`<div class="prow"><b>${T("rosters")}</b><span class="seg" id="rostSel">${RS.list.map((r,i)=>`<button type="button" data-ro="${i}" aria-pressed="${i===RS.cur}">${esc(r.name||"#"+(i+1))}</button>`).join("")}</span><button class="btn sec" type="button" id="rostNew">${T("newRoster")}</button></div>
@@ -2803,6 +2957,7 @@ function rHeroes(){
 
 function rStatic(){
   const sb=document.getElementById("snowBtn");if(sb){const n=L(["Snow","Nieve","Kar"]);sb.setAttribute("aria-label",n);sb.title=n}
+  document.getElementById("qBtn").setAttribute("aria-label",L(["Search tools","Buscar herramientas","Araç ara"]));
   document.getElementById("supLine").innerHTML=KOFI_URL?`<a href="${esc(KOFI_URL)}" target="_blank" rel="noopener" style="color:var(--fire);font-weight:600">${T("support")}</a>`:"";
   document.documentElement.lang=lang;
   // The pages search engines read, in the player's language (built by build/pages.mjs; gift codes is one page for all three)
@@ -2946,7 +3101,7 @@ async function rSvsHist(){const box=document.getElementById("shBox");if(!box)ret
   const sa=A&&A.r.length?shStats(A):null,sb=B&&B.r.length?shStats(B):null;
   let html=`<div class="tl">${head}`;
   if(!sa)html+=none(o.a);else{
-    const chips=sa.last.map(e=>`<span title="${esc(shDate(A.d[e[0]]))}" style="display:inline-block;min-width:26px;text-align:center;padding:2px 4px;margin:0 2px;border-radius:6px;font-weight:700;color:#fff;background:${e[2]%2?"var(--ok,#2e9d5b)":"var(--bad,#c8312b)"}">${e[2]%2?L(["W","G","K"]):L(["L","P","Y"])}</span>`).join("");
+    const chips=sa.last.map(e=>`<span title="${esc(shDate(A.d[e[0]]))}" style="display:inline-block;min-width:26px;text-align:center;padding:2px 4px;margin:0 2px;border-radius:6px;font-weight:700;color:#fff;background:${e[2]%2?"#1a7540":"#b8322a"}">${e[2]%2?L(["W","G","K"]):L(["L","P","Y"])}</span>`).join("");
     const last=A.r[A.r.length-1];
     html+=`<h3 style="margin:14px 0 6px">${ST} ${esc(o.a)}</h3>
      <div class="tgg"><div class="tgc"><span class="note">${L(["Castle battle","Batalla del castillo","Kale savaşı"])}</span><b>${shWL(sa.cw,sa.cl)} · ${shPct(sa.cw,sa.cl)}%</b></div>
@@ -3251,7 +3406,7 @@ function rGoal(){const box=document.getElementById("goalBox");if(!box)return;con
 
 
 
-const GRP=[["start","🏠",["Start","Inicio","Başlangıç"],["Start","Inicio","Başla"]],["ally","⚔️",["Alliance & events","Alianza y eventos","İttifak ve etkinlikler"],["Alliance","Alianza","İttifak"]],["hero","🦸",["Heroes & troops","Héroes y tropas","Kahramanlar ve askerler"],["Heroes","Héroes","Kahraman"]],["grow","🏗️",["Upgrades","Mejoras","Geliştirme"],["Upgrade","Mejoras","Gelişim"]],["spend","💰",["Spend & shops","Gasto y tiendas","Harcama ve mağazalar"],["Spend","Gasto","Harcama"]]];
+const GRP=[["start",'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',["Start","Inicio","Başlangıç"],["Start","Inicio","Başla"]],["ally",'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v7c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V5z"/></svg>',["Alliance & events","Alianza y eventos","İttifak ve etkinlikler"],["Alliance","Alianza","İttifak"]],["hero",'<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="5"/><path d="M3 22c0-5 4-8 9-8s9 3 9 8z"/></svg>',["Heroes & troops","Héroes y tropas","Kahramanlar ve askerler"],["Heroes","Héroes","Kahraman"]],["grow",'<svg viewBox="0 0 24 24"><path d="M12 3l9 9h-5v9H8v-9H3z"/></svg>',["Upgrades","Mejoras","Geliştirme"],["Upgrade","Mejoras","Gelişim"]],["spend",'<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM9 8h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/></svg>',["Spend & shops","Gasto y tiendas","Harcama ve mağazalar"],["Spend","Gasto","Harcama"]]];
 const VIEWS=["home","guia","hoy","linea","codigos","rally","bear","foundry","canyon","svs","svshist","stats","power","transfer","tropas","training","gasto","tiendas","heroes","herocalc","gear","costs","research","datos","academy","chat-templates"];
 const RENDER={svs:rSvsPage,stats:rStats,canyon:rCanyon,power:()=>{rPower();rGoal()},herocalc:()=>{rHcalc();rTools()},costs:()=>{rCosts();rUpg();rTools()},svshist:rSvsHist,training:rTrain,research:rResearch,transfer:()=>{rTgroups();rTransfer()},bear:rBear,linea:rLinea,gear:rGear,gasto:rGasto,hoy:rHoy,codigos:rCodes,foundry:rFoundry,academy:rWa,"chat-templates":rTpls,home:rHome,guia:rGuia,datos:rDatos,tropas:rTropas,rally:rRally,tiendas:rTiendas,heroes:rHeroes};
 function gcCount(){try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:"/"+(location.hash.slice(1).split("=")[0]||"home"),title:document.title})}catch(e){}}
@@ -3285,6 +3440,8 @@ function route(){
   // no page asked for: Today once the player has saved their state, Home before that
   const v=secV||(svsPane?"svs":VIEWS.includes(requested)?requested:(!requested&&S.estado&&!S.ej&&!VIEWST?"hoy":"home"));
   const navView=v;
+  document.documentElement.dataset.view=v; // Home lays out its header and account line differently
+  placeSum(v);
   document.querySelectorAll("section[data-v]").forEach(s=>s.classList.toggle("on",s.dataset.v===v));
   document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.v===navView)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   const cg=(document.querySelector(`.tabs a[data-v="${navView}"]`)||{}).dataset?.g||"start";
@@ -3304,10 +3461,13 @@ function route(){
   });
 }
 // Floating search button: shows once the search box has scrolled away, and brings it back.
-(()=>{const f=document.getElementById("qFab"),q=document.getElementById("q");
-  const tick=()=>{f.hidden=q.getBoundingClientRect().bottom>0};addEventListener("scroll",tick,{passive:true});
-  f.addEventListener("click",()=>{scrollTo({top:0,behavior:"smooth"});q.focus({preventScroll:true})})})();
-window.addEventListener("hashchange",()=>{document.getElementById("q").value="";route();gcCount();window.scrollTo(0,0)});
+// On phones the box is folded behind the 🔍 button in the header.
+const openSearch=v=>{document.querySelector(".top").classList.toggle("sopen",v);document.getElementById("qBtn").setAttribute("aria-expanded",String(v))};
+(()=>{const f=document.getElementById("qFab"),q=document.getElementById("q"),top=document.querySelector(".top"),b=document.getElementById("qBtn");
+  const tick=()=>{f.hidden=top.getBoundingClientRect().bottom>0};addEventListener("scroll",tick,{passive:true});
+  b.addEventListener("click",()=>{const v=!top.classList.contains("sopen");openSearch(v);if(v)q.focus()});
+  f.addEventListener("click",()=>{openSearch(true);scrollTo({top:0,behavior:"smooth"});q.focus({preventScroll:true})})})();
+window.addEventListener("hashchange",()=>{openSearch(false);document.getElementById("q").value="";route();gcCount();window.scrollTo(0,0)});
 
 
 // Links from the Spanish and Turkish pages: /?lang=es opens the app in that language, then the address is cleaned.
@@ -3538,9 +3698,9 @@ window.addEventListener("load",()=>{let n=0;const t=setInterval(()=>{if(window.g
   function size(){const r=devicePixelRatio||1;w=innerWidth;h=innerHeight;c.width=w*r;c.height=h*r;x.setTransform(r,0,0,r,0,0);
     flakes=Array.from({length:Math.round(Math.min(90,w/8))},()=>mk(Math.random()*h))}
   const top=document.querySelector("header.top");
-  function frame(){x.clearRect(0,0,w,h);const hb=top?top.getBoundingClientRect().bottom:0; // white on the dark header, soft blue on the light page
+  function frame(){x.clearRect(0,0,w,h);const hb=top?top.getBoundingClientRect().bottom:0; // a little softer below the header, so text stays easy to read
     for(const f of flakes){f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.4;if(f.y>h+5)Object.assign(f,mk(-5));
-      x.fillStyle=f.y<hb?"rgba(255,255,255,.9)":"rgba(140,175,215,.5)";x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill()}
+      x.fillStyle=f.y<hb?"rgba(255,255,255,.9)":"rgba(225,241,250,.6)";x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill()}
     raf=requestAnimationFrame(frame)}
   function set(v){c.style.display=v?"block":"none";b.setAttribute("aria-pressed",String(v));cancelAnimationFrame(raf);raf=0;
     if(v){size();if(!document.hidden)frame()}else x.clearRect(0,0,w,h)}

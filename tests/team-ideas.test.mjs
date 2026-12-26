@@ -93,7 +93,7 @@ test("Goals lives inside Upgrade tips, and old #goal links still work", async ()
   await p2.waitForFunction(() => location.hash === "#power");
   assert.ok(await p2.locator("#goalBox").isVisible());
   await p2.goto(site.base + "#hoy"); await p2.waitForTimeout(200);
-  await p2.fill("#q", "mastery");
+  await p2.click("#qBtn"); await p2.fill("#q", "mastery");
   assert.match(await p2.locator("#qList li").first().textContent(), /^Goals/);
   await p2.press("#q", "Enter");
   await p2.waitForFunction(() => location.hash === "#power");
@@ -103,5 +103,5 @@ test("Goals lives inside Upgrade tips, and old #goal links still work", async ()
 test("phones: the menu headings show a short name next to the icon", async () => {
   const { page } = await openPage("#home");
   const t = await page.$$eval("#grps a", as => as.map(a => a.innerText.trim()));
-  assert.deepEqual(t.map(x => x.replace(/^\S+\s*/, "")), ["Start", "Alliance", "Heroes", "Upgrade", "Spend"], JSON.stringify(t));
+  assert.deepEqual(t, ["Start", "Alliance", "Heroes", "Upgrade", "Spend"], JSON.stringify(t));
 });

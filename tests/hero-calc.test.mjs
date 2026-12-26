@@ -87,7 +87,7 @@ test("choices are kept after a reload, in three languages", async () => {
 
 test("search finds the hero calculator", async () => {
   const { page } = await openPage("#home");
-  await page.fill("#q", "widget");
+  await page.click("#qBtn"); await page.fill("#q", "widget");
   await page.waitForSelector("#qList li");
   assert.match(await page.locator("#qList li").first().textContent(), /Hero calculator/);
 });
