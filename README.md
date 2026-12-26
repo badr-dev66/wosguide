@@ -12,7 +12,8 @@ The website [wosguide.org](https://wosguide.org), a fan-made Whiteout Survival p
 | `codes/index.html` | The gift codes page for search engines |
 | `r4-handoff.html` | The R4 shift handoff tool |
 | `build/pages.mjs` | Builds the pages for search engines: `svs-calculator/`, `svs-history/`, `hero-calculator/`, `upgrade-costs/`, and all of `es/` and `tr/` |
-| `og.png` | The picture shown when someone shares a link |
+| `og.jpg` | The picture shown when someone shares a link |
+| `home-tall.webp`, `home-wide.webp` | The Home picture for phones and computers (made with AI, not game art) |
 | `data/` | Game data for the calculators and the SvS history |
 | `sw.js` | Makes the site open offline |
 | `tests/` | Browser tests |

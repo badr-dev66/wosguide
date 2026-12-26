@@ -17,7 +17,7 @@
 <meta property="og:url" content="https://wosguide.org/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="WOS Guide">
-<meta property="og:image" content="https://wosguide.org/og.png">
+<meta property="og:image" content="https://wosguide.org/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -1616,7 +1616,7 @@ power:["Fastest ways to grow","Las formas más rápidas de crecer"],goal:["What 
 gasto:["Packs and events worth it","Packs y eventos que valen la pena"],tiendas:["What to buy in each shop","Qué comprar en cada tienda"],transfer:["Passes and cheapest packs","Pases y packs más baratos"],academy:["Shards, Steel and time to unlock T11","Fragmentos, acero y tiempo para desbloquear T11","T11'i açmak için parça, çelik ve süre"]};
 /* ===== Install on home screen (wosguide.org only) ===== */
 // Home picture: a snowed-in town around its furnace (made with AI, not game art). Shown over a night-blue gradient, so the page works without it.
-const FIRE="https://res.cloudinary.com/subframe/image/upload/f_auto,q_auto,",FIRE_TALL=FIRE+"w_900/v1798250884/uploads/62169/mc4wpb77y5sfzmpaxp7a.jpg",FIRE_WIDE=FIRE+"w_1600/v1798250964/uploads/62169/sr3o8fldfe9xxjzacbgs.jpg";
+const FIRE_TALL="home-tall.webp",FIRE_WIDE="home-wide.webp";
 let instEvt=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEvt=e;if((location.hash.slice(1)||"home")==="home"&&document.getElementById("homeBox"))rHome()});
 const onSite=()=>/(^|\.)wosguide\.org$/.test(location.hostname);
@@ -3080,7 +3080,7 @@ function shCardSvg(a,b,sa,sb,h2h){const W=1080,H=1080,ST=L(["State","Estado","Ey
   const row=(y,l,x,z,px,pz)=>t(540,y,30,l,mid+" "+D)+t(250,y+6,52,x,mid+" "+B)+t(830,y+6,52,z,mid+" "+B)+t(250,y+46,28,px,mid+" "+D)+t(830,y+46,28,pz,mid+" "+D);
   const chips=(cx,last)=>last.map((e,i)=>`<rect x="${cx-(last.length*54-8)/2+i*54}" y="694" width="46" height="46" rx="10" fill="${e[2]%2?"#1a7540":"#b8322a"}"/>`+t(cx-(last.length*54-8)/2+i*54+23,727,28,e[2]%2?L(["W","G","K"]):L(["L","P","Y"]),mid+" "+B)).join("");
   const hw=h2h.filter(e=>e[2]%2).length,wl=(w,l)=>w+l?w+"–"+l:"–",pc=(w,l)=>w+l?(lang==="tr"?"%"+shPct(w,l):shPct(w,l)+"%"):"";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#13283a"/><rect y="0" width="540" height="12" fill="#5fb3ec"/><rect x="540" width="540" height="12" fill="#ff7a3d"/>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#0b3550"/><rect y="0" width="540" height="12" fill="#5fb3ec"/><rect x="540" width="540" height="12" fill="#ff7a3d"/>
   ${t(540,92,38,L(["SvS records","Historial de SvS","SvS geçmişi"]),mid+" "+D)}
   ${t(250,190,38,ST,mid)}${t(250,300,112,a,mid+" "+B)}${t(830,190,38,ST,mid)}${t(830,300,112,b,mid+" "+B)}${t(540,280,58,"vs",mid+" "+D)}
   <rect x="80" y="350" width="920" height="2" fill="#fff" fill-opacity=".2"/>
@@ -3104,13 +3104,13 @@ async function rSvsHist(){const box=document.getElementById("shBox");if(!box)ret
   const sa=A&&A.r.length?shStats(A):null,sb=B&&B.r.length?shStats(B):null;
   let html=`<div class="tl">${head}`;
   if(!sa)html+=none(o.a);else{
-    const chips=sa.last.map(e=>`<span title="${esc(shDate(A.d[e[0]]))}" style="display:inline-block;min-width:26px;text-align:center;padding:2px 4px;margin:0 2px;border-radius:6px;font-weight:700;color:#fff;background:${e[2]%2?"#1a7540":"#b8322a"}">${e[2]%2?L(["W","G","K"]):L(["L","P","Y"])}</span>`).join("");
+    const chips=sa.last.map(e=>`<span title="${esc(shDate(A.d[e[0]]))}" style="display:inline-block;min-width:24px;text-align:center;padding:2px 3px;margin:0 1px;border-radius:6px;font-weight:700;color:#fff;background:${e[2]%2?"#1a7540":"#b8322a"}">${e[2]%2?L(["W","G","K"]):L(["L","P","Y"])}</span>`).join("");
     const last=A.r[A.r.length-1];
     html+=`<h3 style="margin:14px 0 6px">${ST} ${esc(o.a)}</h3>
      <div class="tgg"><div class="tgc"><span class="note">${L(["Castle battle","Batalla del castillo","Kale savaşı"])}</span><b>${shWL(sa.cw,sa.cl)} · ${shPct(sa.cw,sa.cl)}%</b></div>
       <div class="tgc"><span class="note">${L(["Preparation","Preparación","Hazırlık"])}</span><b>${shWL(sa.pw,sa.pl)} · ${shPct(sa.pw,sa.pl)}%</b></div>
       <div class="tgc"><span class="note">${L(["SvS played","SvS jugados","Oynanan SvS"])}</span><b>${sa.n}</b></div></div>
-     <p style="margin:10px 0 4px">${L(["Last 6 castle battles","Últimas 6 batallas del castillo","Son 6 kale savaşı"])}: ${chips}</p>
+     <p style="margin:10px 0 4px">${L(["Last 6 castle battles","Últimas 6 batallas del castillo","Son 6 kale savaşı"])}: <span id="shLast" style="display:inline-block;white-space:nowrap">${chips}</span></p>
      <p class="note" style="margin:0">${L(["Latest","Último","Son"])}: ${shDate(A.d[last[0]])} vs ${ST} ${last[1]} · ${L(["preparation","preparación","hazırlık"])} ${last[2]>=4?"?":last[2]>=2?L(["won","ganada","kazandı"]):L(["lost","perdida","kaybetti"])}, ${L(["castle","castillo","kale"])} ${last[2]%2?L(["won","ganado","kazandı"]):L(["lost","perdido","kaybetti"])}.
       ${sa.streak>1?(sa.lastWon?L(["Won the castle","Ganó el castillo","Kaleyi kazandı"]):L(["Lost the castle","Perdió el castillo","Kaleyi kaybetti"]))+" "+sa.streak+" "+L(["times in a row","veces seguidas","kez üst üste"])+".":""}
       ${L(["First SvS","Primer SvS","İlk SvS"])}: ${shDate(sa.first)}.</p>

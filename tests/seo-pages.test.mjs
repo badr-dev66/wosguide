@@ -141,3 +141,23 @@ test("new pages fit a phone in every language", async () => {
     await ctx.close();
   }));
 });
+
+test("pictures come from this site, and the share picture is a real file", () => {
+  const app = read("index.html");
+  assert.ok(!/cloudinary|subframe\.com/.test(app));
+  for (const f of ["home-tall.webp", "home-wide.webp"]) { assert.ok(app.includes(f), f); assert.ok(readFileSync(new URL("../" + f, import.meta.url)).length < 150000, f); }
+  for (const u of urls) { const m = /og:image" content="https:\/\/wosguide\.org\/([^"]+)"/.exec(read(fileOf(u))); assert.ok(m && existsSync(new URL("../" + m[1], import.meta.url)), u); }
+});
+
+test("SvS history keeps the last 6 results on one line", async () => {
+  for (const lang of ["en", "es", "tr"]) {
+    const { page, ctx } = await open("codes/");
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.evaluate(() => localStorage.setItem("wosguia.v1", JSON.stringify({ open: "2026-07-01", estado: "1532", stars: {} })));
+    await page.goto(base + `?lang=${lang}#svshist`);
+    await page.waitForSelector("#shLast span");
+    assert.equal(await page.locator("#shLast span").evaluateAll(a => new Set(a.map(x => Math.round(x.getBoundingClientRect().top))).size), 1, lang);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), lang);
+    await ctx.close();
+  }
+});
