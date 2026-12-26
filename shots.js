@@ -6,7 +6,7 @@
   const UI = new Set(("power troop troops total poder de tropas asker gucu guc toplam combatant combatants substitute substitutes combatientes combatiente suplente suplentes savasci savascilar yedek yedekler " +
     "legion legions legión lejyon foundry canyon clash battle batalla savasi member members miembro miembros uye uyeler participant participants list lista liste register registered registration sign up join joined registrar inscribir inscrito kayit kayitli " +
     "online offline ago hour hours minute minutes min mins day days hace horas hora minutos minuto dia dias conectado desconectado once saat dakika gun cevrimici cevrimdisi confirm cancel confirmar cancelar onayla iptal select selected all seleccionar elegir sec tumu " +
-    "rank ranking rango chief furnace horno firin level lv lvl nivel nv seviye sv alliance alianza ittifak name nombre isim remove add quitar ekle kaldir manage status state estado eyalet slot slots time utc fc r1 r2 r3 r4 r5 vs the of and to in for back close ok info rules reward rewards search sort by h m s d").split(" ").map(fold));
+    "rank ranking rango chief furnace horno firin level lv lvl nivel nv seviye sv alliance alianza ittifak name nombre isim remove add quitar ekle kaldir manage status state estado eyalet slot slots time utc fc r1 r2 r3 r4 r5 vs voted voto oy leader lider admins admin team equipo takim casual probation commander comandante komutan only the of and to in for back close ok info rules reward rewards search sort by h m s d").split(" ").map(fold));
   const num = s => +s.replace(/[.,\s]/g, "");
   // Power in millions from "123,456,789", "123.456.789", "45.3M" or "1.2B"; null when the text is not a power number.
   function power(t) {
@@ -34,11 +34,44 @@
     const w = words.filter(x => x.text.trim() && x.conf >= 25 && x.y1 > x.y0), hs = w.filter(x => x.text.length > 2 && x.conf >= 60).map(x => x.y1 - x.y0).sort((a, b) => a - b);
     const mid = hs[Math.floor(hs.length / 2)]; return mid ? w.filter(x => x.y1 - x.y0 < mid * 2) : w;
   }
+  // "192,444" "244" read as two words → "192,444,244"
+  function joinNum(words) {
+    const out = [];
+    for (const w of words.slice().sort((a, b) => a.x0 - b.x0)) { const h = w.y1 - w.y0, a = /^[.,]?\d{3}(?:[.,]\d{3})?$/.test(w.text) && out.find(o => /^\d{1,3}(?:[.,]\d{3})?[.,]?$/.test(o.text) && Math.abs(o.y1 - w.y1) < h * .5 && w.x0 - o.x1 > -h * .3 && w.x0 - o.x1 < h);
+      if (a) Object.assign(a, { text: a.text.replace(/[.,]$/, "") + "," + w.text.replace(/^[.,]/, ""), x1: w.x1, y0: Math.min(a.y0, w.y0), y1: Math.max(a.y1, w.y1), conf: Math.min(a.conf, w.conf) }); else out.push({ ...w }); }
+    return out;
+  }
   // Two readings of one picture: b fills in what a missed, and wins where it is clearly surer.
   function merge(a, b) {
     const out = [...a], hit = (p, q) => { const w = Math.min(p.x1, q.x1) - Math.max(p.x0, q.x0), h = Math.min(p.y1, q.y1) - Math.max(p.y0, q.y0); return w > 0 && h > 0 && w * h > .3 * Math.min((p.x1 - p.x0) * (p.y1 - p.y0), (q.x1 - q.x0) * (q.y1 - q.y0)); };
     for (const w of b) { const o = out.filter(x => hit(x, w)); if (!o.length) out.push(w); else if (w.conf > Math.max(...o.map(x => x.conf)) + 10 && Math.abs(w.text.length - o.reduce((n, x) => n + x.text.length, 0)) < 2) { out.splice(out.indexOf(o[0]), 1, w); for (const x of o.slice(1)) out.splice(out.indexOf(x), 1); } }
     return out;
+  }
+  // In a list the name always sits at the same place above its power. From the words of several pictures (same screen size)
+  // find that place: {dx, dy, h} = name's left edge and middle compared with the power's, and the height of the digits.
+  const mid = a => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
+  const powers = words => words.map(w => ({ ...w, p: power(w.text), cy: (w.y0 + w.y1) / 2, h: w.y1 - w.y0 })).filter(w => w.p !== null && w.conf >= 40 && !/\p{L}{2}/u.test(w.text));
+  function layout(pages) {
+    const c = [], hs = [];
+    for (const words of pages) for (const p of powers(words)) { hs.push(p.h);
+      for (const w of words) { const h = w.y1 - w.y0, dy = p.cy - (w.y0 + w.y1) / 2, dx = p.x0 - w.x0; if (w.conf >= 60 && w.text.length > 2 && !UI.has(fold(w.text)) && dy > p.h * .8 && dy < p.h * 3.5 && dx > -p.h && dx < p.h * 5 && h < p.h * 2.5) c.push({ dx, dy }); } }
+    if (c.length < 3) return null;
+    const h = mid(hs), near = q => c.filter(o => Math.abs(o.dx - q.dx) < h * .4 && Math.abs(o.dy - q.dy) < h * .5), best = c.map(near).sort((a, b) => b.length - a.length)[0];
+    return best.length >= 3 && best.length >= hs.length * .4 ? { dx: mid(best.map(o => o.dx)), dy: mid(best.map(o => o.dy)), h } : null;
+  }
+  // The name written at that place. Unlike name(), a single letter or a screen word may be part of it ("S Omar", "Team Ana").
+  function tidy(t) {
+    t = t.replace(/^\W{0,2}[\[(][^\])\s]{2,4}[\])]\s*/, "").replace(/[|\\~=«»<>{}©®“”"•·*^°§¥€£$%+]+/g, " ").replace(/\s+/g, " ").trim().replace(/^\S?[)\]}]\s+/, "").replace(/^[^\p{L}\p{N}_]+|[^\p{L}\p{N}_!?.)]+$/gu, "").slice(0, 30).trim();
+    return (t.match(/[\p{L}\p{N}]/gu) || []).length < 2 ? "" : t;
+  }
+  // rows of one picture when the place is known: each power with the words of its name, then names whose power is cut off (p = 0)
+  function placed(words, L) {
+    const out = [], left = new Set(), at = (x, cy) => { const w = words.filter(w => Math.abs((w.y0 + w.y1) / 2 - cy) < L.h * .8 && w.x0 > x - L.h * .5 && power(w.text) === null).sort((a, b) => a.x0 - b.x0), o = []; for (const k of w) { if (k.x0 - (o.length ? o[o.length - 1].x1 : x) > L.h * 2) break; o.push(k); } return o; };
+    const P = powers(words), cols = P.map(p => p.x0), col = mid(cols);
+    for (const p of P) { if (cols.length > 2 && cols.filter(x => Math.abs(x - p.x0) < L.h * .7).length < 2 && p.x0 > col) continue; // the total on top
+      const x = p.x0 - L.dx, cy = p.cy - L.dy, w = at(x, cy); w.forEach(k => left.add(k)); out.push({ x, cy, p: p.p, n: tidy(w.map(k => k.text).join(" ")), conf: w.length ? w.reduce((a, k) => a + k.conf, 0) / w.length : 0 }); }
+    for (const w of words) if (!left.has(w) && w.conf >= 50 && out.some(o => Math.abs(o.x - w.x0) < L.h * .4) && !out.some(o => Math.abs(o.cy - (w.y0 + w.y1) / 2) < L.h * 3)) { const o = at(w.x0, (w.y0 + w.y1) / 2), n = name(o.map(k => k.text).join(" ")); if (n) out.push({ x: w.x0, cy: (w.y0 + w.y1) / 2, p: 0, n, conf: w.conf }); }
+    return out.sort((a, b) => a.cy - b.cy);
   }
   // words: [{text, conf, x0, y0, x1, y1}] of one picture → [{n, p, on}] from top to bottom. p = millions (0: not seen).
   function parse(words) {
@@ -89,22 +122,52 @@
     for (let i = 0; i < d.length; i += 4) { let v = d[i] * .213 + d[i + 1] * .715 + d[i + 2] * .072; if (strong) v = (255 - v - 128) * 2 + 128; d[i] = d[i + 1] = d[i + 2] = v; }
     g.putImageData(im, 0, 0); return { c, k };
   }
-  // files → {rows, bad}. step(i, total, share 0–1) reports progress; bad = pictures that could not be opened.
+  // Enlarged copy of the strip where a name is, stretched to full contrast, dark on light.
+  function strip(img, x, y, w, h) {
+    x = Math.max(0, x); y = Math.max(0, y); const k = 72 / h, c = document.createElement("canvas"); c.width = Math.round(Math.min(w, img.naturalWidth - x) * k) + 40; c.height = 112;
+    const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, x, y, (c.width - 40) / k, h, 20, 20, c.width - 40, 72);
+    const im = g.getImageData(20, 20, c.width - 40, 72), d = im.data, v = new Uint8Array(d.length / 4), cnt = new Array(256).fill(0);
+    for (let i = 0; i < v.length; i++) { v[i] = d[i * 4] * .213 + d[i * 4 + 1] * .715 + d[i * 4 + 2] * .072; cnt[v[i]]++; }
+    let bg = 0; for (let i = 0; i < 256; i++) if (cnt[i] > cnt[bg]) bg = i; // most common gray = background
+    let lo = 0, hi = 255, n = 0; while (n < v.length * .01) n += cnt[lo++]; n = 0; while (n < v.length * .01) n += cnt[hi--];
+    const span = Math.max(30, bg - lo, hi - bg);
+    g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    for (let i = 0; i < v.length; i++) d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 255 - Math.min(255, Math.abs(v[i] - bg) / span * 255);
+    g.putImageData(im, 20, 20); return c;
+  }
+  // files → {rows, bad, legion}. step(i, total, share 0–1) reports progress; bad = pictures that could not be opened; legion = 0/1 when the title names it.
   async function read(files, step) {
     if (!root.Tesseract) await script(base + "tesseract.min.js");
-    let i = 0, pass = 0, bad = 0; const rows = [];
+    let i = 0, pass = 0, bad = 0; const pages = [], rows = [], legions = new Set();
     const worker = await Tesseract.createWorker("eng", 1, { workerPath: base + "worker.min.js", workerBlobURL: false, langPath: base.replace(/\/$/, ""), corePath: base + (WebAssembly.validate(SIMD) ? "tesseract-core-simd-lstm.wasm.js" : "tesseract-core-lstm.wasm.js"),
-      logger: m => { if (m.status === "recognizing text") step(i, files.length, (pass + m.progress) / 2); }, errorHandler: () => {} });
+      logger: m => { if (m.status === "recognizing text" && pass < 2) step(i, files.length, (pass + m.progress) / 2); }, errorHandler: () => {} });
+    const deco = w => w.conf < 60 && w.text.length < 3; // symbols around a name, read as a stray letter
+    const wordsOf = async (c, k) => { const { data } = await worker.recognize(c, {}, { blocks: true, text: false }); c.width = c.height = 0;
+      return (data.blocks || []).flatMap(b => b.paragraphs).flatMap(p => p.lines).flatMap(l => l.words).map(w => ({ text: w.text, conf: w.confidence, x0: w.bbox.x0 / k, x1: w.bbox.x1 / k, y0: w.bbox.y0 / k, y1: w.bbox.y1 / k })); };
     try {
       await worker.setParameters({ tessedit_pageseg_mode: "11" }); // scattered text, as on a game screen
       for (; i < files.length; i++) { pass = 0; step(i, files.length, 0); let img; try { img = await picture(files[i]); } catch (e) { bad++; continue; }
-        const got = [];
-        for (const [w, strong] of [[2000, true], [1000, false]]) { const { c, k } = gray(img, w, strong), { data } = await worker.recognize(c, {}, { blocks: true, text: false }); c.width = c.height = 0; pass++;
-          got.push(clean((data.blocks || []).flatMap(b => b.paragraphs).flatMap(p => p.lines).flatMap(l => l.words).map(w => ({ text: w.text, conf: w.confidence, x0: w.bbox.x0 / k, x1: w.bbox.x1 / k, y0: w.bbox.y0 / k, y1: w.bbox.y1 / k })))); }
+        const got = []; for (const [w, strong] of [[2000, true], [1000, false]]) { const { c, k } = gray(img, w, strong); got.push(joinNum(clean(await wordsOf(c, k)))); pass++; }
         const words = merge(got[0], got[1]);
-        for (const r of parse(words)) { const ex = rows.find(o => fold(o.n) === fold(r.n)); if (ex) { ex.p = ex.p || r.p; ex.on = ex.on || r.on; } else rows.push(r); } }
+        pages.push({ file: files[i], words, size: img.naturalWidth + "x" + img.naturalHeight }); }
+      pass = 2; await worker.setParameters({ tessedit_pageseg_mode: "7" }); // one line of text
+      const place = {}; for (const p of pages) if (!(p.size in place)) place[p.size] = layout(pages.filter(q => q.size === p.size).map(q => q.words));
+      for (const pg of pages) { const L = place[pg.size], img = await picture(pg.file); let r = null;
+        // the title says "Legion 1" or "Legion 2"; its lone digit is only read reliably up close
+        for (const w of pg.words.filter(w => /^(?:legion|lejyon)/.test(fold(w.text)))) { const h = w.y1 - w.y0, t = (await wordsOf(strip(img, w.x0 - h * .2, w.y0 - h * .3, h * 9, h * 1.6), 1)).map(x => x.text).join(" "), m = /(?:legion|lejyon)\s?([12il|])(?![\dil])/.exec(fold(t)); if (m) { legions.add(m[1] === "2" ? 1 : 0); break; } }
+        if (L) { r = placed(pg.words, L);
+          for (const o of r) if (o.p) { const w = (await wordsOf(strip(img, o.x - L.h * .1, o.cy - L.h, L.h * 16, L.h * 2.1), 1)).filter(w => w.conf >= 20), line = []; for (const x of w) { if (line.length && x.x0 - line[line.length - 1].x1 > 75) break; line.push(x); }
+            while (line.length > 1 && deco(line[line.length - 1])) line.pop(); while (line.length > 1 && deco(line[0])) line.shift();
+            const n = tidy(line.map(x => x.text).join(" ")), conf = line.length ? line.reduce((a, x) => a + x.conf, 0) / line.length : 0;
+            if (o.n.includes("_") && o.n.replace(/[_\s]/g, "") === n.replace(/[_\s]/g, "")) continue; // underscores are easily lost
+            if (n && conf > (o.conf >= 80 ? o.conf + 5 : o.conf - 5)) o.n = n; }
+          r = r.filter(o => o.n).map(o => ({ n: o.n, p: o.p, on: !!o.p })); }
+        for (const x of r && r.length ? r : parse(pg.words)) { const ex = rows.find(o => fold(o.n) === fold(x.n)) || (x.p && rows.find(o => o.p === x.p)); // the same power to the last digit = the same player
+          if (ex) { if (!ex.p) ex.n = x.n; ex.p = ex.p || x.p; ex.on = ex.on || x.on; } else rows.push(x); } }
     } finally { worker.terminate(); }
-    return { rows, bad };
+    // a name cut off at the edge of one picture is usually complete in another
+    const whole = rows.filter(o => o.p).map(o => fold(o.n)), keep = rows.filter(o => o.p || !(fold(o.n).length > 3 && whole.some(n => n.includes(fold(o.n)))));
+    return { rows: keep, bad, legion: legions.size === 1 ? [...legions][0] : null };
   }
-  root.WosShots = { read, parse, merge, known, power, name };
+  root.WosShots = { read, parse, merge, joinNum, layout, placed, tidy, known, power, name };
 })(typeof window === "undefined" ? globalThis : window);

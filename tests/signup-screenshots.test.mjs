@@ -57,6 +57,26 @@ test("stray text in a list with power numbers is dropped, or kept apart from the
   assert.deepEqual((await list(page, "fs")).map(x => x.n), ["Hunter", "Winter banner"]);
 });
 
+// Same layout as the game's "Legion 1 Combatants" window: commanders and a total on top, avatars, badges, rows cut off by scrolling.
+const gameRow = ([n, p]) => `<div style="height:66px;margin:5px 27px;background:#a9c0ea;border-radius:8px;position:relative"><i style="position:absolute;left:6px;top:6px;width:52px;height:52px;background:repeating-linear-gradient(45deg,#a33,#dc8 8px,#373 14px)"></i><b style="position:absolute;left:62px;top:17px;font-size:14px;color:#3c5a94;white-space:nowrap">${n}</b><span style="position:absolute;left:62px;top:40px;width:11px;height:12px;border-radius:4px;background:#e8f4ff;border:1px solid #37a"></span><span style="position:absolute;left:79px;top:38px;font-size:12px;color:#3a7cae">${p}</span><span style="position:absolute;right:16px;top:3px;font-size:11px;background:#3a3;color:#fff">Voted</span><span style="position:absolute;right:11px;top:26px;font-size:13px;color:#283">Join</span></div>`;
+const gameScreen = (rows, shift = 0, legion = 1) => `<style>h1{display:none}</style><div style="background:#111;height:60px"></div><div style="background:#dbe6f6;height:360px;overflow:hidden"><div style="background:#5f86c4;color:#fff;text-align:center;font-weight:bold;font-size:17px;padding:6px">Legion ${legion} Combatants</div><div style="color:#fff;background:#6fa5e4;margin:8px 27px;padding:8px;font-weight:bold;font-size:11px">Legion Commander: &nbsp; &nbsp; &nbsp; BigBoss &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; IceQueen</div><div style="margin:8px 27px;font-weight:bold;font-size:14px;color:#557">Power <span style="float:right;color:#57a">6,447,758,384</span></div><div style="height:240px;overflow:hidden"><div style="margin-top:${-shift}px">${rows.map(gameRow).join("")}</div></div></div>`;
+
+test("the game's own sign-up window gives only the players, with the legion from its title", async () => {
+  const { page, errors } = await openPage("#foundry"), all = [["BigBoss", "404,133,301"], ["S Omar", "245,017,717"], ["Lady Frost", "739,532,724"], ["Mehmet07", "339,444,124"], ["lord123456789", "299,147,464"], ["Hunter", "84,699,894"]];
+  await page.setInputFiles("#shfF", [await picture([], gameScreen(all)), await picture([], gameScreen(all, 210))]);
+  await page.waitForSelector("#shfBox", { timeout: 60000 });
+  assert.deepEqual(await rows(page), all.map(([n, p]) => [true, n, String(Math.round(+p.replace(/,/g, "") / 1e6))]));
+  assert.equal(await page.inputValue('[data-shleg="f"]'), "0");
+  await page.click('[data-shno="f"]'); await page.setInputFiles("#shfF", [await picture([], gameScreen(all, 0, 2))]); await page.waitForSelector("#shfBox", { timeout: 60000 });
+  assert.equal(await page.inputValue('[data-shleg="f"]'), "1");
+  assert.deepEqual(errors, []);
+});
+
+test("a power number split in two is joined, a neighbouring number is not", () => {
+  assert.deepEqual(S.joinNum([word("192,444", 100, 100, 170, 118), word("244", 176, 100, 205, 118)]).map(w => w.text), ["192,444,244"]);
+  assert.deepEqual(S.joinNum([word("192,444", 100, 100, 170, 118), word("244", 400, 100, 430, 118)]).map(w => w.text), ["192,444", "244"]);
+});
+
 test("a small reading slip uses the spelling already in the alliance, but never joins numbered accounts", () => {
   assert.equal(S.known("Mehmef", ["Mehmet", "Ana"]), "Mehmet");
   assert.equal(S.known("barbel", ["Bärbel"]), "Bärbel");

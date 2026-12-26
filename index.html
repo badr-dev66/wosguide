@@ -2125,12 +2125,12 @@ async function shotRead(k,files){const all=files.length;files=files.slice(0,10);
   const old=SHOT[k]&&SHOT[k].rows||[],leg=SHOT[k]?SHOT[k].leg:2,o=SHOT[k]={busy:true,leg,msg:L(["Getting the reader ready…","Preparando el lector…","Okuyucu hazırlanıyor…"])};shotDraw(k);
   const say=t=>{o.msg=t;const e=document.getElementById("sh"+k+"Msg");if(e&&e.textContent!==t)e.textContent=t};
   try{await shotLoad();
-    const {rows,bad}=await WosShots.read(files,(i,n,v)=>say(L([`Reading picture ${i+1} of ${n}…`,`Leyendo captura ${i+1} de ${n}…`,`${i+1}/${n} görüntü okunuyor…`])+" "+Math.round(v*100)+"%"));
+    const {rows,bad,legion}=await WosShots.read(files,(i,n,v)=>say(L([`Reading picture ${i+1} of ${n}…`,`Leyendo captura ${i+1} de ${n}…`,`${i+1}/${n} görüntü okunuyor…`])+" "+Math.round(v*100)+"%"));
     const names=[...new Set([...(RP.fs||[]),...(RP.cs||[]),...realMem()].map(x=>x.n).filter(Boolean))],res=[...old];
     for(const x of rows){const n=WosShots.known(x.n,names),p=Math.round(x.p),ex=res.find(y=>fold(y.n)===fold(n));if(ex){ex.p=ex.p||p;if(x.on){ex.on=true;ex.low=false}}else res.push({n,p,on:x.on,low:!x.on})}
     const found=res.filter(x=>!x.low).length;
     const extra=(bad?" "+L([`${bad} couldn't be opened.`,`${bad} no se pudieron abrir.`,`${bad} görüntü açılamadı.`]):"")+(all>10?" "+L(["Only the first 10 were read.","Solo se leyeron las 10 primeras.","Sadece ilk 10 tanesi okundu."]):"");
-    SHOT[k]=res.length?{rows:res,leg,msg:L([`${found} player${found===1?"":"s"} found. Fix any misread letters and untick anyone who isn't joining.`,`${found===1?"1 jugador encontrado":found+" jugadores encontrados"}. Corrige las letras mal leídas y desmarca a quien no participe.`,`${found} oyuncu bulundu. Yanlış okunan harfleri düzelt, katılmayanların işaretini kaldır.`])+extra}
+    SHOT[k]=res.length?{rows:res,leg:!old.length&&legion!==null?legion:leg,msg:L([`${found} player${found===1?"":"s"} found. Fix any misread letters and untick anyone who isn't joining.`,`${found===1?"1 jugador encontrado":found+" jugadores encontrados"}. Corrige las letras mal leídas y desmarca a quien no participe.`,`${found} oyuncu bulundu. Yanlış okunan harfleri düzelt, katılmayanların işaretini kaldır.`])+extra}
       :{leg,msg:L(["No names found. Use a sharp screenshot of the member list, not cropped too small.","No se encontraron nombres. Usa una captura nítida de la lista de miembros, sin recortarla demasiado.","İsim bulunamadı. Üye listesinin net bir ekran görüntüsünü kullan, çok küçük kırpma."])+extra};
   }catch(e){SHOT[k]={leg,rows:old.length?old:undefined,msg:L(["The reader couldn't load. Check your connection and try again.","No se pudo cargar el lector. Revisa tu conexión y prueba otra vez.","Okuyucu yüklenemedi. Bağlantını kontrol edip tekrar dene."])}}
   shotDraw(k);const b=document.getElementById("sh"+k+"Box");if(b)b.scrollIntoView({block:"nearest"})}
