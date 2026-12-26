@@ -480,6 +480,7 @@ details.fj[open]{border-color:var(--fire)}
 .shd summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mute)}.shl>div{display:grid;grid-template-columns:28px minmax(0,1fr) 84px;gap:4px 8px;align-items:center}.shl input:not([type=checkbox]){min-height:44px;width:100%;min-width:0;font-size:16px}.shl input[type=checkbox]{width:24px;height:24px;accent-color:var(--ice)}.shl em{grid-column:2/4;font-size:13px;color:var(--mute);font-style:normal}
 .atl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 12px;margin:8px 0;max-height:60vh;overflow:auto}.atl label{display:flex;gap:10px;align-items:center;min-height:44px;margin:0;cursor:pointer}.atl span{min-width:0;overflow-wrap:anywhere}.atl input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--ice)}
 .atm>div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;min-height:44px;border-bottom:1px solid var(--line)}.atm b{flex:1 1 110px;min-width:0;overflow-wrap:anywhere}.atm span{color:var(--mute);font-size:14px}.atm .btn{min-height:44px;min-width:44px;padding:4px 12px}
+.cps{display:block}.cpb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.cpb .btn{min-height:44px;margin:0}
 .fjt{display:grid;gap:4px;margin-top:6px}.fjt>div{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:0 8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
 .fjt span{grid-column:1;color:var(--mute);font-size:14px}.fjt button{grid-row:1/3;grid-column:2;min-height:44px;border:1px solid var(--line);border-radius:8px;background:none}
 #demo a,footer a{display:inline-block;padding:10px 2px;min-height:40px}
@@ -2353,6 +2354,7 @@ function rFoundryNotice(){
    e.preventDefault();
    const x=read();preview.value=x.text;
    if(x.issue){status.textContent=x.issue==="required"?t().required:"";return;}
+   if(x.text.length>CHAT_MAX){await chatCopy(x.text,status);return}
    try{
     await navigator.clipboard.writeText(x.text);
     if(preview.value===x.text)status.textContent=t().copied;
@@ -2669,6 +2671,28 @@ function importMembers(txt){let n=0;
     dropSample();const ex=RP.mem.find(x=>x.n.toLowerCase()===name.toLowerCase());if(ex)ex.h=h;else if(RP.mem.length<100)RP.mem.push({n:name,h});n++}catch(e){}}
   return n}
 
+/* ---------- Copy for the game chat: long texts go in parts ---------- */
+// The game doesn't publish its chat limit. The longest ready-made game message found was 423 characters, so parts stay well below that.
+const CHAT_MAX=300,CHATS={};
+function chatParts(text){const lines=[],out=[];
+  for(let l of text.trim().split("\n")){while(l.length>CHAT_MAX){let i=l.lastIndexOf(", ",CHAT_MAX-1)+1;if(i<80)i=l.lastIndexOf(" ",CHAT_MAX);if(i<80)i=CHAT_MAX;lines.push(l.slice(0,i));l=l.slice(i).trim()}lines.push(l)}
+  for(const l of lines){const c=out[out.length-1];if(c&&c.join("\n").length+1+l.length<=CHAT_MAX)c.push(l);else out.push([l])}
+  const z=out[out.length-1],y=out[out.length-2]; // no last message with only the signature line
+  if(y&&z.length===1&&y.length>1&&y[y.length-1].length+1+z[0].length<=CHAT_MAX)z.unshift(y.pop());
+  return out.map(c=>c.join("\n"))}
+// Same text without emojis, in case the game refuses them. The crown and the bolt say who does what, so they become words.
+const chatPlain=t=>t.replace(/👑\s*(?=[^\s=])/gu,"["+L(["Lead","Líder","Lider"])+"] ").replace(/🔩(?=\S)/gu,"["+L(["Bolts","Tornillos","Cıvata"])+"] ").replace(/→/g,"->").replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\u{1F3FB}-\u{1F3FF}\u{FE0F}\u{200D}\u{20E3}]/gu,"").replace(/[ \t]{2,}/g," ").replace(/^ +/gm,"");
+async function chatCopy(raw,m,after=""){const text=S.plain?chatPlain(raw):raw,parts=text.length<=CHAT_MAX?[text]:chatParts(text);CHATS[m.id]={raw,text,parts,done:new Set(),after};await chatPart(m,0)}
+async function chatPart(m,i){const o=CHATS[m.id],t=i<0?o.text:o.parts[i],n=o.parts.length;let ok=true;try{await navigator.clipboard.writeText(t)}catch(e){ok=false}
+  const area=ok?"":`<textarea readonly style="width:100%;min-height:120px;margin-top:6px;font-size:16px">${esc(t)}</textarea>`;
+  if(n<2){if(ok)m.textContent=T("copied")+o.after;else m.innerHTML=esc(T("copyFail"))+area;return}
+  if(ok&&i>=0)o.done.add(i);
+  const say=!ok?T("copyFail"):i<0?L(["The whole text is copied, for Discord or other apps.","Todo el texto copiado, para Discord u otras apps.","Metnin tamamı kopyalandı, Discord veya diğer uygulamalar için."])
+    :o.done.size===n?L([`Part ${i+1} is copied. That was the last one.`,`Parte ${i+1} copiada. Era la última.`,`${i+1}. bölüm kopyalandı. Bu sonuncuydu.`])
+    :(o.done.size===1?L([`Too long for one chat message, so it's in ${n} parts. `,`Es demasiado largo para un solo mensaje, así que va en ${n} partes. `,`Tek sohbet mesajı için çok uzun, bu yüzden ${n} bölüme ayrıldı. `]):"")+L([`Part ${i+1} is copied. Paste it in the game, then come back for the next one.`,`Parte ${i+1} copiada. Pégala en el juego y vuelve a por la siguiente.`,`${i+1}. bölüm kopyalandı. Oyuna yapıştır, sonra bir sonraki için geri dön.`]);
+  m.innerHTML=`<span class="cps">${esc(say+o.after)}</span><span class="cpb">${o.parts.map((_,j)=>`<button class="btn${o.done.has(j)?" sec":""}" type="button" data-cp="${j}">${o.done.has(j)?"✓ ":""}${L([`Copy part ${j+1}`,`Copiar parte ${j+1}`,`${j+1}. bölümü kopyala`])}</button>`).join("")}<button class="btn sec" type="button" data-cp="-1">${L(["Copy all","Copiar todo","Tümünü kopyala"])}</button><button class="btn sec" type="button" data-cpe>${S.plain?L(["With emojis","Con emojis","Emojili"]):L(["Without emojis","Sin emojis","Emojisiz"])}</button></span>${area}`;
+  const b=m.querySelector(`[data-cp="${i}"]`);if(document.activeElement===document.body)b.focus({preventScroll:true})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cp],[data-cpe]");if(!b)return;const m=b.parentElement.parentElement,o=CHATS[m.id];if(o&&b.dataset.cpe!==undefined){S.plain=S.plain?0:1;store();chatCopy(o.raw,m,o.after)}else if(o)chatPart(m,+b.dataset.cp)});
 function flash(t){const e=document.getElementById("toast");e.textContent=t;e.hidden=false;clearTimeout(flash.t);flash.t=setTimeout(()=>{e.hidden=true},3500)}
 
 /* ---------- Spend smart ---------- */
@@ -3608,7 +3632,7 @@ document.getElementById("mList").addEventListener("input",e=>{const i=e.target.d
 document.getElementById("mList").addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(d){RP.mem.splice(+d.dataset.del,1);rsave();rRally();return}
   const b=e.target.closest("[data-mh]");if(!b)return;const m=RP.mem[+b.dataset.mh],h=b.dataset.h;m.h=m.h.includes(h)?m.h.filter(x=>x!==h):[...m.h,h];rsave();b.setAttribute("aria-pressed",m.h.includes(h));const hs2=JH[RP.mode].map(x=>x[0]),sm=document.getElementById("ms"+b.dataset.mh);if(sm)sm.textContent=m.h.filter(x=>hs2.includes(x)).join(", ")||T("noJoiner");rPlan()});
 document.getElementById("mAdd").addEventListener("click",()=>{if(RP.mem.length>=100)return;RP.mem.push({n:(lang==="es"?"Miembro ":lang==="tr"?"Üye ":"Member ")+(RP.mem.length+1),h:[]});openMem=RP.mem.length-1;rsave();rRally();const ins=document.querySelectorAll("#mList input[data-mi]");const last=ins[ins.length-1];if(last){last.focus();last.select()}});
-document.getElementById("rCopy").addEventListener("click",async()=>{const t=copyText(),msg=document.getElementById("rCopied");try{await navigator.clipboard.writeText(t);msg.textContent=T("copied")}catch(err){msg.innerHTML=esc(T("copyFail"))+"<br><textarea readonly style='width:100%;min-height:120px;margin-top:6px;font-size:15px'>"+esc(t)+"</textarea>"}});
+document.getElementById("rCopy").addEventListener("click",async()=>{const t=copyText(),msg=document.getElementById("rCopied");await chatCopy(t,msg)});
 document.getElementById("homeBox").addEventListener("click",async e=>{if(e.target.id==="instX"){S.noInst=1;store();rHome();return}if(e.target.id==="instGo"&&instEvt){instEvt.prompt();try{await instEvt.userChoice}catch(_){}instEvt=null;rHome();return}if(e.target.id!=="shareBtn")return;const m=document.getElementById("shareMsg");const t=T("shareMsgTxt")+" "+SITE_URL;try{await navigator.clipboard.writeText(t);m.textContent=T("copied")}catch(err){m.textContent=t}});
 document.getElementById("rost").addEventListener("input",e=>{if(e.target.id==="rostName"){RP.name=e.target.value.slice(0,24);rsave();const b=document.querySelector(`#rostSel [data-ro="${RS.cur}"]`);if(b)b.textContent=RP.name||"#"+(RS.cur+1)}});
 document.getElementById("rost").addEventListener("click",e=>{
@@ -3629,7 +3653,7 @@ document.getElementById("rost").addEventListener("click",e=>{
 document.getElementById("noBrand").addEventListener("change",e=>{S.noBrand=e.target.checked;store()});
 document.getElementById("hoyCodes").addEventListener("click",async e=>{const b=e.target.closest("[data-code]");if(!b)return;const m=document.getElementById("hoyCodeMsg");markCodes();try{await navigator.clipboard.writeText(b.dataset.code);m.textContent=T("codeCopied")(b.dataset.code)}catch(err){m.textContent=b.dataset.code}});
 document.getElementById("codeList").addEventListener("click",async e=>{const b=e.target.closest("[data-code]");if(!b)return;const m=document.getElementById("codeMsg");try{await navigator.clipboard.writeText(b.dataset.code);m.textContent=T("codeCopied")(b.dataset.code)}catch(err){m.textContent=b.dataset.code}});
-document.getElementById("hoyCopy").addEventListener("click",async()=>{const t=todayText(),m=document.getElementById("hoyMsg");try{await navigator.clipboard.writeText(t);m.textContent=T("copied")+(evSample()?" "+T("evSample"):"")}catch(err){m.textContent=t}});
+document.getElementById("hoyCopy").addEventListener("click",async()=>{const t=todayText(),m=document.getElementById("hoyMsg");await chatCopy(t,m,evSample()?" "+T("evSample"):"")});
 document.getElementById("evEd").addEventListener("change",e=>{const d=e.target.dataset;if(d.en!=null)EV[+d.en].n=e.target.value.slice(0,30);else if(d.et!=null)EV[+d.et].t=e.target.value;else if(d.ee!=null)EV[+d.ee].e=+e.target.value;else return;delete EV[+(d.en??d.et??d.ee)].s;evSave();rHoy()});
 document.getElementById("evEd").addEventListener("click",e=>{const b=e.target.closest("[data-ed]");if(!b)return;EV.splice(+b.dataset.ed,1);evSave();rHoy()});
 document.getElementById("evAdd").addEventListener("click",()=>{if(EV.length>=30)return;EV.push({n:lang==="es"?"Evento":lang==="tr"?"Etkinlik":"Event",t:toLocalInput(new Date(Date.now()+36e5)),e:7});evSave();rHoy()});
@@ -3690,7 +3714,7 @@ fgBox.addEventListener("click",async e=>{if(e.target.id==="fgImg"){shareSheet("f
   if(e.target.id==="fgEdit"){fgEdit=!fgEdit;rFg();return}
   if(e.target.id==="fgReset"){FG().pos={};rsave();rFg();return}
   if(e.target.id==="fgAuto"){fgAuto();rFg();document.getElementById("fgMsg").textContent=L(["Split done. Move anyone with the dropdowns.","Reparto hecho. Mueve a quien quieras con los desplegables."]);return}
-  if(e.target.id==="fgCopy"){const t=fgText(),m=document.getElementById("fgMsg2");try{await navigator.clipboard.writeText(t);m.textContent=T("copied")}catch(err){m.innerHTML="<textarea readonly style='width:100%;min-height:120px'>"+esc(t)+"</textarea>"}}});
+  if(e.target.id==="fgCopy"){const t=fgText(),m=document.getElementById("fgMsg2");await chatCopy(t,m)}});
 const ccBox=document.getElementById("canyonBox");
 ccBox.addEventListener("change",e=>{const t=e.target,c=CCG();if(t.dataset.cca!==undefined){c.as[t.dataset.cca]=+t.value;rsave();rCanyon();return}
   if(t.id==="ccHome"){c.home=+t.value;rsave();rCanyon();return}
@@ -3698,7 +3722,7 @@ ccBox.addEventListener("change",e=>{const t=e.target,c=CCG();if(t.dataset.cca!==
 ccBox.addEventListener("click",async e=>{const t=e.target,id=t.id;
   if(id==="ccImg"){shareSheet("canyon-plan",L(["Canyon Clash plan","Plan de Canyon Clash"])+" · "+L(CCT[CCG().home]),ccMap(),ccText(),"ccMsg2");return}
   if(id==="ccAuto"){ccAuto();rCanyon();document.getElementById("ccMsg").textContent=L(["Split done. Move anyone with the dropdowns.","Reparto hecho. Mueve a quien quieras con los desplegables."]);return}
-  if(id==="ccCopy"){const x=ccText(),m=document.getElementById("ccMsg2");try{await navigator.clipboard.writeText(x);m.textContent=T("copied")}catch(err){m.innerHTML="<textarea readonly style='width:100%;min-height:120px'>"+esc(x)+"</textarea>"}return}
+  if(id==="ccCopy"){const x=ccText(),m=document.getElementById("ccMsg2");await chatCopy(x,m);return}
   if(id==="cjSend"){const n=document.getElementById("cjName").value.trim(),m=document.getElementById("cjMsg");if(!n){m.textContent=L(["Add your in-game name first.","Pon primero tu nombre del juego."]);document.getElementById("cjName").focus();return}
     try{const me=JSON.parse(localStorage.getItem("wosguia.me")||"{}");me.n=n;localStorage.setItem("wosguia.me",JSON.stringify(me))}catch(err){}fjShare(L(["🏜️ Canyon sign-up","🏜️ Inscripción Canyon"])+"\n"+cjCode(),"cjMsg");return}
   if(id==="cjInv"){fjShare(cjInvite(),"cjMsg2");return}
@@ -3745,21 +3769,21 @@ document.getElementById("lineBox").addEventListener("click",async e=>{const id=e
   if(id==="vsUse"){S.estado=VIEWST.estado;realDay(VIEWST.open,"est");VIEWST=null;route();flash(L(["Saved as your state.","Guardado como tu estado."]));return}
   if(id==="vsBack"){VIEWST=null;route();return}
   if(id==="stShare"){fjShare(stateText(),"stMsg")}});
-document.getElementById("wkBox").addEventListener("click",async e=>{if(e.target.id!=="wkCopy")return;const t=weekText(),m=document.getElementById("wkMsg");try{await navigator.clipboard.writeText(t);m.textContent=T("copied")+(evSample()?" "+T("evSample"):"")}catch(err){m.innerHTML="<textarea readonly style='width:100%;min-height:140px'>"+esc(t)+"</textarea>"}});
+document.getElementById("wkBox").addEventListener("click",async e=>{if(e.target.id!=="wkCopy")return;const t=weekText(),m=document.getElementById("wkMsg");await chatCopy(t,m,evSample()?" "+T("evSample"):"")});
 document.getElementById("statsBox").addEventListener("click",async e=>{const id=e.target.id,o=stGet();
   if(id==="stSave"){const r=stParse(document.getElementById("stIn").value),n=Object.keys(r).length,m=document.getElementById("stMsg");
     if(!n){m.textContent=L(["No “name power” lines found.","No hay líneas “nombre poder”."]);return}
     const d=new Date().toISOString().slice(0,10);if(o.s.length&&o.s[o.s.length-1].d===d)o.s[o.s.length-1]={d,r};else o.s.push({d,r});
     if(o.s.length>52)o.s=o.s.slice(-52);stPut(o);rStats();document.getElementById("stMsg").textContent=L([`${n} members saved.`,`${n} miembros guardados.`,`${n} üye kaydedildi.`]);return}
   if(id==="stDel"){if(!e.target.dataset.sure){e.target.dataset.sure="1";e.target.textContent=L(["Tap again to delete","Toca otra vez para borrar"]);return}o.s.pop();stPut(o);rStats();return}
-  if(id==="stTop"){const t=stTopText(),m=document.getElementById("stMsg2");if(!t){m.textContent=L(["Save two weeks first.","Guarda primero dos semanas."]);return}try{await navigator.clipboard.writeText(t);m.textContent=T("copied")}catch(err){m.textContent=t}}});
+  if(id==="stTop"){const t=stTopText(),m=document.getElementById("stMsg2");if(!t){m.textContent=L(["Save two weeks first.","Guarda primero dos semanas."]);return}await chatCopy(t,m)}});
 const bearBox=document.getElementById("bearBox");
 bearBox.addEventListener("input",e=>{const k=e.target.dataset.b;if(!k)return;S.bear=Object.assign({},S.bear||{},{[k]:(k==="nx"||k==="nx2")?e.target.value:e.target.value===""?0:+e.target.value});store();if(k==="nx"||k==="nx2"||k==="cyc")bNext();else bCalc()});
 bearBox.addEventListener("click",async e=>{
   if(e.target.id==="bNow"){const d=new Date(),z=n=>String(n).padStart(2,"0"),i=bearBox.querySelector('[data-b="nx"]');
     i.value=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;i.dispatchEvent(new Event("input",{bubbles:true}));return}
-  if(e.target.id!=="bCopy")return;const t=bText(),m=document.getElementById("bMsg");try{await navigator.clipboard.writeText(t);m.textContent=T("copied")}catch(err){m.innerHTML=esc(T("copyFail"))+"<br><textarea readonly style='width:100%;min-height:120px;margin-top:6px'>"+esc(t)+"</textarea>"}});
-document.getElementById("tpCopy").addEventListener("click",async()=>{const m=document.getElementById("tpMsg");try{await navigator.clipboard.writeText(document.getElementById("tpOut").value);m.textContent=T("copied")}catch(err){document.getElementById("tpOut").select()}});
+  if(e.target.id!=="bCopy")return;const t=bText(),m=document.getElementById("bMsg");await chatCopy(t,m)});
+document.getElementById("tpCopy").addEventListener("click",async()=>{const m=document.getElementById("tpMsg");await chatCopy(document.getElementById("tpOut").value,m)});
 document.getElementById("mcHeroes").addEventListener("click",e=>{const b=e.target.closest("[data-h]");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")});
 document.getElementById("mcCopy").addEventListener("click",async()=>{const name=document.getElementById("mcName").value.trim(),m=document.getElementById("mcMsg");if(!name){m.textContent=T("mcNeedName");return}
   const h=[...document.querySelectorAll("#mcHeroes [aria-pressed=true]")].map(b=>b.dataset.h);try{localStorage.setItem("wosguia.me",JSON.stringify({n:name,h}))}catch(err){}
