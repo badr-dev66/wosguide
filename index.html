@@ -478,6 +478,8 @@ details.fj[open]{border-color:var(--fire)}
 .fjs .btn.shup{display:inline-flex;align-items:center;position:relative;overflow:hidden;min-height:44px;cursor:pointer}.fjs input.shf{position:absolute;inset:0;width:100%;height:100%;min-height:44px;margin:0;padding:0;opacity:0;cursor:pointer;font-size:0}.shup:focus-within{outline:3px solid var(--ice);outline-offset:2px}
 .shr{border:2px solid var(--fire);border-radius:12px;padding:12px;margin:8px 0;display:grid;gap:8px}.shr h4{margin:0}.shl{display:grid;gap:6px;max-height:60vh;overflow:auto}
 .shd summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mute)}.shl>div{display:grid;grid-template-columns:28px minmax(0,1fr) 84px;gap:4px 8px;align-items:center}.shl input:not([type=checkbox]){min-height:44px;width:100%;min-width:0;font-size:16px}.shl input[type=checkbox]{width:24px;height:24px;accent-color:var(--ice)}.shl em{grid-column:2/4;font-size:13px;color:var(--mute);font-style:normal}
+.atl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 12px;margin:8px 0;max-height:60vh;overflow:auto}.atl label{display:flex;gap:10px;align-items:center;min-height:44px;margin:0;cursor:pointer}.atl span{min-width:0;overflow-wrap:anywhere}.atl input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--ice)}
+.atm>div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;min-height:44px;border-bottom:1px solid var(--line)}.atm b{flex:1 1 110px;min-width:0;overflow-wrap:anywhere}.atm span{color:var(--mute);font-size:14px}.atm .btn{min-height:44px;min-width:44px;padding:4px 12px}
 .fjt{display:grid;gap:4px;margin-top:6px}.fjt>div{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:0 8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
 .fjt span{grid-column:1;color:var(--mute);font-size:14px}.fjt button{grid-row:1/3;grid-column:2;min-height:44px;border:1px solid var(--line);border-radius:8px;background:none}
 #demo a,footer a{display:inline-block;padding:10px 2px;min-height:40px}
@@ -1548,11 +1550,15 @@ if(!RS||!Array.isArray(RS.list)||!RS.list.length){let old=null;try{old=JSON.pars
 const num=(v,a,b,d)=>{v=Number(v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d};
 const fixSign=l=>(Array.isArray(l)?l:[]).filter(x=>isObj(x)&&String(x.n??"").trim()).slice(0,100).map(x=>({n:String(x.n).slice(0,30),l:ci(x.l??2,0,2,2),p:num(x.p,0,1e5,0),a:ci(x.a??3,0,3,3),c:x.c?1:0}));
 const fixAs=(o,mx)=>Object.fromEntries(Object.entries(isObj(o)?o:{}).filter(([,v])=>Number.isInteger(v)&&v>=0&&v<=mx));
+// Attendance: battles, newest first: {d:"2026-12-27", m:[[name, 1 came / 0 missed], …]}
+const ATT_MAX=20,attDay=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&ymd(parse(d))===d;
+const fixAtt=l=>(Array.isArray(l)?l:[]).filter(b=>isObj(b)&&typeof b.d==="string"&&attDay(b.d)&&Array.isArray(b.m)).map(b=>({d:b.d,m:b.m.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&x[0].trim()).slice(0,100).map(x=>[x[0].slice(0,30),x[1]?1:0])})).filter((b,i,a)=>a.findIndex(y=>y.d===b.d)===i).sort((a,b)=>a.d<b.d?1:-1).slice(0,ATT_MAX);
 function fixRoster(r){
   r.name=String(r.name??"").slice(0,24);r.leaders=String(r.leaders??"").slice(0,1000);r.march=ci(r.march,1,6,2);
   if(r.mode!=="gar")r.mode="atk";
   r.mem=r.mem.filter(isObj);r.mem.forEach(m=>{m.n=String(m.n??"").slice(0,30);m.h=(Array.isArray(m.h)?m.h:[]).filter(h=>typeof h==="string").map(heroNow)});
   if(r.fs)r.fs=fixSign(r.fs);if(r.cs)r.cs=fixSign(r.cs);
+  if(!isObj(r.at))delete r.at;else r.at={f:fixAtt(r.at.f),c:fixAtt(r.at.c)};
   if(!isObj(r.fg))delete r.fg;else{const g=r.fg;g.as=fixAs(g.as,3);g.rep=Array.isArray(g.rep)&&g.rep.length===4?g.rep.map((v,i)=>ci(v,0,3,i)):null;
     g.pos=Object.fromEntries(Object.entries(isObj(g.pos)?g.pos:{}).filter(([,v])=>Array.isArray(v)&&v.length===2).map(([k,v])=>[k,[num(v[0],36,324,180),num(v[1],20,360,190)]]))}
   if(!isObj(r.cc))delete r.cc;else{const c=r.cc;c.as=fixAs(c.as,2);c.voice=String(c.voice??"").slice(0,30);c.fuel=[0,1].map(i=>String((Array.isArray(c.fuel)&&c.fuel[i])||"").slice(0,30))}
@@ -1714,8 +1720,8 @@ const SEARCH=[
  {v:"academy",k:"war academy helios t11 fcs fire crystal shards steel research path academia guerra fragmentos acero investigacion savas akademisi ates kristali parcalari celik arastirma",d:["Shards, Steel and time to unlock T11","Fragmentos, acero y tiempo para desbloquear T11","T11'i açmak için parça, çelik ve süre"]},
  {v:"linea",k:"timeline generation gen pets war academy t11 helios state age linea tiempo calendario mascotas academia zaman cizelgesi nesil evcil akademi unlock schedule generaciones guerra jenerasyon pet savas akademisi",d:["When each generation, pet and feature unlocks in your state","Cuándo llega cada generación, mascota y función a tu estado","Eyaletinde nesillerin, evcil hayvanların ve özelliklerin açılış zamanı"]},
  {v:"datos",k:"my data state day backup restore settings mis datos estado dia copia restaurar verilerim eyalet gun yedek export import servidor perfil cuenta server sunucu hesabim",d:["Your state number, state day and backups","Tu número de estado, día del estado y copias de seguridad","Eyalet numaran, eyalet günü ve yedekler"]},
- {v:"foundry",k:"screenshot captura foto ekran goruntusu members miembros uye foundry battle sign up groups call-up fundicion grupos inscripcion dokumhane grup kayit register legion evento lejyon savasi",d:["Foundry sign-ups, 4 groups and the battle plan","Inscripciones de Foundry, 4 grupos y plan de batalla","Foundry kayıtları, 4 grup ve savaş planı"]},
- {v:"canyon",k:"screenshot captura foto ekran goruntusu members miembros uye canyon clash territory canon kanyon choque batalla catismasi savasi",d:["Canyon Clash sign-ups and battle plan","Inscripciones y plan de batalla de Canyon Clash","Canyon Clash kayıtları ve savaş planı"]},
+ {v:"foundry",k:"attendance asistencia katilim absent missed ausentes screenshot captura foto ekran goruntusu members miembros uye foundry battle sign up groups call-up fundicion grupos inscripcion dokumhane grup kayit register legion evento lejyon savasi",d:["Foundry sign-ups, 4 groups and the battle plan","Inscripciones de Foundry, 4 grupos y plan de batalla","Foundry kayıtları, 4 grup ve savaş planı"]},
+ {v:"canyon",k:"attendance asistencia katilim absent missed ausentes screenshot captura foto ekran goruntusu members miembros uye canyon clash territory canon kanyon choque batalla catismasi savasi",d:["Canyon Clash sign-ups and battle plan","Inscripciones y plan de batalla de Canyon Clash","Canyon Clash kayıtları ve savaş planı"]},
  {v:"svs",k:"svs state vs ke king prep battle budget points checklist presupuesto puntos butce puan sunfire castle castillo guerra estados preparacion eyalet savasi kale hazirlik",d:["SvS budget, points planner and checklist","Presupuesto, puntos y lista de SvS","SvS bütçesi, puan planlayıcı ve kontrol listesi"]},
  {v:"rally",k:"rally rallies joiner garrison leaders roster unirse guarnicion ralli garnizon joiners defense jessie jasser katilimci toplanma",d:["Rally joiners: who sends which hero","Participantes del rally: quién envía qué héroe","Ralli katılımcıları: kim hangi kahramanı gönderir"]},
  {v:"bear",k:"bear hunt trap damage oso caza trampa ayi av tuzak hasar dano avi tuzagi",d:["Bear Hunt planner: rallies and damage","Planificador de la caza del oso: rallies y daño","Ayı avı planlayıcı: ralliler ve hasar"]},
@@ -2145,6 +2151,46 @@ function shotInput(e){const d=e.target.dataset;for(const [a,f] of [["shon","on"]
 function shotClick(e){const d=e.target.dataset;if(d.shadd)shotAdd(d.shadd);else if(d.shno){SHOT[d.shno]=null;shotDraw(d.shno)}
   else if(d.shrow){const k=d.shrow,r=SHOT[k].rows;r.push({n:"",p:0,on:true});shotDraw(k);document.querySelector(`[data-shn="${k}${r.length-1}"]`).focus()}}
 
+/* ---------- Attendance (Foundry f, Canyon c) ---------- */
+// One record per battle day, kept in the roster (RP.at). Draft: d = day, off = names unticked, rec = only the names of that saved battle.
+const ATT={f:null,c:null},attOpen={};
+const attList=k=>(RP.at&&RP.at[k])||[];
+function attDraft(k,d,rec){const b=attList(k).find(x=>x.d===d);return ATT[k]={rp:RP,d,rec:!!(rec&&b),off:new Set((b?b.m:[]).filter(x=>!x[1]).map(x=>fold(x[0])))}}
+function attNames(k){const a=ATT[k],b=attList(k).find(x=>x.d===a.d),out=b?b.m.map(x=>x[0]):[],have=new Set(out.map(fold));
+  if(!a.rec)for(const x of RP[shotList(k)]||[])if(!have.has(fold(x.n))&&out.length<100){have.add(fold(x.n));out.push(x.n)}
+  return out.sort((x,y)=>x.localeCompare(y))}
+// name → {n, of, no}: battles signed up for and battles missed
+function attStats(k){const M=new Map();for(const b of attList(k))for(const [n,ok] of b.m){const f=fold(n),o=M.get(f)||{n,of:0,no:0};o.of++;if(!ok)o.no++;M.set(f,o)}return M}
+const attMiss=o=>L([`missed ${o.no} of ${o.of}`,`faltó ${o.no} de ${o.of}`,`${o.of} savaşın ${o.no} tanesine gelmedi`]);
+function attBox(k){if(!ATT[k]||ATT[k].rp!==RP)attDraft(k,ymd(today()));
+  const a=ATT[k],id="at"+k,ns=attNames(k),bs=attList(k),st=[...attStats(k).values()],miss=st.filter(o=>o.no).sort((x,y)=>y.no-x.no||y.no/y.of-x.no/x.of||x.n.localeCompare(y.n));
+  return `<details class="tl fj" id="${id}Box"${attOpen[k]?" open":""}><summary><b>${L(["✅ Attendance: who showed up","✅ Asistencia: quién vino","✅ Katılım: kim geldi"])}</b></summary>
+  ${ns.length?`<p class="note">${L(["After the battle, untick who didn't show up and save.","Tras la batalla, desmarca a quien no vino y guarda.","Savaştan sonra gelmeyenlerin işaretini kaldır ve kaydet."])}</p>
+  <label><span>${L(["Battle day","Día de la batalla","Savaş günü"])}</span><input type="date" data-atd="${k}" value="${a.d}" max="${ymd(today())}"></label>
+  <div class="atl" id="${id}L">${attRows(k)}</div>
+  <div class="prow"><button class="btn" type="button" data-atsave="${k}">${attBtn(k)}</button><span class="note" id="${id}N">${attCount(k)}</span></div>`:`<p class="note">${L(["Add sign-ups first. Then you can tick who showed up here.","Añade primero los inscritos. Luego podrás marcar aquí quién vino.","Önce kayıtları ekle. Sonra kimin geldiğini burada işaretleyebilirsin."])}</p>`}
+  <p class="note" id="${id}Msg" role="status"></p>
+  ${bs.length?`<h4>${L(["Who misses most","Quién falta más","En çok kim gelmiyor"])}</h4>${miss.length?`<div class="atm">${miss.map(o=>`<div><b>${esc(o.n)}</b><span>${attMiss(o)}</span></div>`).join("")}</div>`:""}
+  <p class="note">${miss.length?L([`${st.length-miss.length} never missed.`,`${st.length-miss.length} no han faltado nunca.`,`${st.length-miss.length} kişi hiç kaçırmadı.`]):L(["Nobody has missed a battle.","Nadie ha faltado a ninguna batalla.","Kimse savaş kaçırmadı."])}</p>
+  <h4>${L(["Saved battles","Batallas guardadas","Kayıtlı savaşlar"])}</h4><div class="atm">${bs.map(b=>`<div><b>${fmt(parse(b.d))}</b><span>${L([`${b.m.filter(x=>x[1]).length} of ${b.m.length} came`,`vinieron ${b.m.filter(x=>x[1]).length} de ${b.m.length}`,`${b.m.length} kişiden ${b.m.filter(x=>x[1]).length} kişi geldi`])}</span><button class="btn sec" type="button" data-ated="${k}${b.d}" aria-label="${L(["Edit","Editar","Düzenle"])} ${fmt(parse(b.d))}">${L(["Edit","Editar","Düzenle"])}</button><button class="btn sec" type="button" data-atdel="${k}${b.d}" aria-label="${L(["Delete","Borrar","Sil"])} ${fmt(parse(b.d))}">✕</button></div>`).join("")}</div>
+  <p class="cap">${L([`Only on this device. Keeps the last ${ATT_MAX} battles, even if you clear the sign-up list.`,`Solo en este dispositivo. Guarda las últimas ${ATT_MAX} batallas, aunque vacíes la lista de inscritos.`,`Yalnızca bu cihazda. Kayıt listesini temizlesen bile son ${ATT_MAX} savaşı saklar.`])}</p>`:""}</details>`}
+const attRows=k=>attNames(k).map(n=>`<label><input type="checkbox" data-aton="${k}" data-n="${esc(n)}"${ATT[k].off.has(fold(n))?"":" checked"}><span>${esc(n)}</span></label>`).join("");
+const attBtn=k=>attList(k).some(b=>b.d===ATT[k].d)?L(["Update attendance","Actualizar asistencia","Katılımı güncelle"]):L(["Save attendance","Guardar asistencia","Katılımı kaydet"]);
+function attCount(k){const ns=attNames(k),n=ns.filter(x=>!ATT[k].off.has(fold(x))).length;return L([`${n} of ${ns.length} came`,`vinieron ${n} de ${ns.length}`,`${ns.length} kişiden ${n} kişi geldi`])}
+const attSay=(k,t)=>{document.getElementById("at"+k+"Msg").textContent=t};
+function attChange(e){if(e.type!=="change")return;const t=e.target,d=t.dataset;
+  if(d.aton){const o=ATT[d.aton].off,f=fold(d.n);t.checked?o.delete(f):o.add(f);document.getElementById("at"+d.aton+"N").textContent=attCount(d.aton)}
+  else if(d.atd){const k=d.atd;if(!attDay(t.value)||t.value>ymd(today())){t.value=ATT[k].d;attSay(k,L(["Pick today or an earlier day.","Elige hoy o un día anterior.","Bugünü ya da önceki bir günü seç."]));return}
+    const off=ATT[k].off,is=x=>attList(k).some(b=>b.d===x),keep=!is(t.value)&&!is(ATT[k].d);attDraft(k,t.value);if(keep)ATT[k].off=off; // a new day keeps the ticks already made
+    // only the list changes: drawing the date field again would close the phone's date wheel
+    document.getElementById("at"+k+"L").innerHTML=attRows(k);document.getElementById("at"+k+"N").textContent=attCount(k);document.querySelector(`[data-atsave="${k}"]`).textContent=attBtn(k);attSay(k,"")}}
+function attClick(e){const t=e.target,d=t.dataset;
+  if(d.atsave){const k=d.atsave,a=ATT[k],m=attNames(k).map(n=>[n,a.off.has(fold(n))?0:1]);RP.at=RP.at||{f:[],c:[]};RP.at[k]=fixAtt([{d:a.d,m},...attList(k).filter(b=>b.d!==a.d)]);
+    const kept=RP.at[k].some(b=>b.d===a.d);rsave();attDraft(k,kept?a.d:ymd(today()),a.rec);shotDraw(k);attSay(k,kept?L(["Saved.","Guardado.","Kaydedildi."]):L([`Not saved: older than the last ${ATT_MAX} battles.`,`Sin guardar: es anterior a las últimas ${ATT_MAX} batallas.`,`Kaydedilmedi: son ${ATT_MAX} savaştan daha eski.`]))}
+  else if(d.ated){const k=d.ated[0];attDraft(k,d.ated.slice(1),true);shotDraw(k);document.getElementById("at"+k+"Box").scrollIntoView({block:"start"})}
+  else if(d.atdel){if(!t.dataset.sure){t.dataset.sure="1";t.textContent=L(["Delete?","¿Borrar?","Silinsin mi?"]);return}
+    const k=d.atdel[0],day=d.atdel.slice(1);RP.at[k]=attList(k).filter(b=>b.d!==day);rsave();if(ATT[k].d===day)attDraft(k,ymd(today()));shotDraw(k);attSay(k,L(["Deleted.","Borrado.","Silindi."]))}}
+
 /* Canyon sign-ups (same system as Foundry, own list) */
 function cjCode(){const g=id=>document.getElementById(id);return "WC1:"+b64e({n:g("cjName").value.trim().slice(0,30),l:+g("cjLeg").value,p:Math.max(0,Math.round(+g("cjPow").value||0)),a:+g("cjAv").value,c:g("cjCap").checked?1:0})}
 function cjInvite(){return L(["🏜️ CANYON CLASH SIGN-UP! Open this link, fill the Join form (30 s) and send me the code it gives you:","🏜️ ¡INSCRIPCIÓN CANYON CLASH! Abre este enlace, rellena el formulario (30 s) y mándame el código que te da:"])+"\n"+SITE_URL+"#cjoin\n"+L(["If it opens on another page: Alliance & events › Canyon › Join.","Si se abre en otra página: Alianza y eventos › Canyon › Unirme."])}
@@ -2155,7 +2201,7 @@ function cjImport(txt){RP.cs=RP.cs||[];let n=0;
     if(!RP.mem.some(x=>x.n.toLowerCase()===name.toLowerCase())&&RP.mem.length<100)RP.mem.push({n:name,h:[]});n++}catch(e){}}
   rsave();return n}
 function rCj(){const box=document.getElementById("cjBox");let me={};try{me=JSON.parse(localStorage.getItem("wosguia.me"))||{}}catch(e){}
-  const cs=RP.cs||[],cnt=i=>cs.filter(x=>x.l===i).length,tot=cs.reduce((a,x)=>a+x.p,0);
+  const cs=RP.cs||[],AS=attStats("c"),late=n=>{const o=AS.get(fold(n));return o&&o.no?" · ❌ "+attMiss(o):""},cnt=i=>cs.filter(x=>x.l===i).length,tot=cs.reduce((a,x)=>a+x.p,0);
   box.innerHTML=`<details class="tl fj"${cjOpen?" open":""} id="cjJoin"><summary><b>${L(["🙋 I'm a member: join Canyon","🙋 Soy miembro: unirme a Canyon"])}</b></summary>
   <p class="note" style="margin:6px 0">${L(["Fill this in and send the code to your R4/R5. Nothing is stored online.","Rellénalo y manda el código a tu R4/R5. No se guarda nada en internet."])}</p>
   <div class="g3"><label><span>${L(["In-game name","Nombre en el juego"])}</span><input id="cjName" maxlength="30" value="${esc(me.n||"")}"></label>
@@ -2170,7 +2216,7 @@ function rCj(){const box=document.getElementById("cjBox");let me={};try{me=JSON.
   <textarea id="cjPaste" placeholder="WC1:…" style="min-height:80px;width:100%"></textarea>
   <div class="prow"><button class="btn" type="button" id="cjImp">${L(["Add to list","Añadir a la lista"])}</button>${cs.length?`<button class="btn sec" type="button" id="cjClr">${L(["Clear list","Vaciar lista"])}</button>`:""}<span class="note" id="cjMsg2" aria-live="polite"></span></div>
   ${cs.length?`<div class="setr"><div><span>${L(["Signed up","Inscritos"])}</span><b>${cs.length}<small style="font-size:14px;color:var(--mute)"> / ${signMax()}</small></b></div><div><span>${L(FJL[0])}</span><b>${cnt(0)}</b></div><div><span>${L(FJL[1])}</span><b>${cnt(1)}</b></div><div><span>${L(["Can lead","Pueden liderar"])}</span><b>${cs.filter(x=>x.c).length}</b></div><div><span>${L(["Total power","Poder total"])}</span><b>${fN(tot)}M</b></div></div>
-  <div class="fjt">${[...cs].sort((a,b)=>b.p-a.p).map(x=>`<div><b>${esc(x.n)}${x.c?" ⭐":""}</b><span>${L(FJL[x.l])} · ${fN(x.p)}M · ${L(FJA[x.a]??FJA[3])}</span><button type="button" data-cjdel="${esc(x.n)}" aria-label="${L(["Remove","Quitar"])} ${esc(x.n)}">✕</button></div>`).join("")}</div>`:`<p class="note">${L(["No sign-ups yet.","Aún no hay inscritos."])}</p>`}</div>`;
+  <div class="fjt">${[...cs].sort((a,b)=>b.p-a.p).map(x=>`<div><b>${esc(x.n)}${x.c?" ⭐":""}</b><span>${L(FJL[x.l])} · ${fN(x.p)}M · ${L(FJA[x.a]??FJA[3])}${late(x.n)}</span><button type="button" data-cjdel="${esc(x.n)}" aria-label="${L(["Remove","Quitar"])} ${esc(x.n)}">✕</button></div>`).join("")}</div>`:`<p class="note">${L(["No sign-ups yet.","Aún no hay inscritos."])}</p>`}</div>`+attBox("c");
   if(cjOpen){cjOpen=false;setTimeout(()=>document.getElementById("cjJoin").scrollIntoView({block:"start"}),50)}
 }
 
@@ -2188,7 +2234,7 @@ function fjImport(txt){RP.fs=RP.fs||[];let n=0;
   rsave();return n}
 function rFj(){
   const box=document.getElementById("fjBox");let me={};try{me=JSON.parse(localStorage.getItem("wosguia.me"))||{}}catch(e){}
-  const fs=RP.fs||[],cnt=i=>fs.filter(x=>x.l===i).length,tot=fs.reduce((a,x)=>a+x.p,0);
+  const fs=RP.fs||[],AS=attStats("f"),late=n=>{const o=AS.get(fold(n));return o&&o.no?" · ❌ "+attMiss(o):""},cnt=i=>fs.filter(x=>x.l===i).length,tot=fs.reduce((a,x)=>a+x.p,0);
   const sel=(id,opts)=>`<select id="${id}">${opts.map((o,i)=>`<option value="${i}"${i===2?" selected":""}>${L(o)}</option>`).join("")}</select>`;
   box.innerHTML=`<details class="tl fj"${fjOpen?" open":""} id="fjJoin"><summary><b>${L(["🙋 I'm a member: join","🙋 Soy miembro: unirme"])}</b></summary>
   <p class="note" style="margin:6px 0">${L(["Fill this in and send the code to your R4/R5. Nothing is stored online.","Rellénalo y manda el código a tu R4/R5. No se guarda nada en internet."])}</p>
@@ -2204,8 +2250,8 @@ function rFj(){
   <textarea id="fjPaste" placeholder="WF1:…" style="min-height:80px;width:100%"></textarea>
   <div class="prow"><button class="btn" type="button" id="fjImp">${L(["Add to list","Añadir a la lista"])}</button>${fs.length?`<button class="btn sec" type="button" id="fjClr">${L(["Clear list","Vaciar lista"])}</button>`:""}<span class="note" id="fjMsg2" aria-live="polite"></span></div>
   ${fs.length?`<div class="setr"><div><span>${L(["Signed up","Inscritos"])}</span><b>${fs.length}<small style="font-size:14px;color:var(--mute)"> / ${signMax()}</small></b></div><div><span>${L(FJL[0])}</span><b>${cnt(0)}</b></div><div><span>${L(FJL[1])}</span><b>${cnt(1)}</b></div><div><span>${L(["Either","Cualquiera"])}</span><b>${cnt(2)}</b></div><div><span>${L(["Can lead","Pueden liderar","Yönetebilir"])}</span><b>${fs.filter(x=>x.c).length}</b></div><div><span>${L(["Total power","Poder total"])}</span><b>${fN(tot)}M</b></div></div>
-  <div class="fjt">${[...fs].sort((a,b)=>b.p-a.p).map(x=>`<div><b>${esc(x.n)}${x.c?" ⭐":""}</b><span>${L(FJL[x.l])} · ${fN(x.p)}M · ${L(FJA[x.a]??FJA[3])}</span><button type="button" data-fjdel="${esc(x.n)}" aria-label="${L(["Remove","Quitar"])} ${esc(x.n)}">✕</button></div>`).join("")}</div>
-  <p class="cap">${L(["⭐ = can lead a group. Everyone is also added to your roster, ready for the 4 groups below.","⭐ = puede liderar un grupo. Todos se añaden también a tu lista, listos para los 4 grupos de abajo.","⭐ = bir grubu yönetebilir. Herkes kadrona da eklenir, aşağıdaki 4 grup için hazır."])}</p>`:`<p class="note">${L(["No sign-ups yet.","Aún no hay inscritos."])}</p>`}</div>`;
+  <div class="fjt">${[...fs].sort((a,b)=>b.p-a.p).map(x=>`<div><b>${esc(x.n)}${x.c?" ⭐":""}</b><span>${L(FJL[x.l])} · ${fN(x.p)}M · ${L(FJA[x.a]??FJA[3])}${late(x.n)}</span><button type="button" data-fjdel="${esc(x.n)}" aria-label="${L(["Remove","Quitar"])} ${esc(x.n)}">✕</button></div>`).join("")}</div>
+  <p class="cap">${L(["⭐ = can lead a group. Everyone is also added to your roster, ready for the 4 groups below.","⭐ = puede liderar un grupo. Todos se añaden también a tu lista, listos para los 4 grupos de abajo.","⭐ = bir grubu yönetebilir. Herkes kadrona da eklenir, aşağıdaki 4 grup için hazır."])}</p>`:`<p class="note">${L(["No sign-ups yet.","Aún no hay inscritos."])}</p>`}</div>`+attBox("f");
   if(fjOpen){fjOpen=false;setTimeout(()=>document.getElementById("fjJoin").scrollIntoView({block:"start"}),50)}
 }
 async function fjShare(text,msgId){const m=document.getElementById(msgId);
@@ -3659,7 +3705,7 @@ ccBox.addEventListener("click",async e=>{const t=e.target,id=t.id;
   if(id==="cjImp"){cjImport.over=0;const n=cjImport(document.getElementById("cjPaste").value),ov=cjImport.over;rCanyon();document.getElementById("cjMsg2").textContent=(n?L([`${n} added.`,`${n} añadidos.`,`${n} eklendi.`]):L(["No valid codes found.","No hay códigos válidos."]))+(ov?" "+L([`${ov} not added: a list holds ${SIGN_MAX}.`,`${ov} sin añadir: la lista admite ${SIGN_MAX}.`,`${ov} eklenmedi: liste ${SIGN_MAX} kişi alır.`]):"");return}
   if(id==="cjClr"){if(!t.dataset.sure){t.dataset.sure="1";t.textContent=L(["Tap again to clear","Toca otra vez para vaciar"]);return}RP.cs=[];rsave();rCanyon();return}
   const d=t.closest("[data-cjdel]");if(d){RP.cs=(RP.cs||[]).filter(x=>x.n!==d.dataset.cjdel);rsave();rCanyon()}});
-for(const id of["fjBox","canyonBox"]){const b=document.getElementById(id);b.addEventListener("input",shotInput);b.addEventListener("change",shotInput);b.addEventListener("click",shotClick)}
+for(const id of["fjBox","canyonBox"]){const b=document.getElementById(id);b.addEventListener("input",shotInput);b.addEventListener("change",shotInput);b.addEventListener("click",shotClick);b.addEventListener("change",attChange);b.addEventListener("click",attClick);b.addEventListener("toggle",e=>{const m=/^at([fc])Box$/.exec(e.target.id);if(m)attOpen[m[1]]=e.target.open},true)}
 document.getElementById("bkBox").addEventListener("click",async e=>{const m=document.getElementById("bkMsg");
   if(e.target.id==="bkCopy"){const c=bkCode();try{await navigator.clipboard.writeText(c);m.textContent=T("copied")}catch(err){document.getElementById("bkIn").value=c;m.textContent=L(["Copy the code below.","Copia el código de abajo."])}return}
   if(e.target.id==="bkLoad"){let ok=false;try{ok=bkLoad(document.getElementById("bkIn").value)}catch(err){}if(ok)location.reload();else m.textContent=L(["That code didn't work.","Ese código no ha funcionado."])}});
