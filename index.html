@@ -375,6 +375,10 @@ details.mrow>summary::after{content:"✎";color:var(--ice);flex:none}
 
 <style>
 .evl{display:grid;gap:8px;max-width:760px}
+.calr{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.calr input{width:22px;height:22px;flex:none}.calr em{font-style:normal;font-size:13px;color:var(--fire)}
+.calm{display:flex;align-items:center;gap:10px;margin:12px 0}.calm select{min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.calg a{display:inline-block;padding:10px 0}#calBox summary{min-height:44px;align-content:center}
 .ev{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding:8px 0}
 .ev .t{font-family:"Barlow Condensed",BarlowCondFB,sans-serif;font-size:24px;font-weight:700;color:var(--ice);white-space:nowrap}
 .ev .cd{font-size:14px;color:var(--mute);white-space:nowrap}
@@ -415,6 +419,7 @@ details.mrow>summary::after{content:"✎";color:var(--ice);flex:none}
   <div id="hoyCodes"></div>
   <div id="wkBox"></div>
   <div id="hoyList"></div>
+  <details id="calDet" style="margin-top:16px;max-width:760px"><summary style="font-weight:600;min-height:44px" id="calSum">Add to my calendar</summary><div id="calBox"></div></details>
   <details style="margin-top:24px;max-width:760px"><summary style="font-weight:600;min-height:44px" data-i="editSched">Edit my alliance schedule</summary>
     <p class="note" data-i="editHelp">Times are in your phone's time. Set the next date of each event and how often it repeats.</p>
     <div class="ed" id="evEd"></div>
@@ -1540,7 +1545,7 @@ function cleanRoster(o){
 // One entry per tab (v) or per section inside a tab (h = its heading's data-i). k: keywords in EN, ES and TR. d: one line on what it's for.
 const SEARCH=[
  {v:"home",k:"home start inicio ana sayfa baslangic portada empezar wos giris",d:["Your state at a glance, with shortcuts","Tu estado de un vistazo, con atajos","Eyaletine hızlı bakış ve kısayollar"]},
- {v:"hoy",k:"today events schedule daily reset hoy eventos horario bugun etkinlik program evento calendario agenda diario etkinlikler takvim gunluk",d:["Today's events and your alliance schedule","Eventos de hoy y el horario de tu alianza","Bugünün etkinlikleri ve ittifak programın"]},
+ {v:"hoy",k:"calendar reminder alarm ics recordatorio calendario aviso takvim hatirlatma alarm today events schedule daily reset hoy eventos horario bugun etkinlik program evento calendario agenda diario etkinlikler takvim gunluk",d:["Today's events and your alliance schedule","Eventos de hoy y el horario de tu alianza","Bugünün etkinlikleri ve ittifak programın"]},
  {v:"guia",k:"guide march upgrade generation gen tips guia marcha mejorar generacion consejos rehber yuruyus nesil priority principiante ipuclari tavsiye tavsiyeler yukseltme",d:["Your march and what to upgrade first","Tu marcha y qué mejorar primero","Yürüyüşün ve önce neyi geliştirmen gerektiği"]},
  {v:"academy",k:"war academy helios t11 fcs fire crystal shards steel research path academia guerra fragmentos acero investigacion savas akademisi ates kristali parcalari celik arastirma",d:["Shards, Steel and time to unlock T11","Fragmentos, acero y tiempo para desbloquear T11","T11'i açmak için parça, çelik ve süre"]},
  {v:"linea",k:"timeline generation gen pets war academy t11 helios state age linea tiempo calendario mascotas academia zaman cizelgesi nesil evcil akademi unlock schedule generaciones guerra jenerasyon pet savas akademisi",d:["When each generation, pet and feature unlocks in your state","Cuándo llega cada generación, mascota y función a tu estado","Eyaletinde nesillerin, evcil hayvanların ve özelliklerin açılış zamanı"]},
@@ -1557,7 +1562,7 @@ const SEARCH=[
  {v:"svshist",k:"svs history record state vs state results won lost castle preparation opponent head to head compare whale power prediction historial estado resultados ganado perdido castillo preparacion rival comparar ballena poder prediccion gecmis eyalet sonuc kazandi kaybetti kale hazirlik rakip karsilastir balina guc tahmin",d:["SvS record of any state, head to head","Historial de SvS de cualquier estado, cara a cara","Herhangi bir eyaletin SvS geçmişi, karşılıklı"]},
  {v:"training",k:"troop training train troops tier t10 t11 t12 promote promotion infantry lancer marksman camp power meat wood coal iron entrenar entrenamiento tropas ascender infanteria lancero tirador campamento poder birlik egitim egitmek terfi piyade mizrakci nisanci kamp guc",d:["Resources, time and power to train troops","Recursos, tiempo y poder para entrenar tropas","Birlik eğitimi için kaynak, süre ve güç"]},
  {v:"research",k:"research tech technology tree battle growth economy lethality attack defense health deployment capacity rally research center steel t11 t12 helios exalted investigacion tecnologia arbol batalla crecimiento economia letalidad ataque defensa salud acero arastirma teknoloji savas gelisim ekonomi saldiri savunma can celik",d:["Research cost, time and bonus","Coste, tiempo y bonus de investigación","Araştırma maliyeti, süresi ve bonusu"]},
- {v:"costs",k:"upgrade cost costs materials resources furnace building fire crystal fc chief gear charm alloy polishing design plans lunar amber charm guide design secrets enhancement xp essence stones mithril svs points coste costes materiales recursos horno edificio cristal equipo jefe amuleto aleacion maliyet malzeme kaynak firin bina kristal sef ekipman tilsim alasim puan",d:["What each upgrade costs, and its SvS points","Lo que cuesta cada mejora y sus puntos de SvS","Her geliştirmenin maliyeti ve SvS puanı"]},
+ {v:"costs",k:"pet pets mascota mascotas evcil hayvan food taming manual potion serum upgrade cost costs materials resources furnace building fire crystal fc chief gear charm alloy polishing design plans lunar amber charm guide design secrets enhancement xp essence stones mithril svs points coste costes materiales recursos horno edificio cristal equipo jefe amuleto aleacion maliyet malzeme kaynak firin bina kristal sef ekipman tilsim alasim puan",d:["What each upgrade costs, and its SvS points","Lo que cuesta cada mejora y sus puntos de SvS","Her geliştirmenin maliyeti ve SvS puanı"]},
  {v:"herocalc",k:"shards hero stars fragmentos estrellas parca yildiz mythic calculator hero calculator stats stars star widget exclusive gear goggles gloves belt boots mastery calculadora heroe estrellas estadisticas equipo exclusivo kahraman hesaplayici yildiz istatistik ekipman lethality letalidad",d:["Hero stats by stars, widget and gear","Estadísticas del héroe según estrellas, widget y equipo","Yıldız, widget ve ekipmana göre kahraman istatistikleri"]},
  {v:"heroes",k:"heroes hero skills generation heroe habilidades kahraman yetenek nesil tier list best mejores kahramanlar beceriler",d:["What each hero is for, and the generation calendar","Para qué sirve cada héroe y calendario de generaciones","Her kahramanın görevi ve nesil takvimi"]},
  {v:"gear",k:"gear chief charms hero equipo jefe amuletos ekipman sef tilsim charm diseno pulimento ekipmani",d:["Hero gear, chief gear and charms: what to upgrade","Equipo de héroe, de jefe y amuletos: qué mejorar","Kahraman ekipmanı, şef ekipmanı ve tılsımlar"]},
@@ -1626,8 +1631,8 @@ const EVK="wosguia.events";
 const atUTC=(dayOff,h,m,wd)=>{const d=new Date();d.setUTCHours(h,m,0,0);if(wd!=null){d.setUTCDate(d.getUTCDate()+((wd-d.getUTCDay()+7)%7))}else d.setUTCDate(d.getUTCDate()+dayOff);return d};
 const toLocalInput=d=>{const p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
 let EV=null;try{EV=JSON.parse(localStorage.getItem(EVK))}catch(e){}
-if(Array.isArray(EV))EV=EV.filter(isObj).slice(0,30).map(e=>({n:String(e.n??"").slice(0,30),t:String(e.t??""),e:num(e.e,0,366,0)}));
-else{EV=[["Bear Trap 1",atUTC(0,13,0),2],["Bear Trap 2",atUTC(0,19,0),2],["Crazy Joe",atUTC(0,19,0,2),14],["Crazy Joe",atUTC(0,19,0,4),14],["Foundry Battle",atUTC(0,14,0,0),14],["Canyon Clash",atUTC(0,14,0,6),28],["SvS",atUTC(0,12,0,1),28]].map(([n,d,e])=>({n,t:toLocalInput(d),e}));EV.ej=true}
+if(Array.isArray(EV))EV=EV.filter(isObj).slice(0,30).map(e=>({n:String(e.n??"").slice(0,30),t:String(e.t??""),e:num(e.e,0,366,0),...(e.s?{s:1}:{})}));
+else{EV=[["Bear Trap 1",atUTC(0,13,0),2],["Bear Trap 2",atUTC(0,19,0),2],["Crazy Joe",atUTC(0,19,0,2),14],["Crazy Joe",atUTC(0,19,0,4),14],["Foundry Battle",atUTC(0,14,0,0),14],["Canyon Clash",atUTC(0,14,0,6),28],["SvS",atUTC(0,12,0,1),28]].map(([n,d,e])=>({n,t:toLocalInput(d),e,s:1}));EV.ej=true} // s: still a sample time, not set by the player
 const evSample=()=>!localStorage.getItem(EVK);
 const evSave=()=>{try{localStorage.setItem(EVK,JSON.stringify(EV))}catch(e){}};
 function occ(ev,from,to){const out=[];let t=new Date(ev.t);if(isNaN(t))return out;const step=(+ev.e||0)*864e5;
@@ -1646,9 +1651,40 @@ function rHoy(){
   const groups={};all.forEach(o=>{const k=o.t.toDateString();(groups[k]=groups[k]||[]).push(o)});
   const todayK=now.toDateString(),tmr=new Date(now.getTime()+864e5).toDateString();
   document.getElementById("hoyList").innerHTML=Object.keys(groups).length?Object.entries(groups).map(([k,list])=>`<h3 class="dayh">${k===todayK?T("today"):k===tmr?T("tomorrow"):list[0].t.toLocaleDateString(loc(),{weekday:"long",day:"numeric",month:"short"})}</h3><div class="evl">${list.map(o=>{const ms=o.t-now;return `<div class="ev${ms<3*36e5?" soon":""}"><span class="t">${hm(o.t)}</span><span><b>${esc(o.n)}</b> <span class="cd">· ${utcHM(o.t)} UTC</span></span><span class="cd">${cdTxt(ms)}</span></div>`}).join("")}</div>`).join(""):`<p class="note">${T("noEv")}</p>`;
+  rCal();
   const reps=[[0,T("once")],[1,T("daily")],[2,T("every2")],[7,T("weekly")],[14,T("every14")],[28,T("every28")]];
   document.getElementById("evEd").innerHTML=EV.map((e,i)=>`<div class="edr"><input data-en="${i}" value="${esc(e.n)}" maxlength="30" aria-label="${T("evName")}"><input data-et="${i}" type="datetime-local" value="${esc(e.t)}" aria-label="${T("evTime")}"><select data-ee="${i}" aria-label="${T("evRep")}">${reps.map(([v,l])=>`<option value="${v}"${+e.e===v?" selected":""}>${l}</option>`).join("")}</select><button type="button" data-ed="${i}" aria-label="${T("del")}">✕</button></div>`).join("");
 }
+/* ---------- Event reminders: a calendar file, or Google Calendar links ---------- */
+const calOn={};let calMin=15; // which events are ticked, and minutes of warning
+const calNext=e=>{const now=new Date(),t=new Date(e.t);if(isNaN(t))return null;return occ(e,now,new Date(Math.max(+t,now.getTime()+367*864e5)))[0]?.t||null};
+const calList=()=>{const seen={};return EV.map((e,i)=>{const k=(seen[e.n]=(seen[e.n]||0)+1);return {e,i,id:e.n+"#"+k,at:calNext(e)}}).filter(x=>x.at&&x.e.n.trim())};
+const calPick=x=>calOn[x.id]??!x.e.s;
+const calHash=n=>/bear|oso|ay[ıi]/i.test(n)?"bear":/foundry/i.test(n)?"foundry":/canyon/i.test(n)?"canyon":/svs/i.test(n)?"svs":"hoy";
+const calUrl=n=>"https://wosguide.org/#"+calHash(n);
+const icsT=d=>d.toISOString().replace(/[-:]|\.\d{3}/g,"");
+const icsS=t=>String(t).replace(/[\u0000-\u001f]+/g," ").replace(/[\\;,]/g,"\\$&");
+// Calendar files allow 75 bytes a line; longer lines continue on the next one after a space.
+const icsFold=l=>{const enc=new TextEncoder();let out="",n=0;for(const c of l){const b=enc.encode(c).length;if(n+b>74){out+="\r\n ";n=1}out+=c;n+=b}return out};
+const calRule=e=>+e.e?`FREQ=DAILY;INTERVAL=${+e.e}`:"";
+function icsText(list,min,now=new Date()){const slug=t=>[...new TextEncoder().encode(t)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//WOS Guide//wosguide.org//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Whiteout Survival",
+   ...list.flatMap(({e,id,at})=>["BEGIN:VEVENT",`UID:${slug(id)}@wosguide.org`,`DTSTAMP:${icsT(now)}`,`SEQUENCE:${Math.floor(now/6e4)}`,`DTSTART:${icsT(at)}`,"DURATION:PT30M",...(calRule(e)?["RRULE:"+calRule(e)]:[]),
+    `SUMMARY:${icsS(e.n)}`,`DESCRIPTION:${icsS(calUrl(e.n))}`,`URL:${calUrl(e.n)}`,"TRANSP:TRANSPARENT","BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${icsS(e.n)}`,`TRIGGER:-PT${min}M`,"END:VALARM","END:VEVENT"]),
+   "END:VCALENDAR"].map(icsFold).join("\r\n")+"\r\n"}
+const gcalUrl=({e,at})=>"https://calendar.google.com/calendar/render?"+new URLSearchParams({action:"TEMPLATE",text:e.n,dates:icsT(at)+"/"+icsT(new Date(+at+18e5)),details:calUrl(e.n),...(calRule(e)?{recur:"RRULE:"+calRule(e)}:{})});
+function rCal(){document.getElementById("calSum").textContent=L(["Add to my calendar","Añadir a mi calendario","Takvimime ekle"]);
+  const box=document.getElementById("calBox"),l=calList();
+  if(!l.length){box.innerHTML=`<p class="note">${L(["No coming events. Add them in your alliance schedule below.","No hay eventos próximos. Añádelos abajo, en el horario de tu alianza.","Yaklaşan etkinlik yok. Aşağıdaki ittifak programına ekle."])}</p>`;return}
+  const smp=l.some(x=>x.e.s),when=d=>d.toLocaleDateString(loc(),{weekday:"short",day:"numeric",month:"short"})+", "+hm(d);
+  box.innerHTML=`<p class="note">${L(["Your phone reminds you before each event, even with this site closed. Repeating events keep repeating.","Tu móvil te avisa antes de cada evento, aunque esta web esté cerrada. Los eventos que se repiten se siguen repitiendo.","Telefonun, bu site kapalıyken bile her etkinlikten önce hatırlatır. Tekrarlanan etkinlikler tekrarlanmaya devam eder."])}</p>
+   ${smp?`<p class="note"><b>${L(["“Sample” times are examples, not your alliance's. Set the real ones in the schedule below first.","Las horas de «Ejemplo» no son las de tu alianza. Pon antes las reales en el horario de abajo.","“Örnek” saatler ittifakının saatleri değil. Önce aşağıdaki programda gerçek saatleri ayarla."])}</b></p>`:""}
+   <div class="evl">${l.map(x=>`<label class="calr"><input type="checkbox" data-cal="${x.i}"${calPick(x)?" checked":""}><span><b>${esc(x.e.n)}</b>${x.e.s?` <em>${L(["Sample","Ejemplo","Örnek"])}</em>`:""}<br><span class="cd">${when(x.at)} · ${utcHM(x.at)} UTC</span></span></label>`).join("")}</div>
+   <label class="calm"><span>${L(["Remind me before","Avisarme antes","Önceden hatırlat"])}</span><select id="calMin">${[5,15,30,60].map(m=>`<option value="${m}"${m===calMin?" selected":""}>${m} ${L(["min","min","dk"])}</option>`).join("")}</select></label>
+   <div class="prow"><button class="btn" type="button" id="calGet">${L(["Get the calendar file","Obtener el archivo de calendario","Takvim dosyasını al"])}</button><span class="note" id="calMsg" aria-live="polite"></span></div>
+   <details><summary>${L(["Use Google Calendar instead","Usar Google Calendar","Bunun yerine Google Takvim kullan"])}</summary><p class="note">${L(["Opens each event ready to save. Google uses your own reminder time.","Abre cada evento listo para guardar. Google usa tu propio tiempo de aviso.","Her etkinliği kaydetmeye hazır açar. Google kendi hatırlatma süreni kullanır."])}</p><ul class="calg" id="calG"></ul></details>`;
+  rCalG()}
+function rCalG(){document.getElementById("calG").innerHTML=calList().filter(calPick).map(x=>`<li><a href="${esc(gcalUrl(x))}" target="_blank" rel="noopener">${esc(x.e.n)} · ${utcHM(x.at)} UTC</a></li>`).join("")||`<li class="note">${L(["Tick an event first.","Marca antes un evento.","Önce bir etkinlik işaretle."])}</li>`}
 function todayText(){const now=new Date(),end=new Date(now);end.setHours(23,59,59,999);
   const l=EV.flatMap(e=>occ(e,new Date(now.getTime()-60*6e4),end)).sort((a,b)=>a.t-b.t);
   return T("todayChat")+"\n"+(l.length?l.map(o=>`• ${o.n} ${utcHM(o.t)} UTC`).join("\n"):T("noEvToday"))+brandLine()}
@@ -1734,17 +1770,20 @@ async function sheetPng(title,mapSvg,text){
   <text x="40" y="56" font-family="system-ui,sans-serif" font-size="30" font-weight="800" fill="${ink}">${esc(title)}</text>${inner}
   ${wrap.map((l,i)=>`<text x="40" y="${110+mh+i*lh}" font-family="system-ui,sans-serif" font-size="20" fill="${ink}">${esc(l)}</text>`).join("")}
   <text x="${W-40}" y="${H-28}" text-anchor="end" font-family="system-ui,sans-serif" font-size="16" fill="${mute}">WOS Guide · wosguide.org</text></svg>`;
-  const img=new Image(),url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
+  return svgPng(svg,W,H)}
+async function svgPng(svg,W,H){const img=new Image(),url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
   await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
   const c=document.createElement("canvas");c.width=W*2;c.height=H*2;const x=c.getContext("2d");x.scale(2,2);x.drawImage(img,0,0);URL.revokeObjectURL(url);
   return new Promise(r=>c.toBlob(r,"image/png"))}
-async function shareSheet(name,title,mapSvg,text,msgId){const m=document.getElementById(msgId);
-  try{const blob=await sheetPng(title,mapSvg,text),file=new File([blob],name+".png",{type:"image/png"});
+async function giveFile(filename,blob,title,m,done,share=true){const file=new File([blob],filename,{type:blob.type});
     let dl=null;try{dl=window.claude&&window.claude.use?await Promise.race([window.claude.use("downloads"),new Promise(r=>setTimeout(()=>r(null),4000))]):null}catch(e){dl=null}
-    if(dl){try{await dl.save({filename:name+".png",data:blob});m.textContent=L(["Image saved. Post it in Discord or WhatsApp.","Imagen guardada. Publícala en Discord o WhatsApp."])}catch(e){m.textContent=e&&e.code==="declined"?"":e&&e.code==="host_unavailable"?L(["This app can't save files. Open the guide in a browser to save the image.","Esta app no puede guardar archivos. Abre la guía en un navegador para guardar la imagen."]):L(["Couldn't save the image here.","No se pudo guardar la imagen aquí."])}return}
-    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title});m.textContent=L(["Image ready.","Imagen lista."]);return}catch(e){if(e&&e.name==="AbortError")return}}
-    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name+".png";document.body.appendChild(a);a.click();a.remove();m.textContent=L(["Image saved. Post it in Discord or WhatsApp.","Imagen guardada. Publícala en Discord o WhatsApp."])}
-  catch(e){m.textContent=L(["Couldn't make the image on this device.","No se pudo crear la imagen en este dispositivo."])}}
+    if(dl){try{await dl.save({filename,data:blob});m.textContent=done}catch(e){m.textContent=e&&e.code==="declined"?"":e&&e.code==="host_unavailable"?L(["This app can't save files. Open the guide in a browser to save it.","Esta app no puede guardar archivos. Abre la guía en un navegador para guardarlo.","Bu uygulama dosya kaydedemez. Kaydetmek için rehberi tarayıcıda aç."]):L(["Couldn't save it here.","No se pudo guardar aquí.","Buraya kaydedilemedi."])}return}
+    if(share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title});m.textContent=L(["Image ready.","Imagen lista.","Görsel hazır."]);return}catch(e){if(e&&e.name==="AbortError")return}}
+    const a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);m.textContent=done}
+async function sharePng(name,title,make,msgId){const m=document.getElementById(msgId);
+  try{await giveFile(name+".png",await make(),title,m,L(["Image saved. Post it in Discord or WhatsApp.","Imagen guardada. Publícala en Discord o WhatsApp.","Görsel kaydedildi. Discord veya WhatsApp'ta paylaş."]))}
+  catch(e){m.textContent=L(["Couldn't make the image on this device.","No se pudo crear la imagen en este dispositivo.","Bu cihazda görsel oluşturulamadı."])}}
+const shareSheet=(name,title,mapSvg,text,msgId)=>sharePng(name,title,()=>sheetPng(title,mapSvg,text),msgId);
 function rBackup(){const e=document.getElementById("bkBox");if(!e)return;
   e.innerHTML=`<h3>${L(["Move to another phone","Pasar a otro móvil"])}</h3><p class="note" style="margin:0 0 6px">${L(["Everything is saved on this phone only. Copy a backup code and paste it on your new phone, or keep it safe in case you clear your browser.","Todo se guarda solo en este móvil. Copia un código de copia de seguridad y pégalo en tu móvil nuevo, o guárdalo por si borras el navegador."])}</p>
   <div class="prow"><button class="btn sec" type="button" id="bkCopy">${L(["Copy backup code","Copiar código de copia"])}</button><span class="note" id="bkMsg" aria-live="polite"></span></div>
@@ -2877,6 +2916,25 @@ function shPowerBox(o){const box=document.getElementById("shPw");if(!box)return;
   const SA=L(["State","Estado","Eyalet"])+" "+o.a,SB=L(["State","Estado","Eyalet"])+" "+o.b;
   box.innerHTML=A.length&&B.length?`${shBar(sa,sb,SA,SB)}<p class="note" style="margin:0">${esc(SA)}: ${A.length} ${L(["players","jugadores","oyuncu"])}, ${ucN(sa)}M · ${esc(SB)}: ${B.length} ${L(["players","jugadores","oyuncu"])}, ${ucN(sb)}M</p>`
    :`<p class="note" style="margin:0">${L(["Type the power of each state's top players, in millions, separated by commas. For example: 420, 310, 250.","Escribe el poder de los mejores jugadores de cada estado, en millones, separado por comas. Por ejemplo: 420, 310, 250.","Her eyaletin en güçlü oyuncularının gücünü milyon olarak, virgülle ayırarak yaz. Örnek: 420, 310, 250."])}</p>`}
+// The picture players share: both records and their past meetings. Fixed colours, so it looks the same in light and dark.
+function shCardSvg(a,b,sa,sb,h2h){const W=1080,H=1080,ST=L(["State","Estado","Eyalet"]),F='font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif"';
+  const t=(x,y,size,txt,o="")=>`<text x="${x}" y="${y}" ${F} font-size="${size}" fill="#fff" ${o}>${esc(txt)}</text>`,mid='text-anchor="middle"',B='font-weight="800"',D='fill-opacity=".72"';
+  const row=(y,l,x,z,px,pz)=>t(540,y,30,l,mid+" "+D)+t(250,y+6,52,x,mid+" "+B)+t(830,y+6,52,z,mid+" "+B)+t(250,y+46,28,px,mid+" "+D)+t(830,y+46,28,pz,mid+" "+D);
+  const chips=(cx,last)=>last.map((e,i)=>`<rect x="${cx-(last.length*54-8)/2+i*54}" y="694" width="46" height="46" rx="10" fill="${e[2]%2?"#1a7540":"#b8322a"}"/>`+t(cx-(last.length*54-8)/2+i*54+23,727,28,e[2]%2?L(["W","G","K"]):L(["L","P","Y"]),mid+" "+B)).join("");
+  const hw=h2h.filter(e=>e[2]%2).length,wl=(w,l)=>w+l?w+"–"+l:"–",pc=(w,l)=>w+l?(lang==="tr"?"%"+shPct(w,l):shPct(w,l)+"%"):"";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#13283a"/><rect y="0" width="540" height="12" fill="#5fb3ec"/><rect x="540" width="540" height="12" fill="#ff7a3d"/>
+  ${t(540,92,38,L(["SvS records","Historial de SvS","SvS geçmişi"]),mid+" "+D)}
+  ${t(250,190,38,ST,mid)}${t(250,300,112,a,mid+" "+B)}${t(830,190,38,ST,mid)}${t(830,300,112,b,mid+" "+B)}${t(540,280,58,"vs",mid+" "+D)}
+  <rect x="80" y="350" width="920" height="2" fill="#fff" fill-opacity=".2"/>
+  ${row(430,L(["Castle battle","Castillo","Kale savaşı"]),wl(sa.cw,sa.cl),wl(sb.cw,sb.cl),pc(sa.cw,sa.cl),pc(sb.cw,sb.cl))}
+  ${row(560,L(["Preparation","Preparación","Hazırlık"]),wl(sa.pw,sa.pl),wl(sb.pw,sb.pl),pc(sa.pw,sa.pl),pc(sb.pw,sb.pl))}
+  ${t(540,674,30,L(["Last castle battles","Últimos castillos","Son kale savaşları"]),mid+" "+D)}${chips(250,sa.last)}${chips(830,sb.last)}
+  <rect x="80" y="790" width="920" height="130" rx="22" fill="#fff" fill-opacity=".1"/>
+  ${h2h.length?t(540,840,30,L(["Head to head","Cara a cara","Karşılıklı"])+" · "+h2h.length+"×",mid+" "+D)+t(540,894,42,L([`Castle wins: ${a} ${hw}, ${b} ${h2h.length-hw}`,`Castillos: ${a} ${hw}, ${b} ${h2h.length-hw}`,`Kale: ${a} ${hw}, ${b} ${h2h.length-hw}`]),mid+" "+B)
+   :t(540,868,36,L(["They have never met in SvS","Nunca se han enfrentado en SvS","SvS'te hiç karşılaşmadılar"]),mid+" "+B)}
+  ${t(80,1012,40,"wosguide.org",B)}${t(1000,1012,24,L(["Data: WOS Nerds, up to ","Datos: WOS Nerds, hasta ","Veri: WOS Nerds, son: "])+shDate(SHI.last),'text-anchor="end" '+D)}</svg>`}
+async function shCard(){const o=SHO();if(!o.a&&+S.estado)o.a=shN(S.estado);const [A,B]=await Promise.all([shState(o.a),shState(o.b)]);
+  return svgPng(shCardSvg(o.a,o.b,shStats(A),shStats(B),A.r.filter(e=>e[1]===o.b)),1080,1080)}
 async function rSvsHist(){const box=document.getElementById("shBox");if(!box)return;const o=SHO();if(!o.a&&+S.estado)o.a=shN(S.estado);
   const ST=L(["State","Estado","Eyalet"]),inp=(k,v,l)=>`<label><span>${l}</span><input data-sh="${k}" type="number" min="1" inputmode="numeric" value="${v}" placeholder="1532"></label>`;
   const head=`<div class="g3">${inp("a",o.a,L(["Your state","Tu estado","Senin eyaletin"]))}${inp("b",o.b,L(["Compare with state","Comparar con el estado","Karşılaştırılacak eyalet"]))}</div>`;
@@ -2914,6 +2972,7 @@ async function rSvsHist(){const box=document.getElementById("shBox");if(!box)ret
         <tr><td>${L(["Last 6 castles","Últimos 6 castillos","Son 6 kale"])}</td><td align="right">${shWL(sa.lw,sa.ll)}</td><td align="right">${shWL(sb.lw,sb.ll)}</td></tr>
         <tr><td>${L(["SvS played","SvS jugados","Oynanan SvS"])}</td><td align="right">${sa.n}</td><td align="right">${sb.n}</td></tr>
         <tr><td>${L(["First SvS","Primer SvS","İlk SvS"])}</td><td align="right">${shDate(sa.first)}</td><td align="right">${shDate(sb.first)}</td></tr></table></div>
+       <div class="prow" style="margin-top:12px"><button class="btn" type="button" id="shImg">${L(["Share as a picture","Compartir como imagen","Görsel olarak paylaş"])}</button><span class="note" id="shImgMsg" aria-live="polite"></span></div>
        <p style="margin:12px 0 0"><b>${L(["Past castle results","Resultados pasados del castillo","Geçmiş kale sonuçları"])}</b></p>
        ${shBar(shPct(sa.cw,sa.cl)+shPct(sa.lw,sa.ll),shPct(sb.cw,sb.cl)+shPct(sb.lw,sb.ll),ST+" "+o.a,ST+" "+o.b)}
        <p class="note" style="margin:0">${L(["Mixes each state's castle win rate with its last 6 castle battles.","Mezcla el porcentaje de castillos ganados de cada estado con sus últimas 6 batallas.","Her eyaletin kale kazanma oranını son 6 kale savaşıyla birleştirir."])}</p>
@@ -3023,17 +3082,24 @@ function rResearch(){const box=document.getElementById("rsBox");if(!box)return;
 /* ---------- Upgrade costs: buildings, chief gear, charms, hero gear ---------- */
 // Data: data/upgrades.json (whiteout-survival-data by Christopher Pezza, MIT License).
 let UD=null,udLoading=false;
-const UC0={t:"b",b:{i:0,f:24,to:29},g:{f:-1,to:19,n:1},c:{f:-1,to:9,n:1},h:{n:1,ef:0,et:100,mf:0,mt:0,pf:0,pt:0}};
-const UCO=()=>{const o=JSON.parse(JSON.stringify(UC0)),v=S.uc||{};o.t=["b","g","c","h"].includes(v.t)?v.t:o.t;for(const k of["b","g","c","h"])Object.assign(o[k],v[k]&&typeof v[k]==="object"?v[k]:{});return o};
+const UC0={t:"b",b:{i:0,f:24,to:29},g:{f:-1,to:19,n:1},c:{f:-1,to:9,n:1},h:{n:1,ef:0,et:100,mf:0,mt:0,pf:0,pt:0},p:{i:0,f:0,to:54}};
+const UCO=()=>{const o=JSON.parse(JSON.stringify(UC0)),v=S.uc||{};o.t=["b","g","c","h","p"].includes(v.t)?v.t:o.t;for(const k of["b","g","c","h","p"])Object.assign(o[k],v[k]&&typeof v[k]==="object"?v[k]:{});return o};
 const MAT={wood:["Wood","Madera","Odun"],coal:["Coal","Carbón","Kömür"],iron:["Iron","Hierro","Demir"],meat:["Meat","Carne","Et"],"fire-crystal":["Fire Crystals","Cristales de fuego","Ateş Kristali"],"refined-fire-crystal":["Refined Fire Crystals","Cristales de fuego refinados","Rafine Ateş Kristali"],
  "hardened-alloy":["Hardened Alloy","Aleación endurecida","Sertleştirilmiş Alaşım"],"polishing-solution":["Polishing Solution","Solución de pulido","Cilalama Solüsyonu"],"design-plans":["Design Plans","Planos de diseño","Tasarım Planı"],"lunar-amber":["Lunar Amber","Ámbar lunar","Ay Kehribarı"],
  "charm-guide":["Charm Guide","Guía de amuleto","Tılsım Rehberi"],"charm-design":["Charm Design","Diseño de amuleto","Tılsım Tasarımı"],"charm-secrets":["Charm Secrets","Secretos de amuleto","Tılsım Sırları"],
+ "pet-food":["Pet Food","Comida de mascota","Evcil Hayvan Maması"],"taming-manual":["Taming Manuals","Manuales de doma","Evcilleştirme Kılavuzu"],"energizing-potion":["Energizing Potions","Pociones energizantes","Enerji İksiri"],"strengthening-serum":["Strengthening Serums","Sueros fortalecedores","Güçlendirme Serumu"],
  steel:["Steel","Acero","Çelik"],"fire-crystal-shard":["Fire Crystal Shards","Fragmentos de cristal de fuego","Ateş Kristali Parçası"],
  "enhancement-xp":["Enhancement XP","EXP de mejora","Geliştirme XP"],"essence-stones":["Essence Stones","Piedras de esencia","Öz Taşları"],"custom-mythic-hero-gear-chest":["Mythic Hero Gear Chests","Cofres de equipo mítico de héroe","Mitik Kahraman Ekipmanı Sandığı"],mithril:["Mithril","Mithril","Mithril"]};
 const TIER={common:["Common","Común","Sıradan"],rare:["Rare","Raro","Nadir"],epic:["Epic","Épico","Epik"],mythic:["Mythic","Mítico","Mitik"],legendary:["Legendary","Legendario","Efsanevi"]};
 const tierName=id=>{const [b,t]=id.split("-");return L(TIER[b]||[b])+(t?" "+t.toUpperCase():"")};
 const ucN=n=>(+n).toLocaleString(loc(),{maximumFractionDigits:2});
 const ucDur=sec=>{const t=Math.round(sec/60),d=Math.floor(t/1440),h=Math.floor(t%1440/60),m=t%60;if(sec>0&&!t)return "<1"+L(["m","min","dk"]);return (d?d+L(["d","d","g"])+" ":"")+(d||h?h+L(["h","h","s"])+" ":"")+(d?"":m+L(["m","min","dk"]))};
+// A pet stops at 10, 20, 30… and has to be advanced there, so those levels count as two steps: [level, advanced?].
+// Pet row: [food, attack %, [manuals, potions, serums], score, advanced attack %]; the last three only every 10 levels.
+// Power is attack % x 72,000: true for 371 of the source's 396 power values, the other 25 are typing mistakes there.
+const petSteps=R=>R.flatMap((r,i)=>r[2]?[[i+1,0],[i+1,1]]:[[i+1,0]]);
+const petAt=(R,[l,ad])=>R[l-1][ad?4:1];
+const petCost=(R,f,to)=>petSteps(R).slice(f+1,to+1).reduce((o,[l,ad])=>{const r=R[l-1];if(ad){r[2].forEach((v,j)=>o.c[j+1]+=v);o.score+=r[3]}else o.c[0]+=r[0];return o},{c:[0,0,0,0],score:0});
 function rCosts(){const box=document.getElementById("ucBox");if(!box)return;
   if(!UD){if(!udLoading){udLoading=true;fetch("data/upgrades.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{UD=d},()=>{udLoading=false;box.innerHTML=`<p class="note">${L(["Couldn't load the upgrade data. Check your connection and open this page again.","No se pudieron cargar los datos. Revisa tu conexión y vuelve a abrir esta página.","Veriler yüklenemedi. Bağlantını kontrol edip bu sayfayı yeniden aç."])}</p>`}).then(()=>{if(UD)rCosts()})}
     box.innerHTML=`<p class="note ld">${L(["Loading upgrade data…","Cargando datos…","Veriler yükleniyor…"])}</p>`;return}
@@ -3042,7 +3108,7 @@ function rCosts(){const box=document.getElementById("ucBox");if(!box)return;
   const FROM=L(["I have","Tengo","Bende olan"]),TO=L(["I want","Quiero","İstediğim"]),PCS=L(["How many pieces","Cuántas piezas","Kaç parça"]);
   const list=(names,vals)=>{const rows=names.map((k,i)=>[k,vals[i]]).filter(x=>x[1]>0);return rows.length?`<div class="tgg">${rows.map(([k,v])=>`<div class="tgc"><span class="note">${esc(L(MAT[k]||[k]))}</span><b>${ucN(v)}</b></div>`).join("")}</div>`:`<p class="note">${L(["Nothing to pay: pick a higher goal.","Nada que pagar: elige un objetivo más alto.","Ödenecek bir şey yok: daha yüksek bir hedef seç."])}</p>`};
   const sum=(rows,f,to,get)=>{const out=[];for(let i=f+1;i<=to;i++)get(rows[i]).forEach((v,j)=>out[j]=(out[j]||0)+v);return out};
-  const tabs=[["b",["Buildings","Edificios","Binalar"]],["g",["Chief gear","Equipo de jefe","Şef ekipmanı"]],["c",["Charms","Amuletos","Tılsımlar"]],["h",["Hero gear","Equipo de héroe","Kahraman ekipmanı"]]];
+  const tabs=[["b",["Buildings","Edificios","Binalar"]],["g",["Chief gear","Equipo de jefe","Şef ekipmanı"]],["c",["Charms","Amuletos","Tılsımlar"]],["h",["Hero gear","Equipo de héroe","Kahraman ekipmanı"]],["p",["Pets","Mascotas","Evcil hayvanlar"]]];
   let body="";
   if(t==="b"){const b=UD.buildings[ci(o.b.i,0,UD.buildings.length-1,0)],R=b.r,f=ci(o.b.f,-1,R.length-1,-1),to=Math.max(ci(o.b.to,0,R.length-1,R.length-1),f);
     const lab=i=>i<0?L(["Not built","Sin construir","Kurulmadı"]):R[i][0].replace(/^(\d+)$/,L(["Level","Nivel","Seviye"])+" $1");
@@ -3074,6 +3140,16 @@ function rCosts(){const box=document.getElementById("ucBox");if(!box)return;
      <div class="g3">${sel("hmf",L(["Mastery: I have","Maestría: tengo","Ustalık: bende"]),rm,mf)}${sel("hmt",TO,rm,mt)}</div>
      <div class="g3">${sel("hpf",L(["Empower: I have","Potenciar: tengo","Güçlendirme: bende"]),r101,pf)}${sel("hpt",TO,r101,pt)}</div>
      <h3 style="margin:14px 0 6px">${L(["Total","Total","Toplam"])}${n>1?" · ×"+n:""}</h3>${list(UD.heroMat,[xp*n,st*n,ch*n,mi*n])}`}
+  if(t==="p"){const i=ci(o.p.i,0,UD.pets.length-1,0),pt=UD.pets[i],R=UD.petLv[pt[2]],ST=petSteps(R),f=ci(o.p.f,0,ST.length-1,0),to=Math.max(ci(o.p.to,0,ST.length-1,ST.length-1),f),x=petCost(R,f,to),A=petAt(R,ST[f]),Z=petAt(R,ST[to]);
+    const lab=([l,ad])=>L(["Level","Nivel","Seviye"])+" "+l+(ad?" · "+L(["advanced","avanzada","ilerletildi"]):""),opts=ST.map(([l,ad],k)=>[k,l+(ad?" · "+L(["advanced","avanzada","ilerletildi"]):"")]);
+    const need=pt[4]<0?L([`Furnace ${pt[5]}`,`Horno ${pt[5]}`,`Fırın ${pt[5]}`]):L([`${UD.pets[pt[4]][0]} at level ${pt[5]}`,`${UD.pets[pt[4]][0]} a nivel ${pt[5]}`,`${UD.pets[pt[4]][0]} ${pt[5]}. seviyede`]);
+    body=`<div class="g3">${sel("pi",L(["Pet","Mascota","Evcil hayvan"]),UD.pets.map((q,k)=>[k,q[0]]),i)}${sel("pf",FROM,opts,f)}${sel("pt",TO,opts,to)}</div>
+     <h3 style="margin:14px 0 6px">${esc(pt[0])}: ${lab(ST[f])} → ${lab(ST[to])}</h3>${list(UD.petMat,x.c)}
+     <div class="tgg" style="margin-top:8px"><div class="tgc"><span class="note">${L(["SvS and King of Icefield points","Puntos de SvS y King of Icefield","SvS ve King of Icefield puanı"])}</span><b>${ucN(x.score*UD.points.pet)}</b></div>
+     <div class="tgc"><span class="note">${L(["Troop Attack and Defense, each","Ataque y Defensa de tropas, cada uno","Birlik Saldırısı ve Savunması, her biri"])}</span><b>${ucN(A)}% → ${ucN(Z)}%</b></div>
+     <div class="tgc"><span class="note">${L(["Power gained","Poder ganado","Kazanılan güç"])}</span><b>≈ +${ucN(Math.round((Z-A)*72000))}</b></div></div>
+     <p class="note" style="margin:6px 0 0">${L(["Every 10 levels the pet must be advanced before it can go higher. Only advancing scores points: do it on SvS preparation day 3 or 5.","Cada 10 niveles hay que avanzar la mascota para poder seguir. Solo avanzar da puntos: hazlo el día 3 o 5 de preparación del SvS.","Evcil hayvan her 10 seviyede ilerletilmeden daha yükseğe çıkamaz. Yalnızca ilerletme puan verir: SvS hazırlığının 3. veya 5. gününde yap."])}</p>
+     <p class="note" style="margin:6px 0 0">${L(["To unlock it","Para desbloquearla","Açmak için"])}: ${esc(need)}, ${L([`state day ${pt[3]}`,`día ${pt[3]} del estado`,`eyaletin ${pt[3]}. günü`])}. ${L(["Refinement isn't included.","El refinamiento no está incluido.","Arıtma dahil değildir."])}</p>`}
   box.innerHTML=`<div class="seg" style="margin-bottom:12px">${tabs.map(([k,l])=>`<button type="button" data-uct="${k}" aria-pressed="${k===t}">${L(l)}</button>`).join("")}</div><div class="tl">${body}</div>
    <p class="note">${L(["Source: whiteout-survival-data by Christopher Pezza (MIT License), checked 24 Dec 2026. Not checked in the game by us: if a number differs from your game, tell us.","Fuente: whiteout-survival-data de Christopher Pezza (licencia MIT), revisado el 24 dic 2026. No lo hemos comprobado en el juego: si un número no coincide, avísanos.","Kaynak: Christopher Pezza’nın whiteout-survival-data verisi (MIT Lisansı), 24 Ara 2026’da kontrol edildi. Oyunda tarafımızca kontrol edilmedi: bir sayı farklıysa bize söyle."])} <a href="https://github.com/chiefpansancolt/whiteout-survival-data" target="_blank" rel="noopener">GitHub</a></p>`;
 }
@@ -3290,10 +3366,15 @@ document.getElementById("noBrand").addEventListener("change",e=>{S.noBrand=e.tar
 document.getElementById("hoyCodes").addEventListener("click",async e=>{const b=e.target.closest("[data-code]");if(!b)return;const m=document.getElementById("hoyCodeMsg");markCodes();try{await navigator.clipboard.writeText(b.dataset.code);m.textContent=T("codeCopied")(b.dataset.code)}catch(err){m.textContent=b.dataset.code}});
 document.getElementById("codeList").addEventListener("click",async e=>{const b=e.target.closest("[data-code]");if(!b)return;const m=document.getElementById("codeMsg");try{await navigator.clipboard.writeText(b.dataset.code);m.textContent=T("codeCopied")(b.dataset.code)}catch(err){m.textContent=b.dataset.code}});
 document.getElementById("hoyCopy").addEventListener("click",async()=>{const t=todayText(),m=document.getElementById("hoyMsg");try{await navigator.clipboard.writeText(t);m.textContent=T("copied")+(evSample()?" "+T("evSample"):"")}catch(err){m.textContent=t}});
-document.getElementById("evEd").addEventListener("change",e=>{const d=e.target.dataset;if(d.en!=null)EV[+d.en].n=e.target.value.slice(0,30);else if(d.et!=null)EV[+d.et].t=e.target.value;else if(d.ee!=null)EV[+d.ee].e=+e.target.value;else return;evSave();rHoy()});
+document.getElementById("evEd").addEventListener("change",e=>{const d=e.target.dataset;if(d.en!=null)EV[+d.en].n=e.target.value.slice(0,30);else if(d.et!=null)EV[+d.et].t=e.target.value;else if(d.ee!=null)EV[+d.ee].e=+e.target.value;else return;delete EV[+(d.en??d.et??d.ee)].s;evSave();rHoy()});
 document.getElementById("evEd").addEventListener("click",e=>{const b=e.target.closest("[data-ed]");if(!b)return;EV.splice(+b.dataset.ed,1);evSave();rHoy()});
 document.getElementById("evAdd").addEventListener("click",()=>{if(EV.length>=30)return;EV.push({n:lang==="es"?"Evento":lang==="tr"?"Etkinlik":"Event",t:toLocalInput(new Date(Date.now()+36e5)),e:7});evSave();rHoy()});
-setInterval(()=>{if(location.hash==="#hoy"&&!document.activeElement.closest?.("#evEd"))rHoy()},60000);
+setInterval(()=>{if(location.hash==="#hoy"&&!document.activeElement.closest?.("#evEd")&&!document.getElementById("calDet").open)rHoy()},60000);
+document.getElementById("calBox").addEventListener("change",e=>{if(e.target.id==="calMin")calMin=+e.target.value;
+  else if(e.target.dataset.cal!=null){const x=calList().find(x=>x.i===+e.target.dataset.cal);if(x)calOn[x.id]=e.target.checked;rCalG()}});
+document.getElementById("calBox").addEventListener("click",async e=>{if(e.target.id!=="calGet")return;const m=document.getElementById("calMsg"),l=calList().filter(calPick);
+  if(!l.length){m.textContent=L(["Tick at least one event first.","Marca antes al menos un evento.","Önce en az bir etkinlik işaretle."]);return}
+  await giveFile("wos-events.ics",new Blob([icsText(l,calMin)],{type:"text/calendar"}),"",m,L(["File ready. Open it, then tap Add all.","Archivo listo. Ábrelo y toca Añadir todo.","Dosya hazır. Aç ve Tümünü ekle'ye dokun."]),false)});
 document.getElementById("waTroop").addEventListener("input",e=>{waSt().troop=e.target.value;store();rWa()});
 ["waFcs","waFcsW","waSteel"].forEach(id=>document.getElementById(id).addEventListener("input",waCalc));
 document.getElementById("waLv").addEventListener("input",waCalc);
@@ -3364,7 +3445,7 @@ document.getElementById("bkBox").addEventListener("click",async e=>{const m=docu
   if(e.target.id==="bkCopy"){const c=bkCode();try{await navigator.clipboard.writeText(c);m.textContent=T("copied")}catch(err){document.getElementById("bkIn").value=c;m.textContent=L(["Copy the code below.","Copia el código de abajo."])}return}
   if(e.target.id==="bkLoad"){let ok=false;try{ok=bkLoad(document.getElementById("bkIn").value)}catch(err){}if(ok)location.reload();else m.textContent=L(["That code didn't work.","Ese código no ha funcionado."])}});
 document.getElementById("shBox").addEventListener("change",e=>{const k=e.target.dataset.sh;if(!k)return;const o=SHO();o[k]=shN(e.target.value);S.sh=o;store();rSvsHist()});
-document.getElementById("shBox").addEventListener("click",e=>{const a=e.target.closest("[data-shb]");if(!a)return;e.preventDefault();const o=SHO();if(!o.a&&+S.estado)o.a=shN(S.estado);o.b=shN(a.dataset.shb);S.sh=o;store();rSvsHist().then(()=>{const t=document.querySelector("#shBox .tl:nth-of-type(2)");if(t)t.scrollIntoView({block:"start",behavior:"smooth"})})});
+document.getElementById("shBox").addEventListener("click",e=>{if(e.target.id==="shImg"){const o=SHO();sharePng(`svs-${o.a||shN(S.estado)}-vs-${o.b}`,"SvS",shCard,"shImgMsg");return}const a=e.target.closest("[data-shb]");if(!a)return;e.preventDefault();const o=SHO();if(!o.a&&+S.estado)o.a=shN(S.estado);o.b=shN(a.dataset.shb);S.sh=o;store();rSvsHist().then(()=>{const t=document.querySelector("#shBox .tl:nth-of-type(2)");if(t)t.scrollIntoView({block:"start",behavior:"smooth"})})});
 document.getElementById("shBox").addEventListener("input",e=>{const k=e.target.dataset.shp,n=e.target.dataset.shn;if(!k&&n==null)return;const o=SHO();if(!o.a&&+S.estado)o.a=shN(S.estado);
   if(k)o[k]=e.target.value.slice(0,400);else{const v=e.target.value.slice(0,1000);if(v)o.n[n]=v;else delete o.n[n]}S.sh=o;store();if(k)shPowerBox(o)});
 document.getElementById("trBox").addEventListener("change",e=>{const k=e.target.dataset.tr;if(!k)return;const o=TRO();o[k]=k==="t"||k==="fc"?+e.target.value:e.target.value;if(k==="t"&&o.t!==12)o.m="t";S.trn=o;store();rTrain()});
@@ -3377,9 +3458,10 @@ document.getElementById("rsBox").addEventListener("change",e=>{const k=e.target.
   S.rs=o;store();rResearch()});
 document.getElementById("ucBox").addEventListener("click",e=>{const b=e.target.closest("[data-uct]");if(!b)return;const o=UCO();o.t=b.dataset.uct;S.uc=o;store();rCosts()});
 document.getElementById("ucBox").addEventListener("change",e=>{const k=e.target.dataset.uc;if(!k)return;const o=UCO(),v=+e.target.value;
-  const M={bi:["b","i"],bf:["b","f"],bt:["b","to"],gf:["g","f"],gt:["g","to"],gn:["g","n"],cf:["c","f"],ct:["c","to"],cn:["c","n"],hn:["h","n"],hef:["h","ef"],het:["h","et"],hmf:["h","mf"],hmt:["h","mt"],hpf:["h","pf"],hpt:["h","pt"]}[k];if(!M)return;
+  const M={bi:["b","i"],bf:["b","f"],bt:["b","to"],gf:["g","f"],gt:["g","to"],gn:["g","n"],cf:["c","f"],ct:["c","to"],cn:["c","n"],hn:["h","n"],hef:["h","ef"],het:["h","et"],hmf:["h","mf"],hmt:["h","mt"],hpf:["h","pf"],hpt:["h","pt"],pi:["p","i"],pf:["p","f"],pt:["p","to"]}[k];if(!M)return;
   o[M[0]][M[1]]=v;if(k==="bi"){const R=UD.buildings[v].r;o.b.f=Math.min(o.b.f,R.length-2);o.b.to=R.length-1}
-  const pair={bf:"to",gf:"to",cf:"to",hef:"et",hmf:"mt",hpf:"pt"}[k];if(pair&&o[M[0]][pair]<v)o[M[0]][pair]=v;
+  if(k==="pi"){const n=petSteps(UD.petLv[UD.pets[v][2]]).length;o.p.to=n-1;o.p.f=Math.min(ci(o.p.f,0,999,0),n-2)}
+  const pair={bf:"to",gf:"to",cf:"to",hef:"et",hmf:"mt",hpf:"pt",pf:"to"}[k];if(pair&&o[M[0]][pair]<v)o[M[0]][pair]=v;
   S.uc=o;store();rCosts()});
 document.getElementById("hcBox").addEventListener("click",e=>{const b=e.target.closest("[data-hcmode]");if(!b)return;const [i,md]=b.dataset.hcmode.split(":").map(Number),o=HCO();o.g=o.g.map(x=>[...x]);
   const lv=o.g[i][0],num=lv>100?lv-100:Math.max(1,lv);o.g[i][0]=md===0?0:md===1?num:100+num;S.hc=o;store();rHcalc();
