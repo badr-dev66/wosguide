@@ -60,7 +60,9 @@
         if (d < bd) { bd = d; best = n; } }
       if (best) best.p = p.p; }
     const any = N.some(n => n.p), out = [];
-    for (const n of N.sort((a, b) => a.cy - b.cy || a.x0 - b.x0)) { const ex = out.find(o => fold(o.n) === fold(n.n)); if (ex) { ex.p = ex.p || n.p; ex.on = ex.on || !!n.p; } else out.push({ n: n.n, p: n.p, on: any ? !!n.p : n.sure }); }
+    // In a list with power numbers, a text without one is rarely a player: keep it only when it was read well and looks like a name.
+    const like = t => (t.match(/\p{L}/gu) || []).length > 1 && (t.match(/[\p{L}\p{N}]/gu) || []).length > 2;
+    for (const n of N.sort((a, b) => a.cy - b.cy || a.x0 - b.x0)) { if (any && !n.p && !(n.sure && like(n.n))) continue; const ex = out.find(o => fold(o.n) === fold(n.n)); if (ex) { ex.p = ex.p || n.p; ex.on = ex.on || !!n.p; } else out.push({ n: n.n, p: n.p, on: any ? !!n.p : n.sure }); }
     return out;
   }
   // The spelling already used in the alliance list wins over a small reading slip.

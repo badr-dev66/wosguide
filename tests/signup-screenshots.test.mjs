@@ -45,6 +45,18 @@ test("power is matched to its own player in one column, in two columns and on th
   assert.deepEqual(plain(S.parse([word("Ana", 100, 100, 160, 120), word("50,500,000", 600, 100, 700, 120), word("Omar", 100, 160, 170, 180), word("40,200,000", 600, 160, 700, 180)])), [["Ana", 50.5, true], ["Omar", 40.2, true]]);
 });
 
+test("stray text in a list with power numbers is dropped, or kept apart from the players", async () => {
+  assert.deepEqual(S.parse([word("Ana", 100, 100, 160, 120), word("50.5M", 100, 125, 160, 143), word("75S)", 400, 200, 440, 220), word("Blur", 400, 260, 440, 280, 35), word("Zoe", 100, 300, 160, 320)]).map(x => [x.n, x.on]), [["Ana", true], ["Zoe", false]]);
+  const { page } = await openPage("#foundry");
+  await page.setInputFiles("#shfF", [await picture([], `<b style="font-size:17px">Hunter</b><div>Power: 255,034,118</div><p style="margin-top:90px;font-size:17px">Winter banner</p>`)]);
+  await page.waitForSelector("#shfBox", { timeout: 60000 });
+  assert.match(await page.textContent("#shfMsg"), /^1 players? found/);
+  assert.equal(await page.locator("#shfBox > .shl > div").count(), 1);
+  assert.equal(await page.locator(".shd").getAttribute("open"), null, "other text starts folded");
+  await page.click(".shd summary"); await page.check(".shd input[type=checkbox]"); await page.click('[data-shadd="f"]');
+  assert.deepEqual((await list(page, "fs")).map(x => x.n), ["Hunter", "Winter banner"]);
+});
+
 test("a small reading slip uses the spelling already in the alliance, but never joins numbered accounts", () => {
   assert.equal(S.known("Mehmef", ["Mehmet", "Ana"]), "Mehmet");
   assert.equal(S.known("barbel", ["Bärbel"]), "Bärbel");
