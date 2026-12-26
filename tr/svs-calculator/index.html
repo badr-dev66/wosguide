@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<!-- Built by build/pages.mjs. Change that file, not this one. -->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whiteout Survival SvS puan hesaplayıcı, gün gün | WOS Guide</title>
+<meta name="author" content="Badr">
+<meta name="description" content="Whiteout Survival için ücretsiz SvS puan hesaplayıcı: hızlandırıcılarını, Ateş Kristallerini, Mithril ve askerlerini yaz, her günün puanını gör.">
+<link rel="canonical" href="https://wosguide.org/tr/svs-calculator/">
+<link rel="alternate" hreflang="en" href="https://wosguide.org/svs-calculator/">
+<link rel="alternate" hreflang="es" href="https://wosguide.org/es/svs-calculator/">
+<link rel="alternate" hreflang="tr" href="https://wosguide.org/tr/svs-calculator/">
+<link rel="alternate" hreflang="x-default" href="https://wosguide.org/svs-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WOS Guide">
+<meta property="og:title" content="Whiteout Survival SvS puan hesaplayıcı">
+<meta property="og:description" content="Whiteout Survival için ücretsiz SvS puan hesaplayıcı: hızlandırıcılarını, Ateş Kristallerini, Mithril ve askerlerini yaz, her günün puanını gör.">
+<meta property="og:url" content="https://wosguide.org/tr/svs-calculator/">
+<meta property="og:image" content="https://wosguide.org/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#13283a">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Whiteout Survival SvS puan hesaplayıcı","url":"https://wosguide.org/tr/svs-calculator/","description":"Whiteout Survival için ücretsiz SvS puan hesaplayıcı: hızlandırıcılarını, Ateş Kristallerini, Mithril ve askerlerini yaz, her günün puanını gör.","inLanguage":"tr","applicationCategory":"GameApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Badr"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"WOS Guide","item":"https://wosguide.org/tr/"},{"@type":"ListItem","position":2,"name":"SvS puan hesaplayıcı","item":"https://wosguide.org/tr/svs-calculator/"}]}]}</script>
+<script data-goatcounter="https://wosguide.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#edf2f6,#0b141c);--card:light-dark(#fff,#111d28);--ink:light-dark(#0e1a24,#e8f1f7);--mute:light-dark(#566673,#97a8b6);--line:light-dark(#d5e0e9,#203241);--band:#13283a;--fire:light-dark(#b83b0a,#ff7a3d);--on:light-dark(#fff,#0b1219);--ice:light-dark(#1d6aad,#5fb3ec);--good:light-dark(#1a7540,#4cc27e)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:760px;margin:0 auto;padding:0 16px}
+header{background:var(--band);color:#fff;padding:8px 0}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+header .b{font-weight:800;font-size:22px}
+header nav a{padding:0 11px;font-weight:600;border-radius:9px}
+header nav a[aria-current]{background:#fff;color:#13283a}
+main.w{padding-top:20px;padding-bottom:30px}
+h1{font-size:clamp(26px,6vw,34px);line-height:1.15;margin:0 0 8px;padding-left:14px;border-left:4px solid var(--fire)}
+h2{font-size:21px;line-height:1.25;margin:0 0 8px}h3{font-size:17px;margin:14px 0 4px}
+p{margin:0 0 10px}.note{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 16px}
+.cta{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;background:var(--fire);color:var(--on);text-decoration:none;font-weight:700}
+.card a:not(.cta){color:var(--ice);font-weight:600}
+a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.t{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th{color:var(--mute);font-size:13px;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+.nw{white-space:nowrap}
+input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 10px;width:100%}
+td input{width:92px;text-align:right}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px;align-items:end}
+label span{display:block;font-size:14px;font-weight:600;margin-bottom:3px}
+.out{border:2px solid var(--fire);border-radius:12px;padding:10px 14px}
+.out b{font-size:24px;line-height:1.2;display:block}.out p{margin:0}
+ul{margin:0;padding-left:20px}li{margin:5px 0}
+.win{color:var(--good);font-weight:700}.loss{color:var(--fire);font-weight:700}
+footer{color:var(--mute);font-size:13px;padding-bottom:30px}
+</style>
+</head>
+<body>
+<header><div class="w"><a class="b" href="/tr/">WOS Guide</a><nav aria-label="Dil"><a href="/svs-calculator/" hreflang="en" lang="en">EN</a><a href="/es/svs-calculator/" hreflang="es" lang="es">ES</a><a href="/tr/svs-calculator/" hreflang="tr" lang="tr" aria-current="page">TR</a></nav></div></header>
+<main class="w">
+<h1>Whiteout Survival SvS puan hesaplayıcı</h1>
+<p>Elinde biriktirdiklerini yaz. Hesaplayıcı SvS hazırlık puanlarını toplar ve her eşyayı hangi gün kullanacağını gösterir.</p>
+<div class="card"><div class="t"><table><thead><tr><th>Eşya</th><th>Gün</th><th>Tanesi</th><th>Sende olan</th></tr></thead><tbody>
+<tr><td>İnşaat hızlandırıcıları</td><td>1</td><td>1.800<br><span class="note">saat başı</span></td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="1800" data-d="1" aria-label="İnşaat hızlandırıcıları" placeholder="0"></td></tr>
+<tr><td>Araştırma hızlandırıcıları</td><td>2</td><td>1.800<br><span class="note">saat başı</span></td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="1800" data-d="2" aria-label="Araştırma hızlandırıcıları" placeholder="0"></td></tr>
+<tr><td>Genel hızlandırıcılar</td><td>1/2/5</td><td>1.800<br><span class="note">saat başı</span></td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="1800" data-d="0" aria-label="Genel hızlandırıcılar" placeholder="0"></td></tr>
+<tr><td>Ateş Kristalleri</td><td>1</td><td>2.000</td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="2000" data-d="1" aria-label="Ateş Kristalleri" placeholder="0"></td></tr>
+<tr><td>Rafine Ateş Kristalleri</td><td>1</td><td>30.000</td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="30000" data-d="1" aria-label="Rafine Ateş Kristalleri" placeholder="0"></td></tr>
+<tr><td>Ateş Kristali Parçaları</td><td>2</td><td>1.000</td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="1000" data-d="2" aria-label="Ateş Kristali Parçaları" placeholder="0"></td></tr>
+<tr><td>Uzman Mühürleri</td><td>2</td><td>6.000</td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="6000" data-d="2" aria-label="Uzman Mühürleri" placeholder="0"></td></tr>
+<tr><td>Bilgi Kitapları</td><td>2</td><td>60</td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="60" data-d="2" aria-label="Bilgi Kitapları" placeholder="0"></td></tr>
+<tr><td>Polar Terror rallileri</td><td>3</td><td>30.000</td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="30000" data-d="3" aria-label="Polar Terror rallileri" placeholder="0"></td></tr>
+<tr><td>Canavar öldürme</td><td>3</td><td>10.000</td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="10000" data-d="3" aria-label="Canavar öldürme" placeholder="0"></td></tr>
+<tr><td>Mithril</td><td>4</td><td>144.000</td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="144000" data-d="4" aria-label="Mithril" placeholder="0"></td></tr>
+<tr><td>Eğitilen T10 askerleri</td><td>4</td><td>60</td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="60" data-d="4" aria-label="Eğitilen T10 askerleri" placeholder="0"></td></tr>
+</tbody></table></div>
+<div class="out" aria-live="polite" style="margin-top:12px"><p>Toplam</p><b id="tot">0</b><p class="note" id="days">&nbsp;</p></div>
+<p class="note" style="margin:10px 0 0">Genel hızlandırıcılar 1, 2 ve 5. günlerde sayılır: puana ihtiyacın olan günde kullan. Topluluk hesaplayıcılarından yaklaşık puanlar (WoS Tools ve WoS Guru, Aralık 2026'da kontrol edildi). Kesin değerleri etkinlik ekranın gösterir.</p></div>
+<div class="card"><h2>Her gün ne kullanmalı</h2>
+<h3>1. gün · Şehir inşaatı</h3><ul><li>Rafine Ateş Kristalleri (her biri yaklaşık 30.000 puan)</li><li>Ateş Kristalli bina yükseltmeleri</li><li>İnşaat hızlandırıcıları</li></ul>
+<h3>2. gün · Araştırma ve kahramanlar</h3><ul><li>Araştırma ve Ateş Kristali Parçaları</li><li>Araştırma hızlandırıcıları</li><li>Kahraman parçaları (yıldız yükseltme)</li><li>Şans Çarkı çevirmeleri</li></ul>
+<h3>3. gün · Canavar avı</h3><ul><li>Canavarlar ve Polar Terror için şef dayanıklılığı</li><li>Asker eğitimini 4. günde bitecek şekilde başlat</li></ul>
+<h3>4. gün · Askerler ve kahraman ekipmanı</h3><ul><li>Asker eğitimi (eğitim bitince sayılır)</li><li>Kahraman ekipmanı ve Mithril (her biri yaklaşık 144.000 puan)</li><li>Eğitim hızlandırıcıları</li></ul>
+<h3>5. gün · Güç artışı</h3><ul><li>Şef ekipmanı ve tılsımlar</li><li>Evcil hayvan gelişimi</li><li>Öz taşları ve widget'lar</li><li>Sakladığın tüm hızlandırıcılar ve Ateş Kristalleri</li></ul></div>
+<div class="card"><p>Tam planlayıcı sayılarını kaydeder, küçük, orta ve büyük hesaplar için hızlı cevap verir ve işaretleyebileceğin bir liste içerir.</p><a class="cta" href="/?lang=tr#svs-points">WOS Guide'da aç</a></div>
+<div class="card"><h2>Diğer araçlar</h2><ul><li><a href="/tr/svs-history/">SvS geçmişi</a></li><li><a href="/tr/hero-calculator/">Kahraman parçası hesaplayıcı</a></li><li><a href="/tr/upgrade-costs/">Fırın geliştirme maliyetleri</a></li><li><a href="/codes/">Hediye kodları</a></li></ul></div>
+</main>
+<footer class="w">Badr tarafından yapıldı. © 2026 Badr, tüm hakları saklıdır. Hayran yapımı site, Century Games ile bağlantılı değildir.</footer>
+<script>
+const N=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,".");const Q=v=>{v=+v;return v>0&&v<1e9?v:0};
+const I=[...document.querySelectorAll("[data-p]")];
+function run(){const d=[0,0,0,0,0,0];for(const i of I)d[i.dataset.d]+=Q(i.value)*i.dataset.p;
+ document.getElementById("tot").textContent=N(d.reduce((a,b)=>a+b));
+ document.getElementById("days").textContent=d.map((v,k)=>v?"Gün "+(k||"1/2/5")+": "+N(v):"").filter(Boolean).sort().join(" · ")||"\u00a0"}
+addEventListener("input",run);run();
+</script>
+</body>
+</html>

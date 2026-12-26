@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!-- Built by build/pages.mjs. Change that file, not this one. -->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whiteout Survival kahraman parçası hesaplayıcı | WOS Guide</title>
+<meta name="author" content="Badr">
+<meta name="description" content="Whiteout Survival'da bir kahramanın her yıldızı için kaç parça gerekir? 5 yıldıza kadar 1.065 parça. Yıldızını seç, ne kadar eksik olduğunu gör.">
+<link rel="canonical" href="https://wosguide.org/tr/hero-calculator/">
+<link rel="alternate" hreflang="en" href="https://wosguide.org/hero-calculator/">
+<link rel="alternate" hreflang="es" href="https://wosguide.org/es/hero-calculator/">
+<link rel="alternate" hreflang="tr" href="https://wosguide.org/tr/hero-calculator/">
+<link rel="alternate" hreflang="x-default" href="https://wosguide.org/hero-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WOS Guide">
+<meta property="og:title" content="Whiteout Survival kahraman parçası hesaplayıcı">
+<meta property="og:description" content="Whiteout Survival'da bir kahramanın her yıldızı için kaç parça gerekir? 5 yıldıza kadar 1.065 parça. Yıldızını seç, ne kadar eksik olduğunu gör.">
+<meta property="og:url" content="https://wosguide.org/tr/hero-calculator/">
+<meta property="og:image" content="https://wosguide.org/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#13283a">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Whiteout Survival kahraman parçası hesaplayıcı","url":"https://wosguide.org/tr/hero-calculator/","description":"Whiteout Survival'da bir kahramanın her yıldızı için kaç parça gerekir? 5 yıldıza kadar 1.065 parça. Yıldızını seç, ne kadar eksik olduğunu gör.","inLanguage":"tr","applicationCategory":"GameApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Badr"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"WOS Guide","item":"https://wosguide.org/tr/"},{"@type":"ListItem","position":2,"name":"Kahraman parçası hesaplayıcı","item":"https://wosguide.org/tr/hero-calculator/"}]}]}</script>
+<script data-goatcounter="https://wosguide.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#edf2f6,#0b141c);--card:light-dark(#fff,#111d28);--ink:light-dark(#0e1a24,#e8f1f7);--mute:light-dark(#566673,#97a8b6);--line:light-dark(#d5e0e9,#203241);--band:#13283a;--fire:light-dark(#b83b0a,#ff7a3d);--on:light-dark(#fff,#0b1219);--ice:light-dark(#1d6aad,#5fb3ec);--good:light-dark(#1a7540,#4cc27e)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:760px;margin:0 auto;padding:0 16px}
+header{background:var(--band);color:#fff;padding:8px 0}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+header .b{font-weight:800;font-size:22px}
+header nav a{padding:0 11px;font-weight:600;border-radius:9px}
+header nav a[aria-current]{background:#fff;color:#13283a}
+main.w{padding-top:20px;padding-bottom:30px}
+h1{font-size:clamp(26px,6vw,34px);line-height:1.15;margin:0 0 8px;padding-left:14px;border-left:4px solid var(--fire)}
+h2{font-size:21px;line-height:1.25;margin:0 0 8px}h3{font-size:17px;margin:14px 0 4px}
+p{margin:0 0 10px}.note{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 16px}
+.cta{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;background:var(--fire);color:var(--on);text-decoration:none;font-weight:700}
+.card a:not(.cta){color:var(--ice);font-weight:600}
+a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.t{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th{color:var(--mute);font-size:13px;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+.nw{white-space:nowrap}
+input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 10px;width:100%}
+td input{width:92px;text-align:right}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px;align-items:end}
+label span{display:block;font-size:14px;font-weight:600;margin-bottom:3px}
+.out{border:2px solid var(--fire);border-radius:12px;padding:10px 14px}
+.out b{font-size:24px;line-height:1.2;display:block}.out p{margin:0}
+ul{margin:0;padding-left:20px}li{margin:5px 0}
+.win{color:var(--good);font-weight:700}.loss{color:var(--fire);font-weight:700}
+footer{color:var(--mute);font-size:13px;padding-bottom:30px}
+</style>
+</head>
+<body>
+<header><div class="w"><a class="b" href="/tr/">WOS Guide</a><nav aria-label="Dil"><a href="/hero-calculator/" hreflang="en" lang="en">EN</a><a href="/es/hero-calculator/" hreflang="es" lang="es">ES</a><a href="/tr/hero-calculator/" hreflang="tr" lang="tr" aria-current="page">TR</a></nav></div></header>
+<main class="w">
+<h1>Whiteout Survival kahraman parçası hesaplayıcı</h1>
+<p>Kahramanının şu anki yıldızını ve istediğin yıldızı seç. Kaç parça gerektiğini ve ne kadar eksiğin olduğunu gör.</p>
+<div class="card"><div class="g"><label><span>Şu anki yıldız</span><select id="s"><option value="0">0 ★</option><option value="1">1 ★</option><option value="2">2 ★</option><option value="3">3 ★</option><option value="4">4 ★</option></select></label>
+<label><span>Adım (6 üzerinden)</span><select id="p"><option value="0">0/6</option><option value="1">1/6</option><option value="2">2/6</option><option value="3">3/6</option><option value="4">4/6</option><option value="5">5/6</option></select></label>
+<label><span>Hedef</span><select id="t"><option value="1">1 ★</option><option value="2">2 ★</option><option value="3">3 ★</option><option value="4">4 ★</option><option value="5" selected>5 ★</option></select></label>
+<label><span>Elimdeki parçalar</span><input id="h" type="number" min="0" inputmode="numeric" placeholder="0"></label></div>
+<div class="out" aria-live="polite"><p>Gereken parça</p><b id="n">1.065</b><p id="m">&nbsp;</p></div></div>
+<div class="card"><h2>Yıldız başına parça</h2><div class="t"><table><thead><tr><th>Yıldız</th><th>6 adımın her biri</th><th>Parça</th><th>Şimdiye kadar toplam</th></tr></thead><tbody>
+<tr><td class="nw">0 → 1 ★</td><td>1 + 1 + 2 + 2 + 2 + 2</td><td>10</td><td>10</td></tr>
+<tr><td class="nw">1 → 2 ★</td><td>5 + 5 + 5 + 5 + 5 + 15</td><td>40</td><td>50</td></tr>
+<tr><td class="nw">2 → 3 ★</td><td>15 + 15 + 15 + 15 + 15 + 40</td><td>115</td><td>165</td></tr>
+<tr><td class="nw">3 → 4 ★</td><td>40 + 40 + 40 + 40 + 40 + 100</td><td>300</td><td>465</td></tr>
+<tr><td class="nw">4 → 5 ★</td><td>100 + 100 + 100 + 100 + 100 + 100</td><td>600</td><td>1.065</td></tr>
+</tbody></table></div><p class="note" style="margin:10px 0 0">Bir kahramanı işe almak, bu tabloya ek olarak 10 parça ister. Oyun verisi: whiteout-survival-data (MIT Lisansı), 24 Ara 2026.</p></div>
+<div class="card"><h2>Nesle göre tüm kahramanlar</h2>
+<h3>İlk kahramanlar</h3><p>Smith <span class="note">(Piyade)</span>, Eugene <span class="note">(Piyade)</span>, Charlie <span class="note">(Mızrakçı)</span>, Cloris <span class="note">(Nişancı)</span>, Sergey <span class="note">(Piyade)</span>, Jessie <span class="note">(Mızrakçı)</span>, Patrick <span class="note">(Mızrakçı)</span>, Lumak Bokan <span class="note">(Mızrakçı)</span>, Ling Xue <span class="note">(Mızrakçı)</span>, Gina <span class="note">(Nişancı)</span>, Bahiti <span class="note">(Nişancı)</span>, Jasser <span class="note">(Nişancı)</span>, Seo-yoon <span class="note">(Nişancı)</span></p>
+<h3>Nesil 1</h3><p>Jeronimo <span class="note">(Piyade)</span>, Natalia <span class="note">(Piyade)</span>, Molly <span class="note">(Mızrakçı)</span>, Zinman <span class="note">(Nişancı)</span></p>
+<h3>Nesil 2</h3><p>Flint <span class="note">(Piyade)</span>, Philly <span class="note">(Mızrakçı)</span>, Alonso <span class="note">(Nişancı)</span></p>
+<h3>Nesil 3</h3><p>Logan <span class="note">(Piyade)</span>, Mia <span class="note">(Mızrakçı)</span>, Greg <span class="note">(Nişancı)</span></p>
+<h3>Nesil 4</h3><p>Ahmose <span class="note">(Piyade)</span>, Reina <span class="note">(Mızrakçı)</span>, Lynn <span class="note">(Nişancı)</span></p>
+<h3>Nesil 5</h3><p>Hector <span class="note">(Piyade)</span>, Norah <span class="note">(Mızrakçı)</span>, Gwen <span class="note">(Nişancı)</span></p>
+<h3>Nesil 6</h3><p>Wu Ming <span class="note">(Piyade)</span>, Renee <span class="note">(Mızrakçı)</span>, Wayne <span class="note">(Nişancı)</span></p>
+<h3>Nesil 7</h3><p>Edith <span class="note">(Piyade)</span>, Gordon <span class="note">(Mızrakçı)</span>, Bradley <span class="note">(Nişancı)</span></p>
+<h3>Nesil 8</h3><p>Gatot <span class="note">(Piyade)</span>, Sonya <span class="note">(Mızrakçı)</span>, Hendrik <span class="note">(Nişancı)</span></p>
+<h3>Nesil 9</h3><p>Magnus <span class="note">(Piyade)</span>, Fred <span class="note">(Mızrakçı)</span>, Xura <span class="note">(Nişancı)</span></p>
+<h3>Nesil 10</h3><p>Gregory <span class="note">(Piyade)</span>, Freya <span class="note">(Mızrakçı)</span>, Blanchette <span class="note">(Nişancı)</span></p>
+<h3>Nesil 11</h3><p>Eleonora <span class="note">(Piyade)</span>, Lloyd <span class="note">(Mızrakçı)</span>, Rufus <span class="note">(Nişancı)</span></p>
+<h3>Nesil 12</h3><p>Hervor <span class="note">(Piyade)</span>, Karol <span class="note">(Mızrakçı)</span>, Ligeia <span class="note">(Nişancı)</span></p>
+<h3>Nesil 13</h3><p>Gisela <span class="note">(Piyade)</span>, Flora <span class="note">(Mızrakçı)</span>, Vulcanus <span class="note">(Nişancı)</span></p>
+<h3>Nesil 14</h3><p>Elif <span class="note">(Piyade)</span>, Dominic <span class="note">(Mızrakçı)</span>, Cara <span class="note">(Nişancı)</span></p>
+<h3>Nesil 15</h3><p>Hank <span class="note">(Piyade)</span>, Estrella <span class="note">(Mızrakçı)</span>, Viveca <span class="note">(Nişancı)</span></p>
+<h3>Nesil 16</h3><p>Seigel <span class="note">(Piyade)</span>, Ursar <span class="note">(Mızrakçı)</span>, Aisling <span class="note">(Nişancı)</span></p>
+<h3>Nesil 17</h3><p>Aiden <span class="note">(Piyade)</span>, Bertha <span class="note">(Mızrakçı)</span>, Eleanor <span class="note">(Nişancı)</span></p>
+<h3>Nesil 18</h3><p>Jordan <span class="note">(Piyade)</span>, Nikola <span class="note">(Mızrakçı)</span>, Aisha <span class="note">(Nişancı)</span></p></div>
+<div class="card"><p>WOS Guide'da her kahramanın yıldızlarının, widget'ının ve ekipmanının ne verdiğini de görebilirsin.</p><a class="cta" href="/?lang=tr#herocalc">WOS Guide'da aç</a></div>
+<div class="card"><h2>Diğer araçlar</h2><ul><li><a href="/tr/svs-calculator/">SvS puan hesaplayıcı</a></li><li><a href="/tr/svs-history/">SvS geçmişi</a></li><li><a href="/tr/upgrade-costs/">Fırın geliştirme maliyetleri</a></li><li><a href="/codes/">Hediye kodları</a></li></ul></div>
+</main>
+<footer class="w">Badr tarafından yapıldı. © 2026 Badr, tüm hakları saklıdır. Hayran yapımı site, Century Games ile bağlantılı değildir.</footer>
+<script>
+const N=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,".");const Q=v=>{v=+v;return v>0&&v<1e9?v:0};
+const S=[[1,1,2,2,2,2],[5,5,5,5,5,15],[15,15,15,15,15,40],[40,40,40,40,40,100],[100,100,100,100,100,100]],$=i=>document.getElementById(i);
+function run(){const s=+$("s").value,p=+$("p").value,t=+$("t").value;
+ if(t<=s){$("n").textContent="–";$("m").textContent="Şu anki yıldızının üstünde bir hedef seç.";return}
+ const n=S.slice(s,t).flat().slice(p).reduce((a,b)=>a+b,0),h=Math.floor(Q($("h").value));
+ $("n").textContent=N(n);$("m").textContent=h?(h>=n?"Yeterince parçan var.":"Eksik"+": "+N(n-h)):"\u00a0"}
+addEventListener("input",run);run();
+</script>
+</body>
+</html>

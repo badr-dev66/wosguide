@@ -11,6 +11,8 @@ The website [wosguide.org](https://wosguide.org), a fan-made Whiteout Survival p
 | `index.html` | The whole main site: styles, texts in three languages and all tools |
 | `codes/index.html` | The gift codes page for search engines |
 | `r4-handoff.html` | The R4 shift handoff tool |
+| `build/pages.mjs` | Builds the pages for search engines: `svs-calculator/`, `svs-history/`, `hero-calculator/`, `upgrade-costs/`, and all of `es/` and `tr/` |
+| `og.png` | The picture shown when someone shares a link |
 | `data/` | Game data for the calculators and the SvS history |
 | `sw.js` | Makes the site open offline |
 | `tests/` | Browser tests |
@@ -21,6 +23,14 @@ Change both lists and both dates, or the tests fail:
 
 - `CODES` and `CODES_CHECKED` in `index.html`
 - the list between `<!--CODES-->` and the date between `<!--CHECKED-->` in `codes/index.html`
+
+## Updating the search pages
+
+Don't edit the built pages by hand. After changing `data/` or the SvS point list in `index.html`, run this, or the tests fail:
+
+```
+node build/pages.mjs
+```
 
 ## Running the tests
 

@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 const read = f => readFileSync(new URL("../" + f, import.meta.url), "utf8");
 
 test("every page names Badr as the owner", () => {
-  for (const f of ["index.html", "codes/index.html", "r4-handoff.html"]) {
+  for (const f of ["index.html", "codes/index.html", "r4-handoff.html", "svs-calculator/index.html", "upgrade-costs/index.html"]) {
     const s = read(f);
     assert.match(s, /<meta name="author" content="Badr">/, f);
     assert.match(s, /© 2026 Badr, all rights reserved/, f);

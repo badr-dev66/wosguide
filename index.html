@@ -5,12 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WOS Guide: free Whiteout Survival planner, gift codes and guides</title>
 <meta name="author" content="Badr">
-<meta name="description" content="Free Whiteout Survival planner and guide for players and R4s: hero, research, troop training and upgrade cost calculators, Foundry and Canyon plans, Bear Hunt calculator and gift codes updated daily. English, Spanish and Turkish.">
+<meta name="description" content="Free Whiteout Survival planner: SvS points, hero and upgrade cost calculators, SvS history, Foundry and Bear Hunt plans, and daily gift codes.">
 <link rel="canonical" href="https://wosguide.org/">
+<link rel="alternate" hreflang="en" href="https://wosguide.org/">
+<link rel="alternate" hreflang="es" href="https://wosguide.org/es/">
+<link rel="alternate" hreflang="tr" href="https://wosguide.org/tr/">
+<link rel="alternate" hreflang="x-default" href="https://wosguide.org/">
 <meta property="og:title" content="WOS Guide: free Whiteout Survival planner">
-<meta property="og:description" content="Free Whiteout Survival planner and guide for players and R4s: hero, research, troop training and upgrade cost calculators, Foundry and Canyon plans, Bear Hunt calculator and gift codes updated daily. English, Spanish and Turkish.">
+<meta property="og:description" content="Free Whiteout Survival planner: SvS points, hero and upgrade cost calculators, SvS history, Foundry and Bear Hunt plans, and daily gift codes.">
 <meta property="og:url" content="https://wosguide.org/">
-<meta property="og:image" content="https://wosguide.org/icon-512.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WOS Guide">
+<meta property="og:image" content="https://wosguide.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"WOS Guide","url":"https://wosguide.org/","inLanguage":["en","es","tr"]},{"@type":"WebApplication","name":"WOS Guide","url":"https://wosguide.org/","description":"Free fan-made planner and calculators for Whiteout Survival.","applicationCategory":"GameApplication","operatingSystem":"Any","inLanguage":["en","es","tr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Badr"}}]}</script>
 <meta name="theme-color" content="#13283a">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
@@ -23,6 +33,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+/* Loading without jumps: the menu's space is kept, the page shows once it is drawn (class rdy), and data boxes keep their height. */
+@font-face{font-family:BarlowFB;src:local("Arial"),local("Roboto"),local("Liberation Sans");size-adjust:93%}
+@font-face{font-family:BarlowCondFB;src:local("Arial"),local("Roboto"),local("Liberation Sans");size-adjust:74%}
+html:not(.rdy) main,html:not(.rdy) .tabs a{visibility:hidden}
+.ld{min-height:90vh}
+#pgLine a{color:var(--ice);display:inline-block;padding:4px 0}
 /* VOICE everyday, a player planning their account
    IDEA the chief's board by the furnace: a three-hero march and the countdown to the next generation
    PICTURE three large hero slots (infantry, lancers, marksmen) and the countdown bar
@@ -33,8 +49,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,BarlowFB,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",BarlowCondFB,Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
 h2{font-size:28px;margin-bottom:12px}
 .wrap{max-width:900px;margin:0 auto;padding:0 max(16px,4vw)}
 button,input,select{font:inherit;font-size:16px;color:inherit}
@@ -123,7 +139,7 @@ section[data-v]{display:none}
 section[data-v].on{display:block}
 .block{margin-bottom:32px}
 .count{border:1px solid var(--line);background:var(--frost);border-radius:16px;padding:18px}
-.count .big{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(48px,12vw,72px);line-height:1;color:var(--ice)}
+.count .big{font-family:"Barlow Condensed",BarlowCondFB,sans-serif;font-weight:700;font-size:clamp(48px,12vw,72px);line-height:1;color:var(--ice)}
 .count .big small{font-size:24px;color:var(--ink);margin-left:6px}
 .bar{height:12px;background:color-mix(in srgb,var(--ice) 16%,transparent);border-radius:99px;margin:14px 0 6px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ice);border-radius:99px}
@@ -135,13 +151,13 @@ section[data-v].on{display:block}
 .slot.lan{border-color:color-mix(in srgb,var(--lan) 45%,transparent)}
 .slot.tir{border-color:color-mix(in srgb,var(--tir) 45%,transparent)}
 .slot .cls{font-size:14px;font-weight:600}
-.slot .name{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(22px,5vw,30px);line-height:1.05;color:var(--ink)}
+.slot .name{font-family:"Barlow Condensed",BarlowCondFB,sans-serif;font-weight:700;font-size:clamp(22px,5vw,30px);line-height:1.05;color:var(--ink)}
 .slot .st{color:var(--fire);letter-spacing:1px;font-size:17px}
 .slot .goal{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:6px;margin-top:auto}
 .slot.empty .name{color:var(--mute)}
 .prio{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .prio li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:10px}
-.prio .n{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:28px;line-height:1;color:var(--ice);text-align:right}
+.prio .n{font-family:"Barlow Condensed",BarlowCondFB,sans-serif;font-weight:700;font-size:28px;line-height:1;color:var(--ice);text-align:right}
 .prio li.hi .n{color:var(--fire)}
 .prio b{display:block;font-size:17px}
 .prio span{font-size:15px;color:var(--mute)}
@@ -159,7 +175,7 @@ section[data-v].on{display:block}
 .feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:30px}
 .fc{border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:inherit;display:grid;gap:4px}
 .fc:hover{border-color:var(--ice)}
-.fc b{font-family:"Barlow Condensed",sans-serif;font-size:22px;color:var(--ice)}
+.fc b{font-family:"Barlow Condensed",BarlowCondFB,sans-serif;font-size:22px;color:var(--ice)}
 .faq details{border-bottom:1px solid var(--line);padding:10px 0;max-width:760px}
 .faq summary{font-weight:600;cursor:pointer;min-height:32px}
 .qrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;font-size:14px}
@@ -171,7 +187,21 @@ section[data-v].on{display:block}
 .faq p{margin:6px 0 0;color:var(--mute)}
 @media(max-width:700px){.hero-b,.feat,.price{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section data-v="home"><div id="homeBox"></div></section>
+<noscript><style>html:not(.rdy) main{visibility:visible}section[data-v=home]{display:block}</style></noscript>
+<section data-v="home"><div id="homeBox">
+<h2>Lead your alliance. Grow faster.</h2>
+<p>Free planners for Bear Hunt, Foundry, Canyon and rallies, plus a guide made for your account.</p>
+<ul>
+<li><a href="/svs-calculator/">SvS points calculator</a>: points from your speedups, Fire Crystals and Mithril, day by day.</li>
+<li><a href="/svs-history/">SvS history</a>: every state's wins, losses and opponents, and two states head to head.</li>
+<li><a href="/hero-calculator/">Hero shard calculator</a>: shards for every star, and what you still need.</li>
+<li><a href="/upgrade-costs/">Furnace upgrade costs</a>: resources, Fire Crystals and time from level 1 to FC10.</li>
+<li><a href="/codes/">Gift codes</a>: the active Whiteout Survival codes, with one-tap copy.</li>
+</ul>
+<h2>FAQ</h2>
+<h3>Is this official?</h3><p>No. WOS Guide is a fan-made tool, not affiliated with Century Games.</p>
+<h3>Where is my data saved?</h3><p>Only in this browser on your device. Nothing is sent to a server, so it won't sync to other phones.</p>
+</div></section>
 <section data-v="guia">
   <div class="block"><h2 data-i="h_march">My march</h2><div class="march" id="march"></div></div>
   <div class="block"><h2 id="cTitle">Next generation</h2><div class="count" id="count"></div></div>
@@ -345,7 +375,7 @@ details.mrow>summary::after{content:"✎";color:var(--ice);flex:none}
 <style>
 .evl{display:grid;gap:8px;max-width:760px}
 .ev{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding:8px 0}
-.ev .t{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:700;color:var(--ice);white-space:nowrap}
+.ev .t{font-family:"Barlow Condensed",BarlowCondFB,sans-serif;font-size:24px;font-weight:700;color:var(--ice);white-space:nowrap}
 .ev .cd{font-size:14px;color:var(--mute);white-space:nowrap}
 .ev.soon .t{color:var(--fire)}
 .dayh{font-size:18px;color:var(--mute);margin:16px 0 2px}
@@ -362,7 +392,7 @@ details.mrow>summary::after{content:"✎";color:var(--ice);flex:none}
 .tl h3{font-size:24px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .g3 label{display:grid;gap:4px;font-size:14px;font-weight:600}
-.res{font-family:"Barlow Condensed",sans-serif;font-size:clamp(28px,7vw,40px);font-weight:700;color:var(--ice);line-height:1.1}
+.res{font-family:"Barlow Condensed",BarlowCondFB,sans-serif;font-size:clamp(28px,7vw,40px);font-weight:700;color:var(--ice);line-height:1.1}
 .res.bad{color:var(--fire)}
 .svs{display:grid;gap:8px}
 .svs details{border:1px solid var(--line);border-radius:12px;padding:8px 12px}
@@ -405,10 +435,10 @@ details.mrow>summary::after{content:"✎";color:var(--ice);flex:none}
 .gqg label{display:grid;gap:4px;font-size:14px;font-weight:600}.gqg select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 8px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}.dot.inf{background:var(--inf)}.dot.lan{background:var(--lan)}.dot.tir{background:var(--tir)}
 .setr{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
-.setr>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}.setr span{font-size:13px;color:var(--mute);font-weight:600}.setr b{font-family:"Barlow Condensed",sans-serif;font-size:26px;line-height:1.1}
+.setr>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}.setr span{font-size:13px;color:var(--mute);font-weight:600}.setr b{font-family:"Barlow Condensed",BarlowCondFB,sans-serif;font-size:26px;line-height:1.1}
 .pwr{list-style:none;padding:0;margin:14px 0;counter-reset:p;display:grid;gap:10px}
 .pwr li{counter-increment:p;display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 12px;border:1px solid var(--line);border-radius:14px;padding:12px}
-.pwr li::before{content:counter(p);grid-row:span 2;width:36px;height:36px;border-radius:50%;background:var(--ice);color:var(--on);display:grid;place-items:center;font-weight:700;font-family:"Barlow Condensed",sans-serif;font-size:20px}
+.pwr li::before{content:counter(p);grid-row:span 2;width:36px;height:36px;border-radius:50%;background:var(--ice);color:var(--on);display:grid;place-items:center;font-weight:700;font-family:"Barlow Condensed",BarlowCondFB,sans-serif;font-size:20px}
 .pwr b{font-size:17px}.pwr span{color:var(--mute)}
 .g2c{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .pkt{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
@@ -456,7 +486,7 @@ details.fj[open]{border-color:var(--fire)}
 .calert{background:var(--fire);color:var(--on)}.ca{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 0}.ca a{color:var(--on);font-weight:600}
 .cab{background:#fff;color:var(--fire);border:0;border-radius:8px;padding:6px 10px;font-weight:800;min-height:36px;font-family:ui-monospace,Menlo,monospace}
 .cax{margin-left:auto;background:none;border:1.5px solid currentColor;color:var(--on);border-radius:8px;min-width:40px;min-height:40px}
-.stc{border:2px solid var(--ice);border-radius:16px;padding:12px 14px;margin:0 0 16px;background:var(--frost)}.stc-h{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.stc-h b{font-size:22px;font-family:"Barlow Condensed",sans-serif}
+.stc{border:2px solid var(--ice);border-radius:16px;padding:12px 14px;margin:0 0 16px;background:var(--frost)}.stc-h{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.stc-h b{font-size:22px;font-family:"Barlow Condensed",BarlowCondFB,sans-serif}
 .stc-r{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.stc-r>div{display:grid;gap:1px}.stc-r span{font-size:12.5px;color:var(--mute);font-weight:600}.stc-r em{font-style:normal;font-size:13px;color:var(--mute)}
 .tmr{margin:4px 0;padding-left:1.2em}.tmr li{margin:5px 0}
 .stt{display:grid;margin:8px 0}.stt>div{display:grid;grid-template-columns:2em minmax(0,1fr) 5.5em 4.5em;gap:6px;padding:7px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;align-items:center}
@@ -475,7 +505,7 @@ details.fj[open]{border-color:var(--fire)}
 .tgg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tgc,.gnext{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:2px}
 .tgc span,.gnext span{font-size:13px;color:var(--mute)}
-.tgc b,.gnext b{font-family:"Barlow Condensed",sans-serif;font-size:24px;line-height:1.15}
+.tgc b,.gnext b{font-family:"Barlow Condensed",BarlowCondFB,sans-serif;font-size:24px;line-height:1.15}
 .tgc em,.gnext em{font-style:normal;font-size:14px;color:var(--mute)}
 .gnext{border-color:var(--fire);border-width:2px}
 .gpath{list-style:none;padding:0;margin:0;display:grid;gap:6px}
@@ -616,7 +646,7 @@ details.fj[open]{border-color:var(--fire)}
 .pkr .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px;color:var(--mute);min-width:4.5em;text-align:right}
 .pkr button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:none}
 .verdict{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
-.verdict .big2{font-family:"Barlow Condensed",sans-serif;font-size:clamp(44px,11vw,64px);font-weight:700;line-height:1}
+.verdict .big2{font-family:"Barlow Condensed",BarlowCondFB,sans-serif;font-size:clamp(44px,11vw,64px);font-weight:700;line-height:1}
 .good{color:var(--good)}.ok{color:var(--ice)}.badv{color:var(--fire)}
 .sv5{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sv5 label,.upg label{display:grid;gap:4px;font-size:14px;font-weight:600}
@@ -689,7 +719,7 @@ details.fj[open]{border-color:var(--fire)}
 .gwarn li::marker{color:var(--fire)}
 .next{display:grid;gap:8px;margin-top:10px}
 .next div{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start;background:var(--frost);border-radius:12px;padding:10px}
-.next i{font-style:normal;font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:700;color:var(--fire);line-height:1;text-align:center}
+.next i{font-style:normal;font-family:"Barlow Condensed",BarlowCondFB,sans-serif;font-size:26px;font-weight:700;color:var(--fire);line-height:1;text-align:center}
 .unl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .unl span{font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid var(--line)}
 .unl span.on{background:var(--ice);color:var(--on);border-color:var(--ice)}
@@ -758,7 +788,7 @@ details.fj[open]{border-color:var(--fire)}
 .hcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .hc{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .hc .hh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
-.hc .hh b{font-family:"Barlow Condensed",sans-serif;font-size:22px}
+.hc .hh b{font-family:"Barlow Condensed",BarlowCondFB,sans-serif;font-size:22px}
 .hc .meta{font-size:14px;color:var(--mute)}
 .hc p{margin:6px 0 0;font-size:15px}
 .roles{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
@@ -862,12 +892,12 @@ section[data-v]>div.tl>h2:first-child::before{display:none}
 <section data-v="research">
   <h2 data-i="h_research">Research calculator</h2>
   <p class="note" data-i="n_research">Pick a research and the levels you have and want. You get the cost, the time and the bonus it gives.</p>
-  <div id="rsBox"><p class="note">…</p></div>
+  <div id="rsBox"><p class="note ld">…</p></div>
 </section>
 <section data-v="costs">
   <h2 data-i="h_costs">Upgrade costs</h2>
   <p class="note" data-i="n_costs">Pick what you have and where you want to go. You get everything it costs, and the SvS points it scores.</p>
-  <div id="ucBox"><p class="note">…</p></div>
+  <div id="ucBox"><p class="note ld">…</p></div>
   <div class="tl"><h3 data-i="h_upg">Upgrade planner</h3>
     <p class="note" style="margin:0" data-i="n_upg">How many Fire Crystals your Furnace still needs, and how long it takes at your pace.</p>
     <div id="upOut"></div>
@@ -885,7 +915,7 @@ section[data-v]>div.tl>h2:first-child::before{display:none}
 <section data-v="herocalc">
   <h2 data-i="h_hcalc">Hero calculator</h2>
   <p class="note" data-i="n_hcalc">Pick a hero, its stars, its widget and its gear to see what they give.</p>
-  <div id="hcBox"><p class="note">…</p></div>
+  <div id="hcBox"><p class="note ld">…</p></div>
 </section>
 <section data-v="heroes">
   <div class="tl" id="sqBox"></div>
@@ -901,7 +931,8 @@ section[data-v]>div.tl>h2:first-child::before{display:none}
   <p class="note" data-i="foot">Fan-made tool, not official. Dates are approximate, based on the usual pace of about 80 days per generation; newer states sometimes get generations earlier. Hero data up to Gen 19; some sites report Gen 18 and 19 arriving later than this pace (around day 1373 and 1457). Gen 19 roles are early ratings.</p>
   <div class="tbl"><table class="stack"><thead><tr><th>Gen</th><th data-i="th_day">Day</th><th data-i="th_date">Approx. date</th><th data-i="c_inf">Infantry</th><th data-i="c_lan">Lancers</th><th data-i="c_tir">Marksmen</th></tr></thead><tbody id="hBody"></tbody></table></div>
 </section>
-<p class="note" id="supLine" style="margin-top:20px"></p>
+<p class="note" id="pgLine" style="margin-top:20px"><a href="/codes/">Gift codes</a> · <a href="/svs-calculator/">SvS calculator</a> · <a href="/svs-history/">SvS history</a> · <a href="/hero-calculator/">Hero shard calculator</a> · <a href="/upgrade-costs/">Furnace costs</a> · <a href="/es/" hreflang="es" lang="es">Español</a> · <a href="/tr/" hreflang="tr" lang="tr">Türkçe</a></p>
+<p class="note" id="supLine" style="margin-top:8px"></p>
 <p class="note" style="margin-top:8px" data-i="foot2">Made by Badr. © 2026 Badr, all rights reserved. Fan-made tool, not affiliated with Century Games.</p>
 </main>
 
@@ -2734,7 +2765,9 @@ function rStatic(){
   const sb=document.getElementById("snowBtn");if(sb){const n=L(["Snow","Nieve","Kar"]);sb.setAttribute("aria-label",n);sb.title=n}
   document.getElementById("supLine").innerHTML=KOFI_URL?`<a href="${esc(KOFI_URL)}" target="_blank" rel="noopener" style="color:var(--fire);font-weight:600">${T("support")}</a>`:"";
   document.documentElement.lang=lang;
-  document.title=T("app");
+  // The pages search engines read, in the player's language (built by build/pages.mjs; gift codes is one page for all three)
+  const lp=lang==="en"?"/":"/"+lang+"/";
+  document.getElementById("pgLine").innerHTML=[["/codes/",["Gift codes","Códigos de regalo","Hediye kodları"]],[lp+"svs-calculator/",["SvS calculator","Calculadora de SvS","SvS hesaplayıcı"]],[lp+"svs-history/",["SvS history","Historial de SvS","SvS geçmişi"]],[lp+"hero-calculator/",["Hero shard calculator","Calculadora de fragmentos","Kahraman parçası hesaplayıcı"]],[lp+"upgrade-costs/",["Furnace costs","Costes del Horno","Fırın maliyetleri"]]].map(([h,n])=>`<a href="${h}">${L(n)}</a>`).join(" · ");
   document.querySelectorAll("[data-i]").forEach(el=>{el.textContent=T(el.dataset.i)});
   document.querySelectorAll("[data-ih]").forEach(el=>{el.innerHTML=T(el.dataset.ih)});
   const jumps={
@@ -2847,7 +2880,7 @@ async function rSvsHist(){const box=document.getElementById("shBox");if(!box)ret
   const ST=L(["State","Estado","Eyalet"]),inp=(k,v,l)=>`<label><span>${l}</span><input data-sh="${k}" type="number" min="1" inputmode="numeric" value="${v}" placeholder="1532"></label>`;
   const head=`<div class="g3">${inp("a",o.a,L(["Your state","Tu estado","Senin eyaletin"]))}${inp("b",o.b,L(["Compare with state","Comparar con el estado","Karşılaştırılacak eyalet"]))}</div>`;
   if(!o.a){box.innerHTML=`<div class="tl">${head}<p class="note">${L(["Type your state number to see its SvS record.","Escribe el número de tu estado para ver su historial de SvS.","SvS geçmişini görmek için eyalet numaranı yaz."])}</p></div>`;return}
-  box.innerHTML=`<div class="tl">${head}<p class="note">${L(["Loading SvS history…","Cargando historial de SvS…","SvS geçmişi yükleniyor…"])}</p></div>`;
+  box.innerHTML=`<div class="tl">${head}<p class="note ld">${L(["Loading SvS history…","Cargando historial de SvS…","SvS geçmişi yükleniyor…"])}</p></div>`;
   let A,B;try{[A,B]=await Promise.all([shState(o.a),o.b?shState(o.b):null])}catch(e){box.innerHTML=`<div class="tl">${head}<p class="note">${L(["Couldn't load the SvS history. Check your connection and open this page again.","No se pudo cargar el historial de SvS. Revisa tu conexión y vuelve a abrir esta página.","SvS geçmişi yüklenemedi. Bağlantını kontrol edip bu sayfayı yeniden aç."])}</p></div>`;return}
   const cur=SHO();if(!cur.a&&+S.estado)cur.a=shN(S.estado);if(cur.a!==o.a||cur.b!==o.b)return; // a newer choice is already drawing
   const none=n=>`<p class="note">${L(["No SvS found for state","No hay SvS para el estado","SvS bulunamadı, eyalet"])} ${esc(n)}. ${L(["It may be too new, or not in the data yet.","Puede ser demasiado nuevo o no estar aún en los datos.","Çok yeni olabilir ya da henüz veride yok."])}</p>`;
@@ -2955,7 +2988,7 @@ const RS0={c:0,n:0,f:0,to:-1};
 const RSO=()=>Object.assign({},RS0,S.rs||{});
 function rResearch(){const box=document.getElementById("rsBox");if(!box)return;
   if(!RD){if(!rdLoading){rdLoading=true;fetch("data/research.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{RD=d},()=>{rdLoading=false;box.innerHTML=`<p class="note">${L(["Couldn't load the research data. Check your connection and open this page again.","No se pudieron cargar los datos de investigación. Revisa tu conexión y vuelve a abrir esta página.","Araştırma verileri yüklenemedi. Bağlantını kontrol edip bu sayfayı yeniden aç."])}</p>`}).then(()=>{if(RD)rResearch()})}
-    box.innerHTML=`<p class="note">${L(["Loading research data…","Cargando datos de investigación…","Araştırma verileri yükleniyor…"])}</p>`;return}
+    box.innerHTML=`<p class="note ld">${L(["Loading research data…","Cargando datos de investigación…","Araştırma verileri yükleniyor…"])}</p>`;return}
   const o=RSO(),c=ci(o.c,0,RD.cats.length-1,0),list=RD.nodes.map((x,i)=>[x,i]).filter(([x])=>x.c===c);
   const all=o.n===-1,cur=all?null:(list.find(([,i])=>i===o.n)||list[0]),node=cur&&cur[0],max=node?node.l.length:0;
   const f=all?0:ci(o.f,0,max,0),tv=ci(o.to,-1,max,-1),to=all?0:Math.max(tv<0?max:tv,f);
@@ -3002,7 +3035,7 @@ const ucN=n=>(+n).toLocaleString(loc(),{maximumFractionDigits:2});
 const ucDur=sec=>{const t=Math.round(sec/60),d=Math.floor(t/1440),h=Math.floor(t%1440/60),m=t%60;if(sec>0&&!t)return "<1"+L(["m","min","dk"]);return (d?d+L(["d","d","g"])+" ":"")+(d||h?h+L(["h","h","s"])+" ":"")+(d?"":m+L(["m","min","dk"]))};
 function rCosts(){const box=document.getElementById("ucBox");if(!box)return;
   if(!UD){if(!udLoading){udLoading=true;fetch("data/upgrades.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{UD=d},()=>{udLoading=false;box.innerHTML=`<p class="note">${L(["Couldn't load the upgrade data. Check your connection and open this page again.","No se pudieron cargar los datos. Revisa tu conexión y vuelve a abrir esta página.","Veriler yüklenemedi. Bağlantını kontrol edip bu sayfayı yeniden aç."])}</p>`}).then(()=>{if(UD)rCosts()})}
-    box.innerHTML=`<p class="note">${L(["Loading upgrade data…","Cargando datos…","Veriler yükleniyor…"])}</p>`;return}
+    box.innerHTML=`<p class="note ld">${L(["Loading upgrade data…","Cargando datos…","Veriler yükleniyor…"])}</p>`;return}
   const o=UCO(),t=o.t,opt=(v,l,cur)=>`<option value="${v}"${String(v)===String(cur)?" selected":""}>${esc(l)}</option>`;
   const sel=(k,label,opts,cur)=>`<label><span>${label}</span><select data-uc="${k}">${opts.map(([v,l])=>opt(v,l,cur)).join("")}</select></label>`;
   const FROM=L(["I have","Tengo","Bende olan"]),TO=L(["I want","Quiero","İstediğim"]),PCS=L(["How many pieces","Cuántas piezas","Kaç parça"]);
@@ -3052,7 +3085,7 @@ const HSLOT=[["goggles","gGog"],["gloves","gGlove"],["belt","gBelt"],["boots","g
 const hcN=n=>n==null?"–":(+n).toLocaleString(loc(),{maximumFractionDigits:2});
 function rHcalc(){const box=document.getElementById("hcBox");if(!box)return;
   if(!HD){if(!hdLoading){hdLoading=true;fetch("data/heroes.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{HD=d},()=>{hdLoading=false;box.innerHTML=`<p class="note">${L(["Couldn't load the hero data. Check your connection and open this page again.","No se pudieron cargar los datos de héroes. Revisa tu conexión y vuelve a abrir esta página.","Kahraman verileri yüklenemedi. Bağlantını kontrol edip bu sayfayı yeniden aç."])}</p>`}).then(()=>{if(HD)rHcalc()})}
-    box.innerHTML=`<p class="note">${L(["Loading hero data…","Cargando datos de héroes…","Kahraman verileri yükleniyor…"])}</p>`;return}
+    box.innerHTML=`<p class="note ld">${L(["Loading hero data…","Cargando datos de héroes…","Kahraman verileri yükleniyor…"])}</p>`;return}
   const o=HCO(),h=HD.heroes.find(x=>x.id===o.h)||HD.heroes[0],st=ci(o.st,0,5,0),tr=st>=5?0:ci(o.tr,0,5,0);
   const opt=(v,l,cur)=>`<option value="${v}"${String(v)===String(cur)?" selected":""}>${esc(l)}</option>`;
   const gens=[...new Set(HD.heroes.map(x=>x.g))].sort((a,b)=>a-b);
@@ -3182,7 +3215,10 @@ function route(){
   allyOrder();
   document.getElementById("grps").innerHTML=GRP.map(([g,ic,n,sn])=>{const f=document.querySelector(`.tabs a[data-g="${g}"]`).dataset.v;return `<a href="#${g===cg?navView:f}" aria-current="${g===cg}" aria-label="${esc(L(n))}"><i aria-hidden="true">${ic}</i><span class="gl">${L(n)}</span><span class="gs" aria-hidden="true">${sn[lang==="tr"?2:lang==="es"?1:0]??sn[0]}</span></a>`}).join("");
   document.querySelector('.tabs a[aria-current="page"]')?.scrollIntoView({block:"nearest",inline:"nearest"});
+  document.documentElement.classList.add("rdy"); // before drawing, so an error on one page never hides the whole site
   rStatic();rSearchLang();rSum();RENDER[v]();
+  // Google shows this title, so Home keeps the full one from <head>
+  document.title=v==="home"?L(["WOS Guide: free Whiteout Survival planner, gift codes and guides","WOS Guide: planificador gratis de Whiteout Survival, códigos y guías","WOS Guide: ücretsiz Whiteout Survival planlayıcı, kodlar ve rehberler"]):document.querySelector(`.tabs a[data-v="${v}"]`).textContent+" | WOS Guide";
   if(goalJump){goalJump=false;requestAnimationFrame(()=>document.getElementById("goalBox").scrollIntoView({block:"start"}))}
   if(svsPane||secV)requestAnimationFrame(()=>{
     const head=secV&&document.querySelector(`section[data-v="${secV}"] [data-i="${sec[2]}"]`);
@@ -3197,6 +3233,8 @@ function route(){
 window.addEventListener("hashchange",()=>{document.getElementById("q").value="";route();gcCount();window.scrollTo(0,0)});
 
 
+// Links from the Spanish and Turkish pages: /?lang=es opens the app in that language, then the address is cleaned.
+{const q=new URLSearchParams(location.search),l=q.get("lang");if(["en","es","tr"].includes(l)){lang=l;S.lang=l;store();q.delete("lang");history.replaceState(null,"",location.pathname+(q.size?"?"+q:"")+location.hash)}}
 document.querySelector(".lang").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lang=b.dataset.lang;S.lang=lang;store();route()});
 document.getElementById("fEstado").addEventListener("input",e=>{S.estado=e.target.value.replace(/\D/g,"").slice(0,5);
   const est=stateOpen(S.estado);
