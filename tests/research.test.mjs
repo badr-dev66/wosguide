@@ -76,7 +76,7 @@ test("choices are kept and work in three languages", async () => {
 
 test("search finds the research calculator", async () => {
   const { page } = await openPage("#home");
-  await page.fill("#q", "research");
+  await page.click("#qBtn"); await page.fill("#q", "research");
   await page.waitForSelector("#qList li");
   assert.match(await page.locator("#qList").textContent(), /Research/);
 });

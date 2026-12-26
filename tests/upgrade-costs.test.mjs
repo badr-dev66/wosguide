@@ -104,7 +104,7 @@ test("choices are kept and work in three languages", async () => {
 test("search finds upgrade costs", async () => {
   const { page } = await openPage();
   await page.goto(site.base + "#home");
-  await page.fill("#q", "fire crystal");
+  await page.click("#qBtn"); await page.fill("#q", "fire crystal");
   await page.waitForSelector("#qList li");
   assert.match(await page.locator("#qList").textContent(), /Upgrade costs/);
 });

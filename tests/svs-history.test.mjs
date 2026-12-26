@@ -99,7 +99,7 @@ test("three languages, and your state from My data is used", async () => {
 
 test("search finds SvS history", async () => {
   const { page } = await openPage(null, "#home");
-  await page.fill("#q", "svs history");
+  await page.click("#qBtn"); await page.fill("#q", "svs history");
   await page.waitForSelector("#qList li");
   assert.match(await page.locator("#qList").textContent(), /SvS history/);
 });

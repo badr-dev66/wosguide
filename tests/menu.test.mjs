@@ -127,7 +127,7 @@ test("home is short: no second menu and no repeat boxes", async () => {
   assert.equal(await page.locator("#shareBtn").count(), 1, "share stays");
 });
 
-test("phone: quick access tiles sit 2 per row and stay readable", async () => {
+test("phone: quick access is one wide tile, two side by side, one wide, all readable", async () => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
   await page.addInitScript(() => localStorage.setItem("wosguia.snow", "0"));
@@ -136,8 +136,9 @@ test("phone: quick access tiles sit 2 per row and stay readable", async () => {
     await page.evaluate(l => document.querySelector(`[data-lang="${l}"]`)?.click(), lang);
     await page.waitForSelector("#homeBox .hlaunch-grid a");
     const boxes = await page.$$eval("#homeBox .hlaunch-grid a", as => as.map(a => { const r = a.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width), Math.round(r.height)]; }));
-    assert.equal(new Set(boxes.map(b => b[0])).size, 2, lang + " two rows");
-    for (const [, w, h] of boxes) { assert.ok(w > 150, lang + " wide enough " + w); assert.ok(h < 110, lang + " not squeezed " + h); }
+    assert.equal(new Set(boxes.map(b => b[0])).size, 3, lang + " three rows");
+    assert.ok(boxes[0][1] > 340 && boxes[3][1] > 340, lang + " Today and Codes are wide");
+    for (const [, w, h] of boxes) { assert.ok(w > 150, lang + " wide enough " + w); assert.ok(h < 230, lang + " not squeezed " + h); }
   }
   await ctx.close();
 });

@@ -83,7 +83,7 @@ test("the older tracker that saves under S.tr still works next to it", async () 
 
 test("search finds troop training", async () => {
   const { page } = await openPage("#home");
-  await page.fill("#q", "train troops");
+  await page.click("#qBtn"); await page.fill("#q", "train troops");
   await page.waitForSelector("#qList li");
   assert.match(await page.locator("#qList").textContent(), /Troop training/);
 });
