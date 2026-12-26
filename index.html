@@ -475,6 +475,9 @@ details.mrow>summary::after{content:"✎";color:var(--ice);flex:none}
 .fj summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:18px}
 details.fj[open]{border-color:var(--fire)}
 .fjs{padding-left:1.3em;margin:6px 0}.fjs li{margin:6px 0}.fjs .btn{margin-left:6px;min-height:36px;padding:4px 12px}
+.fjs .btn.shup{display:inline-flex;align-items:center;position:relative;overflow:hidden;min-height:44px;cursor:pointer}.fjs input.shf{position:absolute;inset:0;width:100%;height:100%;min-height:44px;margin:0;padding:0;opacity:0;cursor:pointer;font-size:0}.shup:focus-within{outline:3px solid var(--ice);outline-offset:2px}
+.shr{border:2px solid var(--fire);border-radius:12px;padding:12px;margin:8px 0;display:grid;gap:8px}.shr h4{margin:0}.shl{display:grid;gap:6px;max-height:60vh;overflow:auto}
+.shl>div{display:grid;grid-template-columns:28px minmax(0,1fr) 84px;gap:4px 8px;align-items:center}.shl input:not([type=checkbox]){min-height:44px;width:100%;min-width:0;font-size:16px}.shl input[type=checkbox]{width:24px;height:24px;accent-color:var(--ice)}.shl em{grid-column:2/4;font-size:13px;color:var(--mute);font-style:normal}
 .fjt{display:grid;gap:4px;margin-top:6px}.fjt>div{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:0 8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
 .fjt span{grid-column:1;color:var(--mute);font-size:14px}.fjt button{grid-row:1/3;grid-column:2;min-height:44px;border:1px solid var(--line);border-radius:8px;background:none}
 #demo a,footer a{display:inline-block;padding:10px 2px;min-height:40px}
@@ -1711,8 +1714,8 @@ const SEARCH=[
  {v:"academy",k:"war academy helios t11 fcs fire crystal shards steel research path academia guerra fragmentos acero investigacion savas akademisi ates kristali parcalari celik arastirma",d:["Shards, Steel and time to unlock T11","Fragmentos, acero y tiempo para desbloquear T11","T11'i açmak için parça, çelik ve süre"]},
  {v:"linea",k:"timeline generation gen pets war academy t11 helios state age linea tiempo calendario mascotas academia zaman cizelgesi nesil evcil akademi unlock schedule generaciones guerra jenerasyon pet savas akademisi",d:["When each generation, pet and feature unlocks in your state","Cuándo llega cada generación, mascota y función a tu estado","Eyaletinde nesillerin, evcil hayvanların ve özelliklerin açılış zamanı"]},
  {v:"datos",k:"my data state day backup restore settings mis datos estado dia copia restaurar verilerim eyalet gun yedek export import servidor perfil cuenta server sunucu hesabim",d:["Your state number, state day and backups","Tu número de estado, día del estado y copias de seguridad","Eyalet numaran, eyalet günü ve yedekler"]},
- {v:"foundry",k:"foundry battle sign up groups call-up fundicion grupos inscripcion dokumhane grup kayit register legion evento lejyon savasi",d:["Foundry sign-ups, 4 groups and the battle plan","Inscripciones de Foundry, 4 grupos y plan de batalla","Foundry kayıtları, 4 grup ve savaş planı"]},
- {v:"canyon",k:"canyon clash territory canon kanyon choque batalla catismasi savasi",d:["Canyon Clash sign-ups and battle plan","Inscripciones y plan de batalla de Canyon Clash","Canyon Clash kayıtları ve savaş planı"]},
+ {v:"foundry",k:"screenshot captura foto ekran goruntusu members miembros uye foundry battle sign up groups call-up fundicion grupos inscripcion dokumhane grup kayit register legion evento lejyon savasi",d:["Foundry sign-ups, 4 groups and the battle plan","Inscripciones de Foundry, 4 grupos y plan de batalla","Foundry kayıtları, 4 grup ve savaş planı"]},
+ {v:"canyon",k:"screenshot captura foto ekran goruntusu members miembros uye canyon clash territory canon kanyon choque batalla catismasi savasi",d:["Canyon Clash sign-ups and battle plan","Inscripciones y plan de batalla de Canyon Clash","Canyon Clash kayıtları ve savaş planı"]},
  {v:"svs",k:"svs state vs ke king prep battle budget points checklist presupuesto puntos butce puan sunfire castle castillo guerra estados preparacion eyalet savasi kale hazirlik",d:["SvS budget, points planner and checklist","Presupuesto, puntos y lista de SvS","SvS bütçesi, puan planlayıcı ve kontrol listesi"]},
  {v:"rally",k:"rally rallies joiner garrison leaders roster unirse guarnicion ralli garnizon joiners defense jessie jasser katilimci toplanma",d:["Rally joiners: who sends which hero","Participantes del rally: quién envía qué héroe","Ralli katılımcıları: kim hangi kahramanı gönderir"]},
  {v:"bear",k:"bear hunt trap damage oso caza trampa ayi av tuzak hasar dano avi tuzagi",d:["Bear Hunt planner: rallies and damage","Planificador de la caza del oso: rallies y daño","Ayı avı planlayıcı: ralliler ve hasar"]},
@@ -2099,6 +2102,46 @@ function rCanyon(){const c=CCG(),gs=ccGroups(),ps=ccPeople(),opts=sel=>`<option 
 function ccText(){const c=CCG(),gs=ccGroups();return [L(["🏜️ CANYON CLASH PLAN","🏜️ PLAN CANYON CLASH"])+" · "+L(CCT[c.home]),c.voice?"🎙️ "+c.voice:"",c.fuel.filter(Boolean).length?"⛽ "+c.fuel.filter(Boolean).join(", "):"",
   ...CCR.map(([en,es,,ic],i)=>`${ic} ${L([en,es])}: ${gs[i].map((x,k)=>(k?"":"👑")+x.n).join(", ")||"-"}`),
   L(["3:00 Support sweeps our buildings, Attack pushes to the centre, Defend holds entrances · 20:00 Fortresses · 40:00 Citadel, hold to 60:00","3:00 Apoyo limpia nuestros edificios, Ataque empuja al centro, Defensa guarda entradas · 20:00 fortalezas · 40:00 Ciudadela, aguantar hasta el 60"])].filter(Boolean).join("\n")+brandLine()}
+/* ---------- Sign-ups from screenshots (Foundry f, Canyon c) ---------- */
+// shots.js reads the pictures on this device. The leader checks the names, then they go into the same list as the codes.
+const SHOT={f:null,c:null};
+const shotList=k=>k==="f"?"fs":"cs",shotDraw=k=>k==="f"?rFoundry():rCanyon();
+function shotBox(k){const o=SHOT[k],id="sh"+k;
+  const head=`<li>${L(["Or add members from screenshots of the in-game list.","O añade miembros con capturas de la lista del juego.","Ya da oyundaki listenin ekran görüntülerinden üye ekle."])} <label class="btn sec shup">📷 ${L(["Upload screenshots","Subir capturas","Ekran görüntüsü yükle"])}<input class="shf" type="file" id="${id}F" data-shf="${k}" accept="image/*" multiple${o&&o.busy?" disabled":""}></label></li>`;
+  if(!o)return {head,body:`<p class="note" id="${id}Msg" aria-live="polite">${L(["You can pick several at once. They're read on your phone and never uploaded. The first time downloads about 6 MB.","Puedes elegir varias a la vez. Se leen en tu móvil y nunca se suben a internet. La primera vez descarga unos 6 MB.","Birden fazla seçebilirsin. Telefonunda okunur, internete yüklenmez. İlk seferde yaklaşık 6 MB indirilir."])}</p>`};
+  if(!o.rows)return {head,body:`<p class="note" id="${id}Msg" role="status">${esc(o.msg)}</p>`};
+  const have=new Set((RP[shotList(k)]||[]).map(x=>fold(x.n)));
+  return {head,body:`<div class="shr" id="${id}Box"><h4>${L(["Check the names","Revisa los nombres","İsimleri kontrol et"])}</h4>
+  <p class="note" id="${id}Msg" role="status">${esc(o.msg)} ${L(["Power is in millions.","El poder va en millones.","Güç milyon cinsindendir."])}</p>
+  <label><span>${L(["Legion for these members","Legión de estos miembros","Bu üyelerin lejyonu"])}</span><select data-shleg="${k}">${FJL.map((x,i)=>`<option value="${i}"${i===o.leg?" selected":""}>${L(x)}</option>`).join("")}</select></label>
+  <div class="shl">${o.rows.map((x,i)=>`<div><input type="checkbox" data-shon="${k}${i}"${x.on?" checked":""} aria-label="${L(["Add","Añadir","Ekle"])} ${esc(x.n)}"><input data-shn="${k}${i}" maxlength="30" value="${esc(x.n)}" aria-label="${L(["In-game name","Nombre en el juego","Oyundaki isim"])}"><input data-shp="${k}${i}" type="number" min="0" inputmode="numeric" value="${x.p||""}" placeholder="M" aria-label="${L(["Power (millions)","Poder (millones)","Güç (milyon)"])}">${have.has(fold(x.n))?`<em>${L(["Already signed up: will be updated","Ya inscrito: se actualizará","Zaten kayıtlı: güncellenecek"])}</em>`:""}</div>`).join("")}</div>
+  <div class="prow"><button class="btn" type="button" data-shadd="${k}">${L(["Add ticked members","Añadir los marcados","İşaretlileri ekle"])}</button><button class="btn sec" type="button" data-shrow="${k}">${L(["Add a name","Añadir un nombre","İsim ekle"])}</button><button class="btn sec" type="button" data-shno="${k}">${L(["Cancel","Cancelar","İptal"])}</button></div></div>`}}
+let shotJs=null;
+const shotLoad=()=>shotJs||(shotJs=new Promise((ok,no)=>{const s=document.createElement("script");s.src="shots.js";s.onload=ok;s.onerror=()=>{s.remove();shotJs=null;no()};document.head.append(s)}));
+async function shotRead(k,files){const all=files.length;files=files.slice(0,10);
+  const old=SHOT[k]&&SHOT[k].rows||[],leg=SHOT[k]?SHOT[k].leg:2,o=SHOT[k]={busy:true,leg,msg:L(["Getting the reader ready…","Preparando el lector…","Okuyucu hazırlanıyor…"])};shotDraw(k);
+  const say=t=>{o.msg=t;const e=document.getElementById("sh"+k+"Msg");if(e&&e.textContent!==t)e.textContent=t};
+  try{await shotLoad();
+    const {rows,bad}=await WosShots.read(files,(i,n,v)=>say(L([`Reading picture ${i+1} of ${n}…`,`Leyendo captura ${i+1} de ${n}…`,`${i+1}/${n} görüntü okunuyor…`])+" "+Math.round(v*100)+"%"));
+    const names=[...new Set([...(RP.fs||[]),...(RP.cs||[]),...realMem()].map(x=>x.n).filter(Boolean))],res=[...old];
+    for(const x of rows){const n=WosShots.known(x.n,names),p=Math.round(x.p),ex=res.find(y=>fold(y.n)===fold(n));if(ex){ex.p=ex.p||p;ex.on=ex.on||x.on}else res.push({n,p,on:x.on})}
+    res.sort((x,y)=>y.on-x.on); // what is probably not a player goes last
+    const extra=(bad?" "+L([`${bad} couldn't be opened.`,`${bad} no se pudieron abrir.`,`${bad} görüntü açılamadı.`]):"")+(all>10?" "+L(["Only the first 10 were read.","Solo se leyeron las 10 primeras.","Sadece ilk 10 tanesi okundu."]):"");
+    SHOT[k]=res.length?{rows:res,leg,msg:L([`${res.length} names found. Untick what isn't a player and fix any misread letters.`,`${res.length} nombres encontrados. Desmarca lo que no sea un jugador y corrige las letras mal leídas.`,`${res.length} isim bulundu. Oyuncu olmayanların işaretini kaldır, yanlış okunan harfleri düzelt.`])+extra}
+      :{leg,msg:L(["No names found. Use a sharp screenshot of the member list, not cropped too small.","No se encontraron nombres. Usa una captura nítida de la lista de miembros, sin recortarla demasiado.","İsim bulunamadı. Üye listesinin net bir ekran görüntüsünü kullan, çok küçük kırpma."])+extra};
+  }catch(e){SHOT[k]={leg,rows:old.length?old:undefined,msg:L(["The reader couldn't load. Check your connection and try again.","No se pudo cargar el lector. Revisa tu conexión y prueba otra vez.","Okuyucu yüklenemedi. Bağlantını kontrol edip tekrar dene."])}}
+  shotDraw(k);const b=document.getElementById("sh"+k+"Box");if(b)b.scrollIntoView({block:"nearest"})}
+function shotAdd(k){const o=SHOT[k],key=shotList(k),A=RP[key]=RP[key]||[];let n=0,over=0;dropSample();
+  for(const x of o.rows){const name=x.n.trim().slice(0,30);if(!x.on||!name)continue;const p=num(x.p,0,1e5,0),ex=A.find(y=>fold(y.n)===fold(name));
+    if(ex){if(p)ex.p=p;if(o.leg<2)ex.l=o.leg}else if(A.length<signMax())A.push({n:name,l:o.leg,p,a:3,c:0});else{over++;continue}
+    if(!RP.mem.some(y=>fold(y.n)===fold(name))&&RP.mem.length<100)RP.mem.push({n:name,h:[]});n++}
+  SHOT[k]=null;rsave();shotDraw(k);
+  document.getElementById(k==="f"?"fjMsg2":"cjMsg2").textContent=L([`${n} added.`,`${n} añadidos.`,`${n} eklendi.`])+(over?" "+L([`${over} not added: a list holds ${SIGN_MAX}.`,`${over} sin añadir: la lista admite ${SIGN_MAX}.`,`${over} eklenmedi: liste ${SIGN_MAX} kişi alır.`]):"")}
+function shotInput(e){const d=e.target.dataset;for(const [a,f] of [["shon","on"],["shn","n"],["shp","p"]])if(d[a]){const x=SHOT[d[a][0]].rows[+d[a].slice(1)];x[f]=f==="on"?e.target.checked:f==="p"?num(e.target.value,0,1e5,0):e.target.value;return}
+  if(d.shleg)SHOT[d.shleg].leg=+e.target.value;if(d.shf&&e.type==="change"&&e.target.files.length)shotRead(d.shf,[...e.target.files])}
+function shotClick(e){const d=e.target.dataset;if(d.shadd)shotAdd(d.shadd);else if(d.shno){SHOT[d.shno]=null;shotDraw(d.shno)}
+  else if(d.shrow){const k=d.shrow,r=SHOT[k].rows;r.push({n:"",p:0,on:true});shotDraw(k);document.querySelector(`[data-shn="${k}${r.length-1}"]`).focus()}}
+
 /* Canyon sign-ups (same system as Foundry, own list) */
 function cjCode(){const g=id=>document.getElementById(id);return "WC1:"+b64e({n:g("cjName").value.trim().slice(0,30),l:+g("cjLeg").value,p:Math.max(0,Math.round(+g("cjPow").value||0)),a:+g("cjAv").value,c:g("cjCap").checked?1:0})}
 function cjInvite(){return L(["🏜️ CANYON CLASH SIGN-UP! Open this link, fill the Join form (30 s) and send me the code it gives you:","🏜️ ¡INSCRIPCIÓN CANYON CLASH! Abre este enlace, rellena el formulario (30 s) y mándame el código que te da:"])+"\n"+SITE_URL+"#cjoin\n"+L(["If it opens on another page: Alliance & events › Canyon › Join.","Si se abre en otra página: Alianza y eventos › Canyon › Unirme."])}
@@ -2119,7 +2162,8 @@ function rCj(){const box=document.getElementById("cjBox");let me={};try{me=JSON.
   <label class="chk"><input type="checkbox" id="cjCap"> <span>${L(["I can lead a group","Puedo liderar un grupo"])}</span></label>
   <div class="prow"><button class="btn" type="button" id="cjSend">${L(["Send to leader","Enviar al líder"])}</button><span class="note" id="cjMsg" aria-live="polite"></span></div></details>
   <div class="tl fj"><h3>${L(["📋 Leader: who's joining","📋 Líder: quién se apunta"])}</h3>
-  <ol class="fjs"><li>${L(["Send the invite to alliance chat.","Manda la invitación al chat de alianza."])} <button class="btn sec" type="button" id="cjInv">${L(["Copy invite","Copiar invitación"])}</button></li><li>${L(["Paste every code members send you (all at once is fine).","Pega todos los códigos que te manden (todos a la vez vale)."])}</li></ol>
+  <ol class="fjs"><li>${L(["Send the invite to alliance chat.","Manda la invitación al chat de alianza."])} <button class="btn sec" type="button" id="cjInv">${L(["Copy invite","Copiar invitación"])}</button></li><li>${L(["Paste every code members send you (all at once is fine).","Pega todos los códigos que te manden (todos a la vez vale)."])}</li>${shotBox("c").head}</ol>
+  ${shotBox("c").body}
   <textarea id="cjPaste" placeholder="WC1:…" style="min-height:80px;width:100%"></textarea>
   <div class="prow"><button class="btn" type="button" id="cjImp">${L(["Add to list","Añadir a la lista"])}</button>${cs.length?`<button class="btn sec" type="button" id="cjClr">${L(["Clear list","Vaciar lista"])}</button>`:""}<span class="note" id="cjMsg2" aria-live="polite"></span></div>
   ${cs.length?`<div class="setr"><div><span>${L(["Signed up","Inscritos"])}</span><b>${cs.length}<small style="font-size:14px;color:var(--mute)"> / ${signMax()}</small></b></div><div><span>${L(FJL[0])}</span><b>${cnt(0)}</b></div><div><span>${L(FJL[1])}</span><b>${cnt(1)}</b></div><div><span>${L(["Can lead","Pueden liderar"])}</span><b>${cs.filter(x=>x.c).length}</b></div><div><span>${L(["Total power","Poder total"])}</span><b>${fN(tot)}M</b></div></div>
@@ -2152,7 +2196,8 @@ function rFj(){
   <div class="prow"><button class="btn" type="button" id="fjSend">${L(["Send to leader","Enviar al líder"])}</button><span class="note" id="fjMsg" aria-live="polite"></span></div></details>
   <div class="tl fj"><h3>${L(["📋 Leader: collect sign-ups","📋 Líder: recoge inscripciones"])}</h3>
   <ol class="fjs"><li>${L(["Send the invite to alliance chat.","Manda la invitación al chat de alianza."])} <button class="btn sec" type="button" id="fjInv">${L(["Copy invite","Copiar invitación"])}</button></li>
-  <li>${L(["Paste every code members send you (all at once is fine).","Pega todos los códigos que te manden (todos a la vez vale)."])}</li></ol>
+  <li>${L(["Paste every code members send you (all at once is fine).","Pega todos los códigos que te manden (todos a la vez vale)."])}</li>${shotBox("f").head}</ol>
+  ${shotBox("f").body}
   <textarea id="fjPaste" placeholder="WF1:…" style="min-height:80px;width:100%"></textarea>
   <div class="prow"><button class="btn" type="button" id="fjImp">${L(["Add to list","Añadir a la lista"])}</button>${fs.length?`<button class="btn sec" type="button" id="fjClr">${L(["Clear list","Vaciar lista"])}</button>`:""}<span class="note" id="fjMsg2" aria-live="polite"></span></div>
   ${fs.length?`<div class="setr"><div><span>${L(["Signed up","Inscritos"])}</span><b>${fs.length}<small style="font-size:14px;color:var(--mute)"> / ${signMax()}</small></b></div><div><span>${L(FJL[0])}</span><b>${cnt(0)}</b></div><div><span>${L(FJL[1])}</span><b>${cnt(1)}</b></div><div><span>${L(["Either","Cualquiera"])}</span><b>${cnt(2)}</b></div><div><span>${L(["Can lead","Pueden liderar","Yönetebilir"])}</span><b>${fs.filter(x=>x.c).length}</b></div><div><span>${L(["Total power","Poder total"])}</span><b>${fN(tot)}M</b></div></div>
@@ -3611,6 +3656,7 @@ ccBox.addEventListener("click",async e=>{const t=e.target,id=t.id;
   if(id==="cjImp"){cjImport.over=0;const n=cjImport(document.getElementById("cjPaste").value),ov=cjImport.over;rCanyon();document.getElementById("cjMsg2").textContent=(n?L([`${n} added.`,`${n} añadidos.`,`${n} eklendi.`]):L(["No valid codes found.","No hay códigos válidos."]))+(ov?" "+L([`${ov} not added: a list holds ${SIGN_MAX}.`,`${ov} sin añadir: la lista admite ${SIGN_MAX}.`,`${ov} eklenmedi: liste ${SIGN_MAX} kişi alır.`]):"");return}
   if(id==="cjClr"){if(!t.dataset.sure){t.dataset.sure="1";t.textContent=L(["Tap again to clear","Toca otra vez para vaciar"]);return}RP.cs=[];rsave();rCanyon();return}
   const d=t.closest("[data-cjdel]");if(d){RP.cs=(RP.cs||[]).filter(x=>x.n!==d.dataset.cjdel);rsave();rCanyon()}});
+for(const id of["fjBox","canyonBox"]){const b=document.getElementById(id);b.addEventListener("input",shotInput);b.addEventListener("change",shotInput);b.addEventListener("click",shotClick)}
 document.getElementById("bkBox").addEventListener("click",async e=>{const m=document.getElementById("bkMsg");
   if(e.target.id==="bkCopy"){const c=bkCode();try{await navigator.clipboard.writeText(c);m.textContent=T("copied")}catch(err){document.getElementById("bkIn").value=c;m.textContent=L(["Copy the code below.","Copia el código de abajo."])}return}
   if(e.target.id==="bkLoad"){let ok=false;try{ok=bkLoad(document.getElementById("bkIn").value)}catch(err){}if(ok)location.reload();else m.textContent=L(["That code didn't work.","Ese código no ha funcionado."])}});

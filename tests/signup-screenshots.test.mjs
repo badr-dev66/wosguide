@@ -1,0 +1,100 @@
+// Foundry and Canyon sign-ups from screenshots of the in-game list: shots.js reads them in the browser, the leader checks, then adds.
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import { startSite, chromium } from "./helpers.mjs";
+import "../shots.js";
+
+const S = globalThis.WosShots;
+const site = await startSite(), browser = await chromium.launch();
+after(async () => { await browser.close(); site.server.close(); });
+const word = (text, x0, y0, x1, y1, conf = 90) => ({ text, x0, y0, x1, y1, conf });
+async function openPage(hash, { lang = "en", store = {} } = {}) {
+  const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
+  const sent = [], errors = [];
+  await ctx.route(u => !u.href.startsWith(site.base), r => r.abort());
+  await ctx.addInitScript(o => { for (const k in o) localStorage.setItem(k, o[k]); }, { "wosguia.v1": JSON.stringify({ estado: "", open: "2026-07-01", perfil: "f2p", stars: {}, ej: false, lang }), ...store });
+  const page = await ctx.newPage();
+  page.on("pageerror", e => errors.push(e.message));
+  page.on("request", r => { if (r.method() !== "GET") sent.push(r.url()); });
+  await page.goto(site.base + hash); await page.waitForTimeout(250);
+  return { page, errors, sent };
+}
+async function picture(rows, html) {
+  const page = await browser.newPage({ viewport: { width: 414, height: 420 }, deviceScaleFactor: 2 });
+  await page.setContent(`<body style="margin:0;font-family:Arial;background:#d5e6f7;color:#21456d"><h1 style="font-size:20px;text-align:center">Foundry Battle</h1>${html || rows.map(([n, p]) => `<div style="margin:12px"><b style="font-size:17px">${n}</b><div style="font-size:15px">Power: ${p}</div></div>`).join("")}`);
+  const buffer = await page.screenshot(); await page.close();
+  return { name: "list.png", mimeType: "image/png", buffer };
+}
+const list = (page, key) => page.evaluate(k => JSON.parse(localStorage.getItem("wosguia.rosters"))?.list[0][k], key);
+const rows = page => page.$$eval(".shl > div", d => d.map(x => { const [on, n, p] = x.querySelectorAll("input"); return [on.checked, n.value, p.value]; }));
+
+test("power numbers and names are told apart from the game's own words", () => {
+  assert.equal(S.power("Power: 123,456,789"), 123.456789);
+  assert.equal(S.power("123.456.789"), 123.456789);
+  assert.equal(S.power("45.3M"), 45.3);
+  assert.equal(S.power("Snow Fox 2"), null);
+  for (const t of ["Legion 1 Combatants: 8/30", "Lv. 30", "Power: 123,456,789", "Foundry Battle", "R4", "3 hours ago", "Suplentes"]) assert.equal(S.name(t), "", t);
+  for (const [t, n] of [["[ICE]Lady Frost", "Lady Frost"], ["R4 Boss Lv. 28", "Boss"], ["Kai 201.5M", "Kai"], ["8. Mr T", "Mr T"], ["xX_Hunter_Xx", "xX_Hunter_Xx"], ["lord123456789", "lord123456789"], ["Иван", "Иван"]]) assert.equal(S.name(t), n);
+});
+
+test("power is matched to its own player in one column, in two columns and on the same row", () => {
+  const plain = a => a.map(x => [x.n, x.p, x.on]);
+  assert.deepEqual(plain(S.parse([word("Ana", 100, 100, 160, 120), word("50.5M", 100, 125, 160, 143), word("Omar", 100, 200, 170, 220), word("40.2M", 100, 225, 160, 243), word("Tips", 100, 400, 140, 420)])),
+    [["Ana", 50.5, true], ["Omar", 40.2, true], ["Tips", 0, false]]);
+  assert.deepEqual(plain(S.parse([word("Ana", 100, 100, 160, 120), word("Omar", 500, 101, 570, 121), word("50.5M", 100, 125, 160, 143), word("40.2M", 500, 126, 560, 144)])), [["Ana", 50.5, true], ["Omar", 40.2, true]]);
+  assert.deepEqual(plain(S.parse([word("Ana", 100, 100, 160, 120), word("50,500,000", 600, 100, 700, 120), word("Omar", 100, 160, 170, 180), word("40,200,000", 600, 160, 700, 180)])), [["Ana", 50.5, true], ["Omar", 40.2, true]]);
+});
+
+test("a small reading slip uses the spelling already in the alliance, but never joins numbered accounts", () => {
+  assert.equal(S.known("Mehmef", ["Mehmet", "Ana"]), "Mehmet");
+  assert.equal(S.known("barbel", ["Bärbel"]), "Bärbel");
+  assert.equal(S.known("Farm Ice 2", ["Farm Ice 1"]), "Farm Ice 2");
+  assert.equal(S.known("Kal", ["Kai"]), "Kal");
+});
+
+for (const [hash, k, key] of [["#foundry", "f", "fs"], ["#canyon", "c", "cs"]]) test(`${hash}: two overlapping screenshots are read, checked and added without leaving the device`, async () => {
+  const { page, errors, sent } = await openPage(hash);
+  const a = await picture([["IceKing", "345,678,901"], ["Lady Frost", "298,112,450"], ["Hunter", "255,034,118"]]), b = await picture([["Hunter", "255,034,118"], ["Mehmet07", "176,900,321"]]);
+  await page.setInputFiles(`#sh${k}F`, [a, b]);
+  await page.waitForSelector(`#sh${k}Box`, { timeout: 60000 });
+  assert.deepEqual((await rows(page)).filter(r => r[0]), [[true, "IceKing", "346"], [true, "Lady Frost", "298"], [true, "Hunter", "255"], [true, "Mehmet07", "177"]]);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no sideways scroll");
+  assert.equal(await list(page, key), undefined, "nothing is added before the leader says so");
+  await page.selectOption(`[data-shleg="${k}"]`, "0");
+  await page.fill(`[data-shn="${k}0"]`, "Ice King"); await page.uncheck(`[data-shon="${k}2"]`);
+  await page.click(`[data-shrow="${k}"]`); const last = (await rows(page)).length - 1;
+  await page.fill(`[data-shn="${k}${last}"]`, "Extra"); await page.fill(`[data-shp="${k}${last}"]`, "90");
+  await page.click(`[data-shadd="${k}"]`);
+  assert.deepEqual((await list(page, key)).map(x => [x.n, x.p, x.l]), [["Ice King", 346, 0], ["Lady Frost", 298, 0], ["Mehmet07", 177, 0], ["Extra", 90, 0]]);
+  assert.ok((await list(page, "mem")).some(m => m.n === "Lady Frost"), "also in the alliance list");
+  assert.equal(await page.locator(`#sh${k}Box`).count(), 0);
+  assert.match(await page.textContent(k === "f" ? "#fjMsg2" : "#cjMsg2"), /4 added/);
+  assert.deepEqual(sent, []); assert.deepEqual(errors, []);
+});
+
+test("someone already signed up keeps availability and leader mark, and gets the new power", async () => {
+  const { page } = await openPage("#foundry", { store: { "wosguia.rosters": JSON.stringify({ cur: 0, list: [{ name: "A", mode: "atk", leaders: "", march: 2, mem: [{ n: "Hunter", h: ["Jessie"] }], fs: [{ n: "Hunter", l: 1, p: 200, a: 1, c: 1 }] }] }) } });
+  await page.setInputFiles("#shfF", [await picture([["Hunter", "255,034,118"]])]);
+  await page.waitForSelector("#shfBox", { timeout: 60000 });
+  assert.match(await page.textContent("#shfBox"), /Already signed up/);
+  await page.click('[data-shadd="f"]');
+  assert.deepEqual(await list(page, "fs"), [{ n: "Hunter", l: 1, p: 255, a: 1, c: 1 }]);
+  assert.deepEqual(await list(page, "mem"), [{ n: "Hunter", h: ["Jessie"] }]);
+});
+
+test("a broken picture, an empty one and a missing reader each give a clear message", async () => {
+  const { page, errors } = await openPage("#foundry", { lang: "tr" });
+  const msg = async re => { await page.waitForFunction(s => new RegExp(s).test(document.querySelector("#shfMsg").textContent), re.source, { timeout: 60000 }); };
+  await page.setInputFiles("#shfF", [{ name: "x.png", mimeType: "image/png", buffer: Buffer.from("no") }]); await msg(/İsim bulunamadı.*1 görüntü açılamadı/);
+  await page.setInputFiles("#shfF", [await picture([], " ")]); await msg(/İsim bulunamadı/);
+  const p2 = (await openPage("#canyon")).page; await p2.route("**/vendor/ocr/tesseract.min.js", r => r.abort());
+  await p2.setInputFiles("#shcF", [await picture([["Hunter", "255,034,118"]])]);
+  await p2.waitForFunction(() => /couldn't load/.test(document.querySelector("#shcMsg").textContent));
+  assert.equal(await p2.locator("#shcF").isEnabled(), true);
+  assert.deepEqual(errors, []);
+});
+
+test("the reader is not downloaded until a picture is chosen", async () => {
+  const { page } = await openPage("#foundry"), got = await page.evaluate(() => performance.getEntriesByType("resource").map(r => r.name).filter(n => /shots\.js|vendor\/ocr/.test(n)));
+  assert.deepEqual(got, []);
+});
