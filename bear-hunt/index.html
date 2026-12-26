@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!-- Built by build/pages.mjs. Change that file, not this one. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whiteout Survival Bear Hunt calculator and guide | WOS Guide</title>
+<meta name="author" content="Badr">
+<meta name="description" content="Free Bear Hunt calculator for Whiteout Survival: split your Infantry, Lancers and Marksmen between your rally and your joins, plus the best heroes to use.">
+<link rel="canonical" href="https://wosguide.org/bear-hunt/">
+<link rel="alternate" hreflang="en" href="https://wosguide.org/bear-hunt/">
+<link rel="alternate" hreflang="es" href="https://wosguide.org/es/bear-hunt/">
+<link rel="alternate" hreflang="tr" href="https://wosguide.org/tr/bear-hunt/">
+<link rel="alternate" hreflang="x-default" href="https://wosguide.org/bear-hunt/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WOS Guide">
+<meta property="og:title" content="Whiteout Survival Bear Hunt calculator">
+<meta property="og:description" content="Free Bear Hunt calculator for Whiteout Survival: split your Infantry, Lancers and Marksmen between your rally and your joins, plus the best heroes to use.">
+<meta property="og:url" content="https://wosguide.org/bear-hunt/">
+<meta property="og:image" content="https://wosguide.org/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b3550">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Whiteout Survival Bear Hunt calculator","url":"https://wosguide.org/bear-hunt/","description":"Free Bear Hunt calculator for Whiteout Survival: split your Infantry, Lancers and Marksmen between your rally and your joins, plus the best heroes to use.","inLanguage":"en","applicationCategory":"GameApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Badr"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"WOS Guide","item":"https://wosguide.org/"},{"@type":"ListItem","position":2,"name":"Bear Hunt calculator","item":"https://wosguide.org/bear-hunt/"}]}]}</script>
+<script data-goatcounter="https://wosguide.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Rubik:wght@600;700&display=optional" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b3550;--card:#17496a;--ink:#f1f9fc;--mute:#c4dce8;--line:#35698c;--band:#0b3550;--fire:#ff9a5c;--ember:#ff7a2f;--on:#0a2436;--ice:#9ad8f7;--good:#7be0a4;--bad:#ffa39b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:760px;margin:0 auto;padding:0 16px}
+header{background:var(--band);color:#fff;padding:8px 0}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+header .b{font-weight:700;font-size:20px}
+header .b,h1,h2,h3{font-family:Rubik,system-ui,sans-serif;letter-spacing:-.01em}
+header nav a{padding:0 11px;font-weight:600;border-radius:9px}
+header nav a[aria-current]{color:var(--fire)}
+main.w{padding-top:20px;padding-bottom:30px}
+h1{font-size:clamp(26px,6vw,34px);line-height:1.15;margin:0 0 8px;padding-left:14px;border-left:4px solid var(--fire)}
+h2{font-size:21px;line-height:1.25;margin:0 0 8px}h3{font-size:17px;margin:14px 0 4px}
+p{margin:0 0 10px}.note{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 16px}
+.cta{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;background:var(--ember);color:var(--on);text-decoration:none;font-weight:700}
+.card a:not(.cta){color:var(--ice);font-weight:600}
+a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.t{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th{color:var(--mute);font-size:13px;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+.nw{white-space:nowrap}
+input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 10px;width:100%}
+td input{width:92px;text-align:right}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px;align-items:end}
+label span{display:block;font-size:14px;font-weight:600;margin-bottom:3px}
+.out{background:var(--bg);border:2px solid var(--ember);border-radius:12px;padding:10px 14px}
+.out b{font-size:24px;line-height:1.2;display:block}.out p{margin:0}
+ul{margin:0;padding-left:20px}li{margin:5px 0}
+.win{color:var(--good);font-weight:700}.loss{color:var(--bad);font-weight:700}
+footer{color:var(--mute);font-size:13px;padding-bottom:30px}
+</style>
+</head>
+<body>
+<header><div class="w"><a class="b" href="/">WOS Guide</a><nav aria-label="Language"><a href="/bear-hunt/" hreflang="en" lang="en" aria-current="page">EN</a><a href="/es/bear-hunt/" hreflang="es" lang="es">ES</a><a href="/tr/bear-hunt/" hreflang="tr" lang="tr">TR</a></nav></div></header>
+<main class="w">
+<h1>Whiteout Survival Bear Hunt calculator</h1>
+<p>Bear Hunt (Bear Trap) is a 30-minute alliance event with no troop losses, about every 2 days. Damage decides your rewards. Type your troops and see what to put in each march.</p>
+<div class="card"><div class="g"><label><span>Infantry</span><input id="i" type="number" min="0" inputmode="numeric" value="20000"></label><label><span>Lancers</span><input id="l" type="number" min="0" inputmode="numeric" value="20000"></label><label><span>Marksmen</span><input id="m" type="number" min="0" inputmode="numeric" value="60000"></label></div>
+<div class="g"><label><span>Your rally size (0 if you don't lead)</span><input id="cap" type="number" min="0" inputmode="numeric" value="0"></label><label><span>Size of one march</span><input id="ms" type="number" min="0" inputmode="numeric" value="80000"></label><label><span>Marches you send to join</span><input id="n" type="number" min="0" max="8" inputmode="numeric" value="4"></label></div>
+<div class="g"><label><span>Leader: Infantry %</span><input id="ri" type="number" min="0" max="50" inputmode="numeric" value="10"></label><label><span>Leader: Lancer %</span><input id="rl" type="number" min="0" max="50" inputmode="numeric" value="10"></label></div>
+<div class="out" id="o" aria-live="polite"></div></div>
+<div class="card"><h2>Best Bear Hunt troop ratio</h2><ul><li><b>Joining:</b> 100% Marksmen.</li><li><b>Leading:</b> most guides start at 10% Infantry, 10% Lancers and 80% Marksmen.</li><li><b>Gen 9–15:</b> one hero-rating site models 1% / 1% / 98% as strongest.</li><li>No fixed ratio is perfect: change it by 1–5% and keep what hits hardest.</li></ul></div>
+<div class="card"><h2>Heroes for Bear Hunt</h2><ul><li><b>Joining:</b> only your FIRST hero's first Expedition skill counts. Put Jessie, Jasser, Seo-yoon or Jeronimo first: each gives up to +25% damage at skill level 5.</li><li><b>Leading:</b> use your strongest heroes. Your troops' Lethality and Attack matter most, because the joiners bring the extra buffs.</li></ul>
+<p class="note" style="margin:12px 0 0">Notes from community guides. Use the ones you own.</p>
+<h3>Jessie <span class="note">Early</span></h3><p>Top rally joiner: first skill gives +25% damage dealt to all troops. Put her first when joining, skill at level 5.</p>
+<h3>Bahiti <span class="note">Early</span></h3><p>Early free marksman for Bear Trap and Arena.</p>
+<h3>Jasser <span class="note">Early</span></h3><p>Rally joiner (+25% damage dealt with first skill) and faster research.</p>
+<h3>Jeronimo <span class="note">Gen 1</span></h3><p>Best long-term hero: Attack and damage buffs for all troops. Leads Bear rallies and is a top joiner when not leading.</p>
+<h3>Molly <span class="note">Gen 1</span></h3><p>Free SSR. Freezing area attacks; early rally and Arena staple.</p>
+<h3>Alonso <span class="note">Gen 2</span></h3><p>Lethality and damage procs. Bear marksman for Gen 2 to 4.</p>
+<h3>Mia <span class="note">Gen 3</span></h3><p>Raises your damage and the damage enemies take. Bear rally staple up to Gen 12.</p>
+<h3>Reina <span class="note">Gen 4</span></h3><p>Extra lancer attacks and dodge. Good in Bear with about 30% lancers.</p>
+<h3>Lynn <span class="note">Gen 4</span></h3><p>Damage procs and an Exploration cleanse. Free Bear pick for Gen 4 to 6.</p>
+<h3>Hector <span class="note">Gen 5</span></h3><p>Infantry and marksman damage. Free rally leader for Gen 5 to 12.</p>
+<h3>Gwen <span class="note">Gen 5</span></h3><p>Burst damage and extra enemy damage taken. Replaces Alonso in rallies.</p>
+<h3>Wayne <span class="note">Gen 6</span></h3><p>Crit rate for all troops and an extra attack every 4 turns.</p>
+<h3>Bradley <span class="note">Gen 7</span></h3><p>Troop Attack and periodic damage. Bear marksman for Gen 7 to 9.</p>
+<h3>Magnus <span class="note">Gen 9</span></h3><p>Troop Attack. Backup Bear leader if you don't have Jeronimo.</p>
+<h3>Gregory <span class="note">Gen 10</span></h3><p>Attack, Defense and crit. Some players prefer him in Bear.</p>
+<h3>Blanchette <span class="note">Gen 10</span></h3><p>Troop Lethality. Bear marksman from Gen 10.</p>
+<h3>Rufus <span class="note">Gen 11</span></h3><p>Troop Attack and armor-piercing marksmen. Bear pick for Gen 11 to 12.</p>
+<h3>Vulcanus <span class="note">Gen 13</span></h3><p>Heavily cuts enemy infantry and lancer Defense. Top Gen 13 pick.</p>
+<h3>Eleanor <span class="note">Gen 17</span></h3><p>Cuts enemy Defense and deals heavy marksman damage. Strongest Gen 17 hero.</p></div>
+<div class="card"><h2>Before the hunt</h2><ul><li>Move your city close to the trap.</li><li>Save your Bear formation as a preset so you don't rebuild it every time.</li><li>Enhance the trap with Explosive Arrowheads. Enhancements reset after every hunt.</li><li>Leaders: start a new rally about every 30 seconds so the bear is always under attack.</li></ul></div>
+<div class="card"><p>WOS Guide also has a trap timer, joiner heroes for your account and calendar reminders for your hunts. Free, no download.</p><a class="cta" href="/?lang=en#bear">Open in WOS Guide</a></div>
+<div class="card"><h2>More tools</h2><ul><li><a href="/svs-calculator/">SvS points calculator</a></li><li><a href="/svs-history/">SvS history</a></li><li><a href="/hero-calculator/">Hero shard calculator</a></li><li><a href="/upgrade-costs/">Furnace upgrade costs</a></li><li><a href="/codes/">Gift codes</a></li></ul></div>
+</main>
+<footer class="w">Made by Badr. © 2026 Badr, all rights reserved. Fan-made site, not affiliated with Century Games.</footer>
+<script>
+const N=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,",");const Q=v=>{v=+v;return v>0&&v<1e9?v:0};
+const X={"rally":"Your rally","march":"Join march","tr":["Infantry","Lancers","Marksmen"],"short":"Short by","mix":"You run out of Marksmen: some marches get Lancers or Infantry, which hit the bear less. Send fewer marches with only Marksmen, or train more.","none":"Set your rally size or the number of marches.","cap":"Joiners: 100% Marksmen. Leader: the ratio you typed."};
+const BB=()=>Object.fromEntries(["i","l","m","cap","ms","n","ri","rl"].map(k=>[k,Math.floor(Q(document.getElementById(k).value))]));
+function bSplit(){
+  const b=BB();let I=Math.max(0,+b.i||0),La=Math.max(0,+b.l||0),M=Math.max(0,+b.m||0);
+  const cap=Math.max(0,+b.cap||0),ri=Math.min(50,Math.max(0,+b.ri||0)),rl=Math.min(50,Math.max(0,+b.rl||0));let r=null;
+  if(cap){const wi=Math.round(cap*ri/100),wl=Math.round(cap*rl/100),wm=cap-wi-wl,ui=Math.min(wi,I),ul=Math.min(wl,La),um=Math.min(wm,M);I-=ui;La-=ul;M-=um;r={i:ui,l:ul,m:um,s:cap-ui-ul-um}}
+  const n=Math.min(8,Math.max(0,Math.floor(+b.n||0))),ms=Math.max(0,+b.ms||0),js=[];
+  for(let k=0;k<n;k++){let need=ms;const um=Math.min(need,M);M-=um;need-=um;const ul=Math.min(need,La);La-=ul;need-=ul;const ui=Math.min(need,I);I-=ui;need-=ui;js.push({i:ui,l:ul,m:um,s:need})}
+  return {r,js,left:{i:I,l:La,m:M}};
+}
+const row=(t,x)=>{const s=x.i+x.l+x.m;return"<h3>"+t+"</h3><p>"+[x.i,x.l,x.m].map((v,k)=>v?X.tr[k]+" <strong>"+N(v)+"</strong> ("+Math.round(100*v/s)+"%"+")":"").filter(Boolean).join(" · ")+(x.s>0?(s?" · ":"")+'<span class="loss">'+X.short+" "+N(x.s)+"</span>":"")+"</p>"};
+function run(){const{r,js}=bSplit();
+ document.getElementById("o").innerHTML=(r?row(X.rally,r):"")+js.map((j,k)=>row(X.march+" "+(k+1),j)).join("")+(js.some(j=>j.i+j.l>0)?'<p class="loss" style="margin:10px 0 0">'+X.mix+"</p>":"")+'<p class="note" style="margin:10px 0 0">'+(r||js.length?X.cap:X.none)+"</p>"}
+addEventListener("input",run);run();
+</script>
+</body>
+</html>

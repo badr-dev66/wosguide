@@ -27,7 +27,7 @@ test("built pages are up to date (run: node build/pages.mjs)", () => {
 });
 
 test("every page has its own title, description, canonical, and one h1", () => {
-  assert.equal(new Set(urls).size, 17);
+  assert.equal(new Set(urls).size, 20);
   const titles = new Set(), descs = new Set();
   for (const u of urls) {
     const s = read(fileOf(u)), title = /<title>([^<]+)</.exec(s)[1], desc = /name="description" content="([^"]+)"/.exec(s)?.[1];
@@ -54,7 +54,7 @@ test("the home page keeps its full title and links to the real pages", async () 
   const { page, ctx } = await open("");
   await page.waitForSelector("html.rdy");
   assert.equal(await page.title(), /<title>([^<]+)</.exec(read("index.html"))[1]);
-  for (const h of ["/codes/", "/svs-calculator/", "/svs-history/", "/hero-calculator/", "/upgrade-costs/"]) assert.equal(await page.locator(`#pgLine a[href="${h}"]`).count(), 1, h);
+  for (const h of ["/codes/", "/svs-calculator/", "/svs-history/", "/hero-calculator/", "/upgrade-costs/", "/bear-hunt/"]) assert.equal(await page.locator(`#pgLine a[href="${h}"]`).count(), 1, h);
   await page.click('[data-lang="es"]');
   assert.match(await page.title(), /planificador gratis/);
   assert.equal(await page.locator('#pgLine a[href="/es/svs-calculator/"]').count(), 1);
@@ -160,4 +160,29 @@ test("SvS history keeps the last 6 results on one line", async () => {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), lang);
     await ctx.close();
   }
+});
+
+test("Bear Hunt page splits troops by hand-checked numbers and the same way as the app", async () => {
+  const { page, errors, ctx } = await open("bear-hunt/");
+  const put = async v => { for (const [k, x] of Object.entries(v)) await page.fill("#" + k, String(x)); };
+  await put({ i: 20000, l: 20000, m: 60000, cap: 50000, ms: 30000, n: 2, ri: 10, rl: 10 });
+  const rows = await page.locator("#o h3 + p").allTextContents();
+  assert.deepEqual(rows, [
+    "Infantry 5,000 (10%) · Lancers 5,000 (10%) · Marksmen 40,000 (80%)", // the rally: 10/10/80 of 50,000
+    "Lancers 10,000 (33%) · Marksmen 20,000 (67%)", // the last 20,000 Marksmen, then Lancers
+    "Infantry 15,000 (75%) · Lancers 5,000 (25%) · Short by 10,000", // what is left: 20,000 of 30,000
+  ]);
+  assert.match(await page.textContent("#o"), /run out of Marksmen/);
+  await page.evaluate(() => localStorage.setItem("wosguia.v1", JSON.stringify({ open: "2026-07-01", estado: "1532", stars: {}, bear: { i: 20000, l: 20000, m: 60000, cap: 50000, ms: 30000, n: 2, ri: 10, rl: 10 } })));
+  await put({ cap: 0, n: 0 }); assert.match(await page.textContent("#o"), /Set your rally size/);
+  await page.goto(base + "#bear"); await page.waitForSelector("#bOut .brow");
+  const nums = s => (s.match(/\d[\d,]{3,}/g) || []).map(x => +x.replace(/,/g, "")).filter(Boolean);
+  assert.deepEqual((await page.locator("#bOut .brow").allInnerTexts()).map(nums), rows.map(nums));
+  assert.deepEqual(errors, []); await ctx.close();
+});
+
+test("every hero note has a Turkish version", () => {
+  const app = read("index.html"), get = (from, to) => { const i = app.indexOf(from) + from.length; return new Function("return " + app.slice(i, app.indexOf(to, i) + 1))(); };
+  const tr = get("\nconst TRM=", "};\n"), notes = get("\nconst RO=", "};");
+  assert.deepEqual(Object.entries(notes).filter(([, n]) => !n[3] && !tr[n[1]]).map(([h]) => h), []);
 });

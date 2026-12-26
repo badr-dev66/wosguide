@@ -1,5 +1,5 @@
-// Builds the pages search engines can find on their own: 4 tools and a home page in each language.
-// Run after changing data/ or the SvS point list in index.html:   node build/pages.mjs
+// Builds the pages search engines can find on their own: 5 tools and a home page in each language.
+// Run after changing data/, or the SvS point list, Bear Hunt texts or hero notes in index.html:   node build/pages.mjs
 // tests/seo-pages.test.mjs fails when the built pages are out of date.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -8,7 +8,7 @@ import { dirname } from "node:path";
 const at = p => new URL("../" + p, import.meta.url);
 const read = p => readFileSync(at(p), "utf8");
 const json = p => JSON.parse(read(p));
-const SITE = "https://wosguide.org", LANGS = ["en", "es", "tr"], TOOLS = ["svs-calculator", "svs-history", "hero-calculator", "upgrade-costs"];
+const SITE = "https://wosguide.org", LANGS = ["en", "es", "tr"], TOOLS = ["svs-calculator", "svs-history", "hero-calculator", "upgrade-costs", "bear-hunt"];
 const pathOf = (lang, tool = "") => (lang === "en" ? "/" : `/${lang}/`) + (tool ? tool + "/" : "");
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -41,8 +41,9 @@ const NAME = {
   "svs-history": { en: "SvS history", es: "Historial de SvS", tr: "SvS geçmişi" },
   "hero-calculator": { en: "Hero shard calculator", es: "Calculadora de fragmentos de héroe", tr: "Kahraman parçası hesaplayıcı" },
   "upgrade-costs": { en: "Furnace upgrade costs", es: "Costes de mejora del Horno", tr: "Fırın geliştirme maliyetleri" },
+  "bear-hunt": { en: "Bear Hunt calculator", es: "Calculadora de la caza del oso", tr: "Ayı avı hesaplayıcı" },
 };
-const HASH = { "svs-calculator": "svs-points", "svs-history": "svshist", "hero-calculator": "herocalc", "upgrade-costs": "costs" };
+const HASH = { "svs-calculator": "svs-points", "svs-history": "svshist", "hero-calculator": "herocalc", "upgrade-costs": "costs", "bear-hunt": "bear" };
 
 const CSS = `:root{color-scheme:dark;--bg:#0b3550;--card:#17496a;--ink:#f1f9fc;--mute:#c4dce8;--line:#35698c;--band:#0b3550;--fire:#ff9a5c;--ember:#ff7a2f;--on:#0a2436;--ice:#9ad8f7;--good:#7be0a4;--bad:#ffa39b}
 *{box-sizing:border-box}
@@ -291,11 +292,47 @@ addEventListener("input",run);run();`;
   return page(lang, "upgrade-costs", { ...t, body, script });
 }
 
+/* ================= Bear Hunt ================= */
+// The words, the hero notes and the troop split all come from the app, so the two always agree.
+const say = (start, l) => { const m = new RegExp(`\\["(${start.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[^"]*)","([^"]*)"`).exec(app); if (!m) throw Error("not found in index.html: " + start); return pick([m[1], m[2]], l); };
+const SPLIT = /function bSplit\(\)\{[\s\S]*?\n\}/.exec(app)[0];
+const RO = val(cut("\nconst RO=", "};"));
+function bear(lang) {
+  const t = {
+    en: { title: "Whiteout Survival Bear Hunt calculator and guide | WOS Guide", desc: "Free Bear Hunt calculator for Whiteout Survival: split your Infantry, Lancers and Marksmen between your rally and your joins, plus the best heroes to use.", h1: "Whiteout Survival Bear Hunt calculator", intro: "Bear Hunt (Bear Trap) is a 30-minute alliance event with no troop losses, about every 2 days. Damage decides your rewards. Type your troops and see what to put in each march.", rally: "Your rally", march: "Join march", tr: ["Infantry", "Lancers", "Marksmen"], short: "Short by", mix: "You run out of Marksmen: some marches get Lancers or Infantry, which hit the bear less. Send fewer marches with only Marksmen, or train more.", none: "Set your rally size or the number of marches.", cap: "Joiners: 100% Marksmen. Leader: the ratio you typed.", ratio: "Best Bear Hunt troop ratio", rat: ["<b>Joining:</b> 100% Marksmen.", "<b>Leading:</b> most guides start at 10% Infantry, 10% Lancers and 80% Marksmen.", "<b>Gen 9–15:</b> one hero-rating site models 1% / 1% / 98% as strongest.", "No fixed ratio is perfect: change it by 1–5% and keep what hits hardest."], best: "Heroes for Bear Hunt", bestn: "Notes from community guides. Use the ones you own.", gen: "Gen", early: "Early", app: "WOS Guide also has a trap timer, joiner heroes for your account and calendar reminders for your hunts. Free, no download." },
+    es: { title: "Calculadora de la caza del oso, Whiteout Survival | WOS Guide", desc: "Calculadora gratis de la caza del oso (Bear Hunt) de Whiteout Survival: reparte infantería, lanceros y tiradores entre tu rally y tus apoyos, y qué héroes usar.", h1: "Calculadora de la caza del oso (Bear Hunt) de Whiteout Survival", intro: "La caza del oso (Bear Hunt o Bear Trap) es un evento de alianza de 30 minutos sin pérdida de tropas, más o menos cada 2 días. El daño decide tus recompensas. Escribe tus tropas y mira qué poner en cada marcha.", rally: "Tu rally", march: "Marcha de apoyo", tr: ["Infantería", "Lanceros", "Tiradores"], short: "Faltan", mix: "Te quedas sin tiradores: algunas marchas llevan lanceros o infantería, que hacen menos daño al oso. Manda menos marchas, solo de tiradores, o entrena más.", none: "Pon el tamaño de tu rally o el número de marchas.", cap: "Apoyo: 100% tiradores. Líder: el reparto que has escrito.", ratio: "El mejor reparto de tropas para el oso", rat: ["<b>Al unirte:</b> 100% tiradores.", "<b>Liderando:</b> la mayoría de guías empiezan con 10% infantería, 10% lanceros y 80% tiradores.", "<b>Gen 9–15:</b> una web de valoración de héroes calcula que 1% / 1% / 98% es lo más fuerte.", "No hay un reparto fijo perfecto: cámbialo un 1–5% y quédate con el que más daño haga."], best: "Héroes para la caza del oso", bestn: "Notas de guías de la comunidad. Usa los que tengas.", gen: "Gen", early: "Inicio", app: "WOS Guide también tiene temporizador de la trampa, héroes de apoyo para tu cuenta y recordatorios de tus cazas en el calendario. Gratis y sin descargas." },
+    tr: { title: "Whiteout Survival ayı avı (Bear Hunt) hesaplayıcı | WOS Guide", desc: "Whiteout Survival için ücretsiz ayı avı (Bear Hunt) hesaplayıcı: Piyade, Mızrakçı ve Nişancılarını rallin ve katılımların arasında böl, en iyi kahramanları gör.", h1: "Whiteout Survival ayı avı (Bear Hunt) hesaplayıcı", intro: "Ayı avı (Bear Hunt veya Bear Trap), yaklaşık 2 günde bir yapılan, asker kaybı olmayan 30 dakikalık bir ittifak etkinliği. Ödüllerini hasar belirler. Askerlerini yaz, her yürüyüşe ne koyacağını gör.", rally: "Rallin", march: "Katılım yürüyüşü", tr: ["Piyade", "Mızrakçı", "Nişancı"], short: "Eksik", mix: "Nişancıların bitiyor: bazı yürüyüşler Mızrakçı veya Piyade alıyor, bunlar ayıya daha az vurur. Sadece Nişancıyla daha az yürüyüş gönder ya da daha çok Nişancı eğit.", none: "Ralli boyutunu veya yürüyüş sayısını gir.", cap: "Katılanlar: %100 Nişancı. Lider: yazdığın oran.", ratio: "Ayı avı için en iyi asker oranı", rat: ["<b>Katılırken:</b> %100 Nişancı.", "<b>Liderlik ederken:</b> çoğu rehber %10 Piyade, %10 Mızrakçı ve %80 Nişancı ile başlar.", "<b>Nesil 9–15:</b> bir kahraman değerlendirme sitesi en güçlü olarak %1 / %1 / %98 hesaplıyor.", "Mükemmel sabit oran yok: %1–5 değiştir ve en sert vuranı tut."], best: "Ayı avı kahramanları", bestn: "Topluluk rehberlerinden notlar. Sende olanları kullan.", gen: "Nesil", early: "Başlangıç", app: "WOS Guide'da ayrıca tuzak zamanlayıcısı, hesabına göre katılım kahramanları ve avların için takvim hatırlatıcıları var. Ücretsiz, indirme yok." },
+  }[lang];
+  const D = val(cut("const BD=", "};")), s = x => say(x, lang);
+  const f = (k, label, max) => `<label><span>${label}</span><input id="${k}" type="number" min="0"${max ? ` max="${max}"` : ""} inputmode="numeric" value="${D[k]}"></label>`;
+  const list = heroes.heroes.filter(h => RO[h.n]?.[0].split(" ").includes("bear")).sort((a, b) => a.g - b.g);
+  const body = `<p>${t.intro}</p>
+<div class="card"><div class="g">${f("i", t.tr[0])}${f("l", t.tr[1])}${f("m", t.tr[2])}</div>
+<div class="g">${f("cap", s("Your rally size"))}${f("ms", s("Size of one march"))}${f("n", s("Marches you send to join"), 8)}</div>
+<div class="g">${f("ri", s("Leader: Infantry %"), 50)}${f("rl", s("Leader: Lancer %"), 50)}</div>
+<div class="out" id="o" aria-live="polite"></div></div>
+<div class="card"><h2>${t.ratio}</h2><ul>${t.rat.map(x => `<li>${x}</li>`).join("")}</ul></div>
+<div class="card"><h2>${t.best}</h2><ul><li>${s("<b>Joining:</b>")}</li><li>${s("<b>Leading:</b>")}</li></ul>
+<p class="note" style="margin:12px 0 0">${t.bestn}</p>
+${list.map(h => `<h3>${esc(h.n)} <span class="note">${h.g ? t.gen + " " + h.g : t.early}</span></h3><p>${esc(pick(RO[h.n].slice(1), lang))}</p>`).join("\n")}</div>
+<div class="card"><h2>${s("Before the hunt")}</h2><ul>${["Move your city close", "Save your Bear formation", "Enhance the trap", "Leaders: start a new rally"].map(x => `<li>${s(x)}</li>`).join("")}</ul></div>
+${openApp(lang, "bear-hunt", t.app)}`;
+  const script = `${JS_NUM(lang)}
+const X=${JSON.stringify({ rally: t.rally, march: t.march, tr: t.tr, short: t.short, mix: t.mix, none: t.none, cap: t.cap })};
+const BB=()=>Object.fromEntries(["i","l","m","cap","ms","n","ri","rl"].map(k=>[k,Math.floor(Q(document.getElementById(k).value))]));
+${SPLIT}
+const row=(t,x)=>{const s=x.i+x.l+x.m;return"<h3>"+t+"</h3><p>"+[x.i,x.l,x.m].map((v,k)=>v?X.tr[k]+" <strong>"+N(v)+"</strong> ("+${lang === "tr" ? '"%"+Math.round(100*v/s)' : lang === "es" ? 'Math.round(100*v/s)+" %"' : 'Math.round(100*v/s)+"%"'}+")":"").filter(Boolean).join(" · ")+(x.s>0?(s?" · ":"")+'<span class="loss">'+X.short+" "+N(x.s)+"</span>":"")+"</p>"};
+function run(){const{r,js}=bSplit();
+ document.getElementById("o").innerHTML=(r?row(X.rally,r):"")+js.map((j,k)=>row(X.march+" "+(k+1),j)).join("")+(js.some(j=>j.i+j.l>0)?'<p class="loss" style="margin:10px 0 0">'+X.mix+"</p>":"")+'<p class="note" style="margin:10px 0 0">'+(r||js.length?X.cap:X.none)+"</p>"}
+addEventListener("input",run);run();`;
+  return page(lang, "bear-hunt", { ...t, body, script });
+}
+
 /* ================= Spanish and Turkish home pages ================= */
 function home(lang) {
   const t = {
-    es: { title: "WOS Guide en español: guía y calculadoras de Whiteout Survival", desc: "Planificador gratis de Whiteout Survival en español: puntos y historial de SvS, fragmentos de héroe, costes del Horno, Foundry, oso y códigos de regalo.", h1: "WOS Guide: guía y calculadoras de Whiteout Survival en español", intro: "Planificadores gratis para el oso, Foundry, Canyon y rallies, más una guía hecha para tu cuenta. Sin descargas y sin registro.", open: "Abrir WOS Guide en español", tools: "Calculadoras", d: ["puntos de tus aceleradores, cristales de fuego y Mithril, día a día.", "victorias, derrotas y rivales de cada estado, y dos estados cara a cara.", "fragmentos para cada estrella y cuántos te faltan.", "recursos, cristales de fuego y tiempo desde el nivel 1 hasta FC10."], codes: "los códigos activos de Whiteout Survival, con copia de un toque.", inside: "Dentro de la app", list: [["hoy", "Eventos de hoy y cuentas atrás"], ["guia", "Tu plan: la marcha y qué mejorar primero"], ["foundry", "Planificador de Foundry con 4 grupos"], ["canyon", "Planificador de Canyon"], ["bear", "Calculadora del oso (Bear Hunt)"], ["rally", "Plan de rallies y héroes de apoyo"], ["gear", "Guía de equipo de jefe y de héroe"], ["tiendas", "Qué comprar en cada tienda"]] },
-    tr: { title: "WOS Guide Türkçe: Whiteout Survival rehberi ve hesaplayıcılar", desc: "Türkçe ücretsiz Whiteout Survival planlayıcı: SvS puanı ve geçmişi, kahraman parçaları, Fırın maliyetleri, Foundry, ayı avı ve hediye kodları.", h1: "WOS Guide: Türkçe Whiteout Survival rehberi ve hesaplayıcılar", intro: "Bear Hunt, Foundry, Canyon ve ralliler için ücretsiz planlayıcılar, artı hesabına özel bir rehber. İndirme ve kayıt yok.", open: "WOS Guide'ı Türkçe aç", tools: "Hesaplayıcılar", d: ["hızlandırıcılarından, Ateş Kristallerinden ve Mithril'den gün gün puan.", "her eyaletin galibiyetleri, yenilgileri ve rakipleri; iki eyaleti karşılaştır.", "her yıldız için gereken parça ve ne kadar eksiğin olduğu.", "1. seviyeden FC10'a kaynaklar, Ateş Kristalleri ve süre."], codes: "aktif Whiteout Survival kodları, tek dokunuşla kopyala.", inside: "Uygulamanın içinde", list: [["hoy", "Bugünün etkinlikleri ve geri sayımlar"], ["guia", "Planın: yürüyüşün ve önce neyi geliştireceğin"], ["foundry", "4 gruplu Foundry planlayıcı"], ["canyon", "Canyon planlayıcı"], ["bear", "Ayı avı hesaplayıcı (Bear Hunt)"], ["rally", "Ralli planı ve katılımcı kahramanlar"], ["gear", "Şef ve kahraman ekipmanı rehberi"], ["tiendas", "Her mağazada ne alınmalı"]] },
+    es: { title: "WOS Guide en español: guía y calculadoras de Whiteout Survival", desc: "Planificador gratis de Whiteout Survival en español: puntos y historial de SvS, fragmentos de héroe, costes del Horno, Foundry, oso y códigos de regalo.", h1: "WOS Guide: guía y calculadoras de Whiteout Survival en español", intro: "Planificadores gratis para el oso, Foundry, Canyon y rallies, más una guía hecha para tu cuenta. Sin descargas y sin registro.", open: "Abrir WOS Guide en español", tools: "Calculadoras", d: ["puntos de tus aceleradores, cristales de fuego y Mithril, día a día.", "victorias, derrotas y rivales de cada estado, y dos estados cara a cara.", "fragmentos para cada estrella y cuántos te faltan.", "recursos, cristales de fuego y tiempo desde el nivel 1 hasta FC10.", "reparto de tropas para tu rally y tus marchas de apoyo, y los mejores héroes."], codes: "los códigos activos de Whiteout Survival, con copia de un toque.", inside: "Dentro de la app", list: [["hoy", "Eventos de hoy y cuentas atrás"], ["guia", "Tu plan: la marcha y qué mejorar primero"], ["foundry", "Planificador de Foundry con 4 grupos"], ["canyon", "Planificador de Canyon"], ["bear", "Calculadora del oso (Bear Hunt)"], ["rally", "Plan de rallies y héroes de apoyo"], ["gear", "Guía de equipo de jefe y de héroe"], ["tiendas", "Qué comprar en cada tienda"]] },
+    tr: { title: "WOS Guide Türkçe: Whiteout Survival rehberi ve hesaplayıcılar", desc: "Türkçe ücretsiz Whiteout Survival planlayıcı: SvS puanı ve geçmişi, kahraman parçaları, Fırın maliyetleri, Foundry, ayı avı ve hediye kodları.", h1: "WOS Guide: Türkçe Whiteout Survival rehberi ve hesaplayıcılar", intro: "Bear Hunt, Foundry, Canyon ve ralliler için ücretsiz planlayıcılar, artı hesabına özel bir rehber. İndirme ve kayıt yok.", open: "WOS Guide'ı Türkçe aç", tools: "Hesaplayıcılar", d: ["hızlandırıcılarından, Ateş Kristallerinden ve Mithril'den gün gün puan.", "her eyaletin galibiyetleri, yenilgileri ve rakipleri; iki eyaleti karşılaştır.", "her yıldız için gereken parça ve ne kadar eksiğin olduğu.", "1. seviyeden FC10'a kaynaklar, Ateş Kristalleri ve süre.", "rallin ve katılımların için asker dağılımı ve en iyi kahramanlar."], codes: "aktif Whiteout Survival kodları, tek dokunuşla kopyala.", inside: "Uygulamanın içinde", list: [["hoy", "Bugünün etkinlikleri ve geri sayımlar"], ["guia", "Planın: yürüyüşün ve önce neyi geliştireceğin"], ["foundry", "4 gruplu Foundry planlayıcı"], ["canyon", "Canyon planlayıcı"], ["bear", "Ayı avı hesaplayıcı (Bear Hunt)"], ["rally", "Ralli planı ve katılımcı kahramanlar"], ["gear", "Şef ve kahraman ekipmanı rehberi"], ["tiendas", "Her mağazada ne alınmalı"]] },
   }[lang];
   const faq = [1, 2, 5].map(i => { const g = k => [...app.matchAll(new RegExp(`[,{\\n]${k}${i}:"([^"]*)"`, "g"))].map(m => m[1])[LANGS.indexOf(lang)]; return `<h3>${esc(g("q"))}</h3><p>${esc(g("a"))}</p>`; }).join("\n");
   const body = `<p>${t.intro}</p><p><a class="cta" href="/?lang=${lang}">${t.open}</a></p>
@@ -308,7 +345,7 @@ function home(lang) {
 
 /** Every built page: [file path, content]. */
 export function build() {
-  const make = { "svs-calculator": svsCalc, "svs-history": svsHist, "hero-calculator": heroCalc, "upgrade-costs": costs };
+  const make = { "svs-calculator": svsCalc, "svs-history": svsHist, "hero-calculator": heroCalc, "upgrade-costs": costs, "bear-hunt": bear };
   return LANGS.flatMap(l => [...(l === "en" ? [] : [[pathOf(l).slice(1) + "index.html", home(l)]]), ...TOOLS.map(t => [pathOf(l, t).slice(1) + "index.html", make[t](l)])]);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
