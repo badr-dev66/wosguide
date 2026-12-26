@@ -96,3 +96,14 @@ test("nothing is wider than the screen, in three languages", async () => {
     }
   }
 });
+
+test("phones: the button leaves the furnace in the picture uncovered", async () => {
+  for (const width of [320, 390, 430]) {
+    const { page } = await openPage("#home", { width });
+    for (const l of ["en", "es", "tr"]) {
+      await page.click(`[data-lang="${l}"]`);
+      const gap = await page.evaluate(() => document.querySelector(".hfire").getBoundingClientRect().bottom - document.querySelector(".hfire .btn").getBoundingClientRect().bottom);
+      assert.ok(gap >= width * .6, `${width} ${l}: ${gap}`);
+    }
+  }
+});

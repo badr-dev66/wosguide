@@ -964,8 +964,8 @@ html[data-view=home] main.wrap{max-width:1164px;padding:0 max(16px,2.5vw) 24px}
 .hfire .btn{min-height:60px;padding:8px 40px;border-radius:12px;font-size:19px}
 .hreset{background:var(--deep)}
 .hreset .in{padding-block:18px 20px;display:grid;gap:10px}
-.rl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:#c9e1ec}
-.rl b{font-size:26px;font-weight:600;line-height:1.1;color:#f1f9fc;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rl{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;color:#c9e1ec}
+.rl b{flex:none;font-size:26px;font-weight:600;line-height:1.1;color:#f1f9fc;font-variant-numeric:tabular-nums;white-space:nowrap}
 .trk{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;width:100%}
 .trk i{height:20px;border-radius:4px;background:#1f557a}.trk i.on{background:var(--ember)}
 .hbody{padding-block:36px 40px;display:grid;gap:32px}
@@ -1014,8 +1014,11 @@ html[data-view=home] main.wrap{max-width:1164px;padding:0 max(16px,2.5vw) 24px}
 .hfaq .faq summary::after{content:"";flex:none;width:9px;height:9px;margin:-4px 4px 0 0;border:solid #c9e1ec;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 .hfaq .faq details[open] summary::after{transform:rotate(225deg);margin-top:4px}
 .hfaq .faq p{margin:0 0 18px;max-width:680px}
+/* phones: the picture hangs a bit below the edge and the text leaves room, so the button never covers the furnace */
+@media(max-width:699px){.hfire img{height:calc(100% + 23vw)}.hfire .in{padding-bottom:min(61vw,340px)}}
 @media(max-width:899px){.hfire .btn,.hshare .btn{width:100%}}
 @media(max-width:380px){.lang button{min-width:32px;padding:0 4px}.top h1{font-size:18px}}
+@media(max-width:340px){.lang button{min-width:28px;padding:0 3px}#snowBtn,#qBtn{width:40px;min-width:40px}.grps a{font-size:11px;padding-inline:0}.hstart li{padding:16px 14px}.ht .qx b{font-size:18px}}
 @media(min-width:900px){
  .hbody{padding-block:56px 64px;gap:48px}
  .hfire .in{padding-top:56px}
@@ -1612,8 +1615,8 @@ rally:["Joiner heroes for every rally","Héroes de apoyo para cada rally"],bear:
 power:["Fastest ways to grow","Las formas más rápidas de crecer"],goal:["What to buy, where and when for red gear","Qué comprar, dónde y cuándo para equipo rojo"],heroes:["What every hero is for","Para qué sirve cada héroe"],gear:["Hero gear, chief gear, charms","Equipo de héroe, de jefe y amuletos"],tropas:["Counter any formation","Contra cualquier formación"],
 gasto:["Packs and events worth it","Packs y eventos que valen la pena"],tiendas:["What to buy in each shop","Qué comprar en cada tienda"],transfer:["Passes and cheapest packs","Pases y packs más baratos"],academy:["Shards, Steel and time to unlock T11","Fragmentos, acero y tiempo para desbloquear T11","T11'i açmak için parça, çelik ve süre"]};
 /* ===== Install on home screen (wosguide.org only) ===== */
-// Home photo (made with AI, not game art). Shown over a night-blue gradient, so the page works without it.
-const FIRE="https://res.cloudinary.com/subframe/image/upload/f_auto,q_auto,",FIRE_TALL=FIRE+"w_900/v1798247252/uploads/62169/xeile6zw9wersa4wciux.jpg",FIRE_WIDE=FIRE+"w_1600/v1798247395/uploads/62169/yfjnqnwdzpmkkzgevkqc.jpg";
+// Home picture: a snowed-in town around its furnace (made with AI, not game art). Shown over a night-blue gradient, so the page works without it.
+const FIRE="https://res.cloudinary.com/subframe/image/upload/f_auto,q_auto,",FIRE_TALL=FIRE+"w_900/v1798250884/uploads/62169/mc4wpb77y5sfzmpaxp7a.jpg",FIRE_WIDE=FIRE+"w_1600/v1798250964/uploads/62169/sr3o8fldfe9xxjzacbgs.jpg";
 let instEvt=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEvt=e;if((location.hash.slice(1)||"home")==="home"&&document.getElementById("homeBox"))rHome()});
 const onSite=()=>/(^|\.)wosguide\.org$/.test(location.hostname);
