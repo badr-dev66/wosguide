@@ -1,0 +1,143 @@
+// What search engines see: titles, links, languages, and the built tool pages.
+// Run: node --test tests/*.test.mjs   (needs Playwright with Chromium)
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { chromium, startSite } from "./helpers.mjs";
+import { build, furnace } from "../build/pages.mjs";
+
+const read = f => readFileSync(new URL("../" + f, import.meta.url), "utf8");
+const SITE = "https://wosguide.org/";
+const urls = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+const fileOf = u => { const p = u.slice(SITE.length).split(/[?#]/)[0]; return p === "" || p.endsWith("/") ? p + "index.html" : p; };
+let server, base, browser;
+before(async () => { ({ server, base } = await startSite()); browser = await chromium.launch(); });
+after(async () => { await browser.close(); server.close(); });
+async function open(path) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  await ctx.route(u => !u.href.startsWith(base), r => r.abort());
+  const page = await ctx.newPage(), errors = []; page.on("pageerror", e => errors.push(String(e)));
+  await page.addInitScript(() => localStorage.setItem("wosguia.snow", "0"));
+  await page.goto(base + path);
+  return { page, errors, ctx };
+}
+
+test("built pages are up to date (run: node build/pages.mjs)", () => {
+  for (const [f, html] of build()) assert.ok(existsSync(new URL("../" + f, import.meta.url)) && read(f) === html, f);
+});
+
+test("every page has its own title, description, canonical, and one h1", () => {
+  assert.equal(new Set(urls).size, 17);
+  const titles = new Set(), descs = new Set();
+  for (const u of urls) {
+    const s = read(fileOf(u)), title = /<title>([^<]+)</.exec(s)[1], desc = /name="description" content="([^"]+)"/.exec(s)?.[1];
+    assert.ok(title.length <= 65 && title.length >= 25, `${u} title ${title.length}`);
+    assert.ok(desc && desc.length <= 160 && desc.length >= 100, `${u} description ${desc?.length}`);
+    assert.ok(s.includes(`<link rel="canonical" href="${u}">`), u + " canonical");
+    assert.equal(s.match(/<h1[ >]/g).length, 1, u);
+    titles.add(title); descs.add(desc);
+    for (const m of s.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)) JSON.parse(m[1]);
+  }
+  assert.equal(titles.size, urls.length); assert.equal(descs.size, urls.length);
+});
+
+test("the three languages point at each other, and every internal link exists", () => {
+  for (const u of urls) {
+    const s = read(fileOf(u)), alts = [...s.matchAll(/hreflang="(en|es|tr)" href="(https[^"]+)"/g)];
+    if (alts.length) assert.ok(alts.some(a => a[2] === u), u + " lists itself");
+    for (const [, , a] of alts) assert.ok(read(fileOf(a)).includes(`href="${u}"`), `${a} links back to ${u}`);
+    for (const [, h] of s.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) if (!h.includes("$")) assert.ok(existsSync(new URL("../" + fileOf(SITE.slice(0, -1) + h), import.meta.url)), `${u} -> ${h}`);
+  }
+});
+
+test("the home page keeps its full title and links to the real pages", async () => {
+  const { page, ctx } = await open("");
+  await page.waitForSelector("html.rdy");
+  assert.equal(await page.title(), /<title>([^<]+)</.exec(read("index.html"))[1]);
+  for (const h of ["/codes/", "/svs-calculator/", "/svs-history/", "/hero-calculator/", "/upgrade-costs/"]) assert.equal(await page.locator(`#pgLine a[href="${h}"]`).count(), 1, h);
+  await page.click('[data-lang="es"]');
+  assert.match(await page.title(), /planificador gratis/);
+  assert.equal(await page.locator('#pgLine a[href="/es/svs-calculator/"]').count(), 1);
+  await page.goto(base + "#herocalc");
+  await page.waitForFunction(() => /\| WOS Guide$/.test(document.title));
+  await ctx.close();
+});
+
+test("/?lang=tr opens the app in Turkish and remembers it", async () => {
+  const { page, errors, ctx } = await open("?lang=tr#svshist");
+  await page.waitForSelector("html.rdy");
+  assert.equal(await page.evaluate(() => document.documentElement.lang + location.search + location.hash), "tr#svshist");
+  await page.goto(base + "codes/"); await page.goto(base);
+  await page.waitForSelector("html.rdy");
+  assert.equal(await page.evaluate(() => document.documentElement.lang), "tr");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("without JavaScript the home page still has its text and links", async () => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false }), page = await ctx.newPage();
+  await page.goto(base);
+  assert.ok(await page.locator('#homeBox a[href="/svs-calculator/"]').isVisible());
+  assert.ok(await page.getByText("Is this official?").isVisible());
+  await ctx.close();
+});
+
+test("pages don't jump while they load", async () => {
+  for (const v of ["svshist", "costs", "gear"]) {
+    const { page, ctx } = await open("codes/");
+    await page.evaluate(() => localStorage.setItem("wosguia.v1", JSON.stringify({ open: "2026-07-01", estado: "1532", perfil: "f2p", stars: {} })));
+    await page.addInitScript(() => { window.__cls = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    await page.goto(base + "#" + v); await page.waitForTimeout(1200);
+    const c = await page.evaluate(() => window.__cls);
+    assert.ok(c < 0.1, `${v} ${c}`);
+    await ctx.close();
+  }
+});
+
+test("SvS calculator adds up points by day", async () => {
+  const { page, errors, ctx } = await open("svs-calculator/");
+  const f = n => page.locator(`input[aria-label="${n}"]`);
+  await f("Construction speedups").fill("10"); await f("Mithril").fill("2"); await f("Beast kills").fill("-5");
+  assert.equal(await page.textContent("#tot"), "306,000"); // 10 h x 60 x 30 + 2 x 144,000
+  assert.equal(await page.textContent("#days"), "Day 1: 18,000 · Day 4: 288,000");
+  assert.deepEqual(errors, []); await ctx.close();
+});
+
+test("hero shard calculator matches the shard table", async () => {
+  const { page, errors, ctx } = await open("hero-calculator/");
+  assert.equal(await page.textContent("#n"), "1,065");
+  await page.selectOption("#s", "3"); assert.equal(await page.textContent("#n"), "900");
+  await page.fill("#h", "120"); assert.equal(await page.textContent("#m"), "Still missing: 780");
+  await page.selectOption("#t", "2"); assert.equal(await page.textContent("#n"), "–");
+  assert.deepEqual(errors, []); await ctx.close();
+});
+
+test("Furnace costs match the app's own Fire Crystal table", async () => {
+  const fcs = new Function("return " + /const FCS=(\[\[.*?\]\]);/.exec(read("index.html"))[1])().slice(1);
+  assert.deepEqual(furnace().slice(-10).map(r => [r.n, r.c[4], r.c[5]]), fcs);
+  const { page, errors, ctx } = await open("es/upgrade-costs/");
+  assert.match(await page.textContent("#c"), /^5\.715 Cristales de fuego · /); // 660 + 790 + 1190 + 1400 + 1675
+  assert.deepEqual(errors, []); await ctx.close();
+});
+
+test("SvS history page shows a record and a head to head that agree with the app", async () => {
+  const { page, errors, ctx } = await open("svs-history/");
+  await page.fill("#a", "1127");
+  await page.waitForSelector("#res h2");
+  assert.match(await page.textContent("#res"), /Castle battle: 30–1 \(97%\)/);
+  const opp = await page.locator("#res tbody tr").first().locator("td").nth(1).textContent();
+  await page.fill("#b", opp);
+  await page.waitForFunction(() => /times met/.test(document.getElementById("res").textContent));
+  await page.fill("#a", "999999");
+  await page.waitForFunction(() => /No SvS found/.test(document.getElementById("res").textContent));
+  assert.deepEqual(errors, []); await ctx.close();
+});
+
+test("new pages fit a phone in every language", async () => {
+  await Promise.all(build().map(async ([f]) => {
+    const { page, errors, ctx } = await open(f.replace("index.html", ""));
+    const r = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth > innerWidth, raw: /undefined|NaN|\[object|\$\{/.test(document.body.innerText) }));
+    assert.deepEqual({ ...r, errors }, { wide: false, raw: false, errors: [] }, f);
+    await ctx.close();
+  }));
+});

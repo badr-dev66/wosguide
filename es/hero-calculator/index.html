@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!-- Built by build/pages.mjs. Change that file, not this one. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de fragmentos, Whiteout Survival | WOS Guide</title>
+<meta name="author" content="Badr">
+<meta name="description" content="Cuántos fragmentos necesita un héroe para cada estrella en Whiteout Survival. Son 1.065 hasta 5 estrellas. Elige tus estrellas y mira cuánto te falta.">
+<link rel="canonical" href="https://wosguide.org/es/hero-calculator/">
+<link rel="alternate" hreflang="en" href="https://wosguide.org/hero-calculator/">
+<link rel="alternate" hreflang="es" href="https://wosguide.org/es/hero-calculator/">
+<link rel="alternate" hreflang="tr" href="https://wosguide.org/tr/hero-calculator/">
+<link rel="alternate" hreflang="x-default" href="https://wosguide.org/hero-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WOS Guide">
+<meta property="og:title" content="Calculadora de fragmentos de héroe de Whiteout Survival">
+<meta property="og:description" content="Cuántos fragmentos necesita un héroe para cada estrella en Whiteout Survival. Son 1.065 hasta 5 estrellas. Elige tus estrellas y mira cuánto te falta.">
+<meta property="og:url" content="https://wosguide.org/es/hero-calculator/">
+<meta property="og:image" content="https://wosguide.org/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#13283a">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Calculadora de fragmentos de héroe de Whiteout Survival","url":"https://wosguide.org/es/hero-calculator/","description":"Cuántos fragmentos necesita un héroe para cada estrella en Whiteout Survival. Son 1.065 hasta 5 estrellas. Elige tus estrellas y mira cuánto te falta.","inLanguage":"es","applicationCategory":"GameApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Badr"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"WOS Guide","item":"https://wosguide.org/es/"},{"@type":"ListItem","position":2,"name":"Calculadora de fragmentos de héroe","item":"https://wosguide.org/es/hero-calculator/"}]}]}</script>
+<script data-goatcounter="https://wosguide.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#edf2f6,#0b141c);--card:light-dark(#fff,#111d28);--ink:light-dark(#0e1a24,#e8f1f7);--mute:light-dark(#566673,#97a8b6);--line:light-dark(#d5e0e9,#203241);--band:#13283a;--fire:light-dark(#b83b0a,#ff7a3d);--on:light-dark(#fff,#0b1219);--ice:light-dark(#1d6aad,#5fb3ec);--good:light-dark(#1a7540,#4cc27e)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:760px;margin:0 auto;padding:0 16px}
+header{background:var(--band);color:#fff;padding:8px 0}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+header .b{font-weight:800;font-size:22px}
+header nav a{padding:0 11px;font-weight:600;border-radius:9px}
+header nav a[aria-current]{background:#fff;color:#13283a}
+main.w{padding-top:20px;padding-bottom:30px}
+h1{font-size:clamp(26px,6vw,34px);line-height:1.15;margin:0 0 8px;padding-left:14px;border-left:4px solid var(--fire)}
+h2{font-size:21px;line-height:1.25;margin:0 0 8px}h3{font-size:17px;margin:14px 0 4px}
+p{margin:0 0 10px}.note{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 16px}
+.cta{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;background:var(--fire);color:var(--on);text-decoration:none;font-weight:700}
+.card a:not(.cta){color:var(--ice);font-weight:600}
+a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.t{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th{color:var(--mute);font-size:13px;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+.nw{white-space:nowrap}
+input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 10px;width:100%}
+td input{width:92px;text-align:right}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px;align-items:end}
+label span{display:block;font-size:14px;font-weight:600;margin-bottom:3px}
+.out{border:2px solid var(--fire);border-radius:12px;padding:10px 14px}
+.out b{font-size:24px;line-height:1.2;display:block}.out p{margin:0}
+ul{margin:0;padding-left:20px}li{margin:5px 0}
+.win{color:var(--good);font-weight:700}.loss{color:var(--fire);font-weight:700}
+footer{color:var(--mute);font-size:13px;padding-bottom:30px}
+</style>
+</head>
+<body>
+<header><div class="w"><a class="b" href="/es/">WOS Guide</a><nav aria-label="Idioma"><a href="/hero-calculator/" hreflang="en" lang="en">EN</a><a href="/es/hero-calculator/" hreflang="es" lang="es" aria-current="page">ES</a><a href="/tr/hero-calculator/" hreflang="tr" lang="tr">TR</a></nav></div></header>
+<main class="w">
+<h1>Calculadora de fragmentos de héroe de Whiteout Survival</h1>
+<p>Elige las estrellas que tiene tu héroe y las que quieres. Verás los fragmentos que cuesta y cuántos te faltan.</p>
+<div class="card"><div class="g"><label><span>Estrellas ahora</span><select id="s"><option value="0">0 ★</option><option value="1">1 ★</option><option value="2">2 ★</option><option value="3">3 ★</option><option value="4">4 ★</option></select></label>
+<label><span>Paso (de 6)</span><select id="p"><option value="0">0/6</option><option value="1">1/6</option><option value="2">2/6</option><option value="3">3/6</option><option value="4">4/6</option><option value="5">5/6</option></select></label>
+<label><span>Objetivo</span><select id="t"><option value="1">1 ★</option><option value="2">2 ★</option><option value="3">3 ★</option><option value="4">4 ★</option><option value="5" selected>5 ★</option></select></label>
+<label><span>Fragmentos que tengo</span><input id="h" type="number" min="0" inputmode="numeric" placeholder="0"></label></div>
+<div class="out" aria-live="polite"><p>Fragmentos necesarios</p><b id="n">1.065</b><p id="m">&nbsp;</p></div></div>
+<div class="card"><h2>Fragmentos por estrella</h2><div class="t"><table><thead><tr><th>Estrella</th><th>Cada uno de los 6 pasos</th><th>Fragmentos</th><th>Total acumulado</th></tr></thead><tbody>
+<tr><td class="nw">0 → 1 ★</td><td>1 + 1 + 2 + 2 + 2 + 2</td><td>10</td><td>10</td></tr>
+<tr><td class="nw">1 → 2 ★</td><td>5 + 5 + 5 + 5 + 5 + 15</td><td>40</td><td>50</td></tr>
+<tr><td class="nw">2 → 3 ★</td><td>15 + 15 + 15 + 15 + 15 + 40</td><td>115</td><td>165</td></tr>
+<tr><td class="nw">3 → 4 ★</td><td>40 + 40 + 40 + 40 + 40 + 100</td><td>300</td><td>465</td></tr>
+<tr><td class="nw">4 → 5 ★</td><td>100 + 100 + 100 + 100 + 100 + 100</td><td>600</td><td>1.065</td></tr>
+</tbody></table></div><p class="note" style="margin:10px 0 0">Reclutar a un héroe cuesta 10 fragmentos más, aparte de esta tabla. Datos del juego: whiteout-survival-data (Licencia MIT), 24 dic 2026.</p></div>
+<div class="card"><h2>Todos los héroes por generación</h2>
+<h3>Primeros héroes</h3><p>Smith <span class="note">(Infantería)</span>, Eugene <span class="note">(Infantería)</span>, Charlie <span class="note">(Lancero)</span>, Cloris <span class="note">(Tirador)</span>, Sergey <span class="note">(Infantería)</span>, Jessie <span class="note">(Lancero)</span>, Patrick <span class="note">(Lancero)</span>, Lumak Bokan <span class="note">(Lancero)</span>, Ling Xue <span class="note">(Lancero)</span>, Gina <span class="note">(Tirador)</span>, Bahiti <span class="note">(Tirador)</span>, Jasser <span class="note">(Tirador)</span>, Seo-yoon <span class="note">(Tirador)</span></p>
+<h3>Generación 1</h3><p>Jeronimo <span class="note">(Infantería)</span>, Natalia <span class="note">(Infantería)</span>, Molly <span class="note">(Lancero)</span>, Zinman <span class="note">(Tirador)</span></p>
+<h3>Generación 2</h3><p>Flint <span class="note">(Infantería)</span>, Philly <span class="note">(Lancero)</span>, Alonso <span class="note">(Tirador)</span></p>
+<h3>Generación 3</h3><p>Logan <span class="note">(Infantería)</span>, Mia <span class="note">(Lancero)</span>, Greg <span class="note">(Tirador)</span></p>
+<h3>Generación 4</h3><p>Ahmose <span class="note">(Infantería)</span>, Reina <span class="note">(Lancero)</span>, Lynn <span class="note">(Tirador)</span></p>
+<h3>Generación 5</h3><p>Hector <span class="note">(Infantería)</span>, Norah <span class="note">(Lancero)</span>, Gwen <span class="note">(Tirador)</span></p>
+<h3>Generación 6</h3><p>Wu Ming <span class="note">(Infantería)</span>, Renee <span class="note">(Lancero)</span>, Wayne <span class="note">(Tirador)</span></p>
+<h3>Generación 7</h3><p>Edith <span class="note">(Infantería)</span>, Gordon <span class="note">(Lancero)</span>, Bradley <span class="note">(Tirador)</span></p>
+<h3>Generación 8</h3><p>Gatot <span class="note">(Infantería)</span>, Sonya <span class="note">(Lancero)</span>, Hendrik <span class="note">(Tirador)</span></p>
+<h3>Generación 9</h3><p>Magnus <span class="note">(Infantería)</span>, Fred <span class="note">(Lancero)</span>, Xura <span class="note">(Tirador)</span></p>
+<h3>Generación 10</h3><p>Gregory <span class="note">(Infantería)</span>, Freya <span class="note">(Lancero)</span>, Blanchette <span class="note">(Tirador)</span></p>
+<h3>Generación 11</h3><p>Eleonora <span class="note">(Infantería)</span>, Lloyd <span class="note">(Lancero)</span>, Rufus <span class="note">(Tirador)</span></p>
+<h3>Generación 12</h3><p>Hervor <span class="note">(Infantería)</span>, Karol <span class="note">(Lancero)</span>, Ligeia <span class="note">(Tirador)</span></p>
+<h3>Generación 13</h3><p>Gisela <span class="note">(Infantería)</span>, Flora <span class="note">(Lancero)</span>, Vulcanus <span class="note">(Tirador)</span></p>
+<h3>Generación 14</h3><p>Elif <span class="note">(Infantería)</span>, Dominic <span class="note">(Lancero)</span>, Cara <span class="note">(Tirador)</span></p>
+<h3>Generación 15</h3><p>Hank <span class="note">(Infantería)</span>, Estrella <span class="note">(Lancero)</span>, Viveca <span class="note">(Tirador)</span></p>
+<h3>Generación 16</h3><p>Seigel <span class="note">(Infantería)</span>, Ursar <span class="note">(Lancero)</span>, Aisling <span class="note">(Tirador)</span></p>
+<h3>Generación 17</h3><p>Aiden <span class="note">(Infantería)</span>, Bertha <span class="note">(Lancero)</span>, Eleanor <span class="note">(Tirador)</span></p>
+<h3>Generación 18</h3><p>Jordan <span class="note">(Infantería)</span>, Nikola <span class="note">(Lancero)</span>, Aisha <span class="note">(Tirador)</span></p></div>
+<div class="card"><p>En WOS Guide también ves lo que dan las estrellas, el widget y el equipo de cada héroe.</p><a class="cta" href="/?lang=es#herocalc">Abrir en WOS Guide</a></div>
+<div class="card"><h2>Más herramientas</h2><ul><li><a href="/es/svs-calculator/">Calculadora de puntos de SvS</a></li><li><a href="/es/svs-history/">Historial de SvS</a></li><li><a href="/es/upgrade-costs/">Costes de mejora del Horno</a></li><li><a href="/codes/">Códigos de regalo</a></li></ul></div>
+</main>
+<footer class="w">Hecho por Badr. © 2026 Badr, todos los derechos reservados. Web de fans, sin relación con Century Games.</footer>
+<script>
+const N=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,".");const Q=v=>{v=+v;return v>0&&v<1e9?v:0};
+const S=[[1,1,2,2,2,2],[5,5,5,5,5,15],[15,15,15,15,15,40],[40,40,40,40,40,100],[100,100,100,100,100,100]],$=i=>document.getElementById(i);
+function run(){const s=+$("s").value,p=+$("p").value,t=+$("t").value;
+ if(t<=s){$("n").textContent="–";$("m").textContent="Elige un objetivo por encima de tus estrellas.";return}
+ const n=S.slice(s,t).flat().slice(p).reduce((a,b)=>a+b,0),h=Math.floor(Q($("h").value));
+ $("n").textContent=N(n);$("m").textContent=h?(h>=n?"Tienes suficientes.":"Te faltan"+": "+N(n-h)):"\u00a0"}
+addEventListener("input",run);run();
+</script>
+</body>
+</html>

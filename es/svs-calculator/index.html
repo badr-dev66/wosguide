@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<!-- Built by build/pages.mjs. Change that file, not this one. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de puntos de SvS de Whiteout Survival | WOS Guide</title>
+<meta name="author" content="Badr">
+<meta name="description" content="Calculadora gratis de puntos de SvS para Whiteout Survival: escribe tus aceleradores, cristales de fuego, Mithril y tropas y mira los puntos de cada día.">
+<link rel="canonical" href="https://wosguide.org/es/svs-calculator/">
+<link rel="alternate" hreflang="en" href="https://wosguide.org/svs-calculator/">
+<link rel="alternate" hreflang="es" href="https://wosguide.org/es/svs-calculator/">
+<link rel="alternate" hreflang="tr" href="https://wosguide.org/tr/svs-calculator/">
+<link rel="alternate" hreflang="x-default" href="https://wosguide.org/svs-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WOS Guide">
+<meta property="og:title" content="Calculadora de puntos de SvS de Whiteout Survival">
+<meta property="og:description" content="Calculadora gratis de puntos de SvS para Whiteout Survival: escribe tus aceleradores, cristales de fuego, Mithril y tropas y mira los puntos de cada día.">
+<meta property="og:url" content="https://wosguide.org/es/svs-calculator/">
+<meta property="og:image" content="https://wosguide.org/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#13283a">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Calculadora de puntos de SvS de Whiteout Survival","url":"https://wosguide.org/es/svs-calculator/","description":"Calculadora gratis de puntos de SvS para Whiteout Survival: escribe tus aceleradores, cristales de fuego, Mithril y tropas y mira los puntos de cada día.","inLanguage":"es","applicationCategory":"GameApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Badr"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"WOS Guide","item":"https://wosguide.org/es/"},{"@type":"ListItem","position":2,"name":"Calculadora de puntos de SvS","item":"https://wosguide.org/es/svs-calculator/"}]}]}</script>
+<script data-goatcounter="https://wosguide.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#edf2f6,#0b141c);--card:light-dark(#fff,#111d28);--ink:light-dark(#0e1a24,#e8f1f7);--mute:light-dark(#566673,#97a8b6);--line:light-dark(#d5e0e9,#203241);--band:#13283a;--fire:light-dark(#b83b0a,#ff7a3d);--on:light-dark(#fff,#0b1219);--ice:light-dark(#1d6aad,#5fb3ec);--good:light-dark(#1a7540,#4cc27e)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:760px;margin:0 auto;padding:0 16px}
+header{background:var(--band);color:#fff;padding:8px 0}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+header .b{font-weight:800;font-size:22px}
+header nav a{padding:0 11px;font-weight:600;border-radius:9px}
+header nav a[aria-current]{background:#fff;color:#13283a}
+main.w{padding-top:20px;padding-bottom:30px}
+h1{font-size:clamp(26px,6vw,34px);line-height:1.15;margin:0 0 8px;padding-left:14px;border-left:4px solid var(--fire)}
+h2{font-size:21px;line-height:1.25;margin:0 0 8px}h3{font-size:17px;margin:14px 0 4px}
+p{margin:0 0 10px}.note{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 16px}
+.cta{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;background:var(--fire);color:var(--on);text-decoration:none;font-weight:700}
+.card a:not(.cta){color:var(--ice);font-weight:600}
+a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.t{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th{color:var(--mute);font-size:13px;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+.nw{white-space:nowrap}
+input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 10px;width:100%}
+td input{width:92px;text-align:right}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px;align-items:end}
+label span{display:block;font-size:14px;font-weight:600;margin-bottom:3px}
+.out{border:2px solid var(--fire);border-radius:12px;padding:10px 14px}
+.out b{font-size:24px;line-height:1.2;display:block}.out p{margin:0}
+ul{margin:0;padding-left:20px}li{margin:5px 0}
+.win{color:var(--good);font-weight:700}.loss{color:var(--fire);font-weight:700}
+footer{color:var(--mute);font-size:13px;padding-bottom:30px}
+</style>
+</head>
+<body>
+<header><div class="w"><a class="b" href="/es/">WOS Guide</a><nav aria-label="Idioma"><a href="/svs-calculator/" hreflang="en" lang="en">EN</a><a href="/es/svs-calculator/" hreflang="es" lang="es" aria-current="page">ES</a><a href="/tr/svs-calculator/" hreflang="tr" lang="tr">TR</a></nav></div></header>
+<main class="w">
+<h1>Calculadora de puntos de SvS de Whiteout Survival</h1>
+<p>Escribe lo que tienes guardado. La calculadora suma tus puntos de preparación de Estado contra Estado y te dice qué día usar cada cosa.</p>
+<div class="card"><div class="t"><table><thead><tr><th>Objeto</th><th>Día</th><th>Puntos c/u</th><th>Tienes</th></tr></thead><tbody>
+<tr><td>Aceleradores de construcción</td><td>1</td><td>1.800<br><span class="note">por hora</span></td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="1800" data-d="1" aria-label="Aceleradores de construcción" placeholder="0"></td></tr>
+<tr><td>Aceleradores de investigación</td><td>2</td><td>1.800<br><span class="note">por hora</span></td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="1800" data-d="2" aria-label="Aceleradores de investigación" placeholder="0"></td></tr>
+<tr><td>Aceleradores generales</td><td>1/2/5</td><td>1.800<br><span class="note">por hora</span></td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="1800" data-d="0" aria-label="Aceleradores generales" placeholder="0"></td></tr>
+<tr><td>Cristales de fuego</td><td>1</td><td>2.000</td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="2000" data-d="1" aria-label="Cristales de fuego" placeholder="0"></td></tr>
+<tr><td>Cristales de fuego refinados</td><td>1</td><td>30.000</td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="30000" data-d="1" aria-label="Cristales de fuego refinados" placeholder="0"></td></tr>
+<tr><td>Fragmentos de cristal de fuego</td><td>2</td><td>1.000</td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="1000" data-d="2" aria-label="Fragmentos de cristal de fuego" placeholder="0"></td></tr>
+<tr><td>Sellos de experto</td><td>2</td><td>6.000</td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="6000" data-d="2" aria-label="Sellos de experto" placeholder="0"></td></tr>
+<tr><td>Libros de conocimiento</td><td>2</td><td>60</td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="60" data-d="2" aria-label="Libros de conocimiento" placeholder="0"></td></tr>
+<tr><td>Rallies a Polar Terror</td><td>3</td><td>30.000</td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="30000" data-d="3" aria-label="Rallies a Polar Terror" placeholder="0"></td></tr>
+<tr><td>Bestias cazadas</td><td>3</td><td>10.000</td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="10000" data-d="3" aria-label="Bestias cazadas" placeholder="0"></td></tr>
+<tr><td>Mithril</td><td>4</td><td>144.000</td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="144000" data-d="4" aria-label="Mithril" placeholder="0"></td></tr>
+<tr><td>Tropas T10 entrenadas</td><td>4</td><td>60</td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="60" data-d="4" aria-label="Tropas T10 entrenadas" placeholder="0"></td></tr>
+</tbody></table></div>
+<div class="out" aria-live="polite" style="margin-top:12px"><p>Total</p><b id="tot">0</b><p class="note" id="days">&nbsp;</p></div>
+<p class="note" style="margin:10px 0 0">Los aceleradores generales cuentan los días 1, 2 y 5: úsalos donde te falten puntos. Puntos aproximados de calculadoras de la comunidad (WoS Tools y WoS Guru, revisados en diciembre de 2026). La pantalla del evento muestra los valores exactos.</p></div>
+<div class="card"><h2>Qué usar cada día</h2>
+<h3>Día 1 · Construcción</h3><ul><li>Cristales de fuego refinados (unos 30.000 puntos cada uno)</li><li>Mejoras de edificios con cristales de fuego</li><li>Aceleradores de construcción</li></ul>
+<h3>Día 2 · Investigación y héroes</h3><ul><li>Investigación y fragmentos de cristal de fuego</li><li>Aceleradores de investigación</li><li>Fragmentos de héroe (subir estrellas)</li><li>Tiradas de la Rueda de la suerte</li></ul>
+<h3>Día 3 · Caza de bestias</h3><ul><li>Energía de jefe para bestias y Polar Terror</li><li>Empieza a entrenar tropas para que terminen el día 4</li></ul>
+<h3>Día 4 · Tropas y equipo de héroe</h3><ul><li>Entrenamiento de tropas (cuenta al terminar)</li><li>Equipo de héroe y Mithril (unos 144.000 puntos cada uno)</li><li>Aceleradores de entrenamiento</li></ul>
+<h3>Día 5 · Aumento de poder</h3><ul><li>Equipo de jefe y amuletos</li><li>Avance de mascotas</li><li>Piedras de esencia y widgets</li><li>Los aceleradores y cristales de fuego que guardaste</li></ul></div>
+<div class="card"><p>El planificador completo guarda tus números, da una respuesta rápida según el tamaño de tu cuenta y tiene una lista para ir marcando.</p><a class="cta" href="/?lang=es#svs-points">Abrir en WOS Guide</a></div>
+<div class="card"><h2>Más herramientas</h2><ul><li><a href="/es/svs-history/">Historial de SvS</a></li><li><a href="/es/hero-calculator/">Calculadora de fragmentos de héroe</a></li><li><a href="/es/upgrade-costs/">Costes de mejora del Horno</a></li><li><a href="/codes/">Códigos de regalo</a></li></ul></div>
+</main>
+<footer class="w">Hecho por Badr. © 2026 Badr, todos los derechos reservados. Web de fans, sin relación con Century Games.</footer>
+<script>
+const N=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,".");const Q=v=>{v=+v;return v>0&&v<1e9?v:0};
+const I=[...document.querySelectorAll("[data-p]")];
+function run(){const d=[0,0,0,0,0,0];for(const i of I)d[i.dataset.d]+=Q(i.value)*i.dataset.p;
+ document.getElementById("tot").textContent=N(d.reduce((a,b)=>a+b));
+ document.getElementById("days").textContent=d.map((v,k)=>v?"Día "+(k||"1/2/5")+": "+N(v):"").filter(Boolean).sort().join(" · ")||"\u00a0"}
+addEventListener("input",run);run();
+</script>
+</body>
+</html>
