@@ -1,0 +1,108 @@
+// "Add from screenshots" for Foundry and Canyon sign-ups: reads names and power from pictures of the in-game member list.
+// Loaded only when someone picks a picture. Everything runs in the browser: pictures are never uploaded.
+(function (root) {
+  const fold = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/\s+/g, " ").trim();
+  // Words of the game's own screens (English, Spanish, Turkish). A piece of text made only of these is not a player.
+  const UI = new Set(("power troop troops total poder de tropas asker gucu guc toplam combatant combatants substitute substitutes combatientes combatiente suplente suplentes savasci savascilar yedek yedekler " +
+    "legion legions legión lejyon foundry canyon clash battle batalla savasi member members miembro miembros uye uyeler participant participants list lista liste register registered registration sign up join joined registrar inscribir inscrito kayit kayitli " +
+    "online offline ago hour hours minute minutes min mins day days hace horas hora minutos minuto dia dias conectado desconectado once saat dakika gun cevrimici cevrimdisi confirm cancel confirmar cancelar onayla iptal select selected all seleccionar elegir sec tumu " +
+    "rank ranking rango chief furnace horno firin level lv lvl nivel nv seviye sv alliance alianza ittifak name nombre isim remove add quitar ekle kaldir manage status state estado eyalet slot slots time utc fc r1 r2 r3 r4 r5 vs the of and to in for back close ok info rules reward rewards search sort by h m s d").split(" ").map(fold));
+  const num = s => +s.replace(/[.,\s]/g, "");
+  // Power in millions from "123,456,789", "123.456.789", "45.3M" or "1.2B"; null when the text is not a power number.
+  function power(t) {
+    let m = /(?:^|[^\d.,])(\d{1,3}(?:[.,]\s?\d{3}){2,3})(?![\d.,]*\d)/.exec(" " + t);
+    if (m) return num(m[1]) / 1e6;
+    m = /(?:^|[^\d.,\w])(\d{1,4}(?:[.,]\d{1,2})?)\s?([MB])(?![\w])/.exec(" " + t);
+    return m ? +m[1].replace(",", ".") * (m[2] === "B" ? 1000 : 1) : null;
+  }
+  const noPower = t => t.replace(/\d{1,3}(?:[.,]\s?\d{3}){2,3}/g, " ").replace(/(^|\s)\d{1,4}(?:[.,]\d{1,2})?\s?[MB](?=\s|$)/g, " ");
+  function name(t) {
+    t = noPower(t).replace(/[|\\_~=«»<>{}©®“”"•·*^]+/g, m => /^_+$/.test(m) ? m : " ").replace(/[\[(][^\])\s]{2,4}[\])]\s*/g, " ").replace(/#\d+/g, " ").replace(/\s+/g, " ").trim();
+    t = t.replace(/^\d{1,3}(?:[.)]\s+|\s+(?=\S{3}))/, "").replace(/^[^\p{L}\p{N}_]+|[^\p{L}\p{N}_!?.)-]+$/gu, "").replace(/^\S\s+(?=\S{3})/u, "").trim();
+    // drop screen words at both ends ("Lv. 30", "R4", "Power:")
+    let w = t.split(" ").filter(Boolean);
+    const ui = x => { const f = fold(x).replace(/[^\p{L}\p{N}]/gu, ""); return !f || UI.has(f) || /^\d+\/\d+$/.test(x) || /^(?:lv|fc|nv|sv|r)?\d{1,2}$/.test(f); };
+    if (w.every(x => ui(x) || /^\d+$/.test(x))) return /^\d{5,}$/.test(t) ? t : "";
+    const lv = w.findIndex((x, i) => i && /^(?:lv|lvl|nv|nivel|sv|seviye)[.:]?\d*$/i.test(x)); if (lv > 0) w = w.slice(0, lv);
+    while (w.length > 1 && /^(?:power|poder|guc|r[1-5]|online|offline)$/.test(fold(w[w.length - 1]).replace(/[^\p{L}\p{N}]/gu, ""))) w.pop();
+    while (w.length > 1 && /^(?:power|poder|guc|r[1-5])$/.test(fold(w[0]).replace(/[^\p{L}\p{N}]/gu, ""))) w.shift();
+    t = w.join(" ").slice(0, 30).trim();
+    return (t.match(/[\p{L}\p{N}]/gu) || []).length < 2 ? "" : t;
+  }
+  // Avatars and buttons are "read" as very tall letters: keep only words about as tall as the usual text.
+  function clean(words) {
+    const w = words.filter(x => x.text.trim() && x.conf >= 25 && x.y1 > x.y0), hs = w.filter(x => x.text.length > 2 && x.conf >= 60).map(x => x.y1 - x.y0).sort((a, b) => a - b);
+    const mid = hs[Math.floor(hs.length / 2)]; return mid ? w.filter(x => x.y1 - x.y0 < mid * 2) : w;
+  }
+  // Two readings of one picture: b fills in what a missed, and wins where it is clearly surer.
+  function merge(a, b) {
+    const out = [...a], hit = (p, q) => { const w = Math.min(p.x1, q.x1) - Math.max(p.x0, q.x0), h = Math.min(p.y1, q.y1) - Math.max(p.y0, q.y0); return w > 0 && h > 0 && w * h > .3 * Math.min((p.x1 - p.x0) * (p.y1 - p.y0), (q.x1 - q.x0) * (q.y1 - q.y0)); };
+    for (const w of b) { const o = out.filter(x => hit(x, w)); if (!o.length) out.push(w); else if (w.conf > Math.max(...o.map(x => x.conf)) + 10 && Math.abs(w.text.length - o.reduce((n, x) => n + x.text.length, 0)) < 2) { out.splice(out.indexOf(o[0]), 1, w); for (const x of o.slice(1)) out.splice(out.indexOf(x), 1); } }
+    return out;
+  }
+  // words: [{text, conf, x0, y0, x1, y1}] of one picture → [{n, p, on}] from top to bottom. p = millions (0: not seen).
+  function parse(words) {
+    const W = clean(words).map(w => ({ ...w, h: w.y1 - w.y0, cy: (w.y0 + w.y1) / 2 })).sort((a, b) => a.cy - b.cy);
+    const rows = [];
+    for (const w of W) { const r = rows.find(r => Math.abs(r.cy - w.cy) < Math.min(r.h, w.h) * .55); if (r) { r.w.push(w); r.cy = r.w.reduce((a, x) => a + x.cy, 0) / r.w.length; r.h = Math.max(r.h, w.h); } else rows.push({ cy: w.cy, h: w.h, w: [w] }); }
+    // cut each row where there is a wide gap: columns, or a name with its power on the right
+    const seg = [];
+    for (const r of rows) { r.w.sort((a, b) => a.x0 - b.x0); let s = null;
+      for (const w of r.w) { if (s && w.x0 - s.x1 < r.h * 1.3) { s.text += " " + w.text; s.x1 = Math.max(s.x1, w.x1); s.y0 = Math.min(s.y0, w.y0); s.y1 = Math.max(s.y1, w.y1); s.c.push(w.conf); } else seg.push(s = { text: w.text, x0: w.x0, x1: w.x1, y0: w.y0, y1: w.y1, c: [w.conf] }); } }
+    const N = [], P = [];
+    for (const s of seg) { s.h = s.y1 - s.y0; s.cy = (s.y0 + s.y1) / 2; const p = power(s.text), n = name(s.text), c = s.c.reduce((a, b) => a + b, 0) / s.c.length;
+      if (n) N.push({ ...s, n, p: p || 0, sure: c >= 50 }); if (p !== null && !n) P.push({ ...s, p }); }
+    for (const p of P) { let best = null, bd = 1e9;
+      for (const n of N) { if (n.p) continue; const h = Math.max(n.h, p.h), dy = p.cy - n.cy, over = Math.min(n.x1, p.x1) - Math.max(n.x0, p.x0);
+        let d = 1e9;
+        if (Math.abs(dy) < h * .7 && p.x0 >= n.x1 - h) d = (p.x0 - n.x1) / h; // same row, to the right
+        else if (dy > 0 && dy < h * 3.2 && (over > 0 || Math.abs(p.x0 - n.x0) < h * 3)) d = dy / h * 2; // just below the name
+        if (d < bd) { bd = d; best = n; } }
+      if (best) best.p = p.p; }
+    const any = N.some(n => n.p), out = [];
+    for (const n of N.sort((a, b) => a.cy - b.cy || a.x0 - b.x0)) { const ex = out.find(o => fold(o.n) === fold(n.n)); if (ex) { ex.p = ex.p || n.p; ex.on = ex.on || !!n.p; } else out.push({ n: n.n, p: n.p, on: any ? !!n.p : n.sure }); }
+    return out;
+  }
+  // The spelling already used in the alliance list wins over a small reading slip.
+  function known(n, list) {
+    const f = fold(n), e = list.find(x => fold(x) === f); if (e) return e; if (f.length < 5) return n;
+    const near = list.filter(x => dist1(f, fold(x))); return near.length === 1 ? near[0] : n;
+  }
+  function dist1(a, b) { if (Math.abs(a.length - b.length) > 1 || b.length < 5) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; let j = 0; while (j < Math.min(a.length, b.length) - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+    const ra = a.slice(i, a.length - j), rb = b.slice(i, b.length - j); return ra.length <= 1 && rb.length <= 1 && !/\d/.test(ra + rb); } // names that differ in a number are different players
+
+  const base = (root.document && document.currentScript && document.currentScript.src || "").replace(/shots\.js.*$/, "") + "vendor/ocr/";
+  const script = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("load")); }; document.head.append(s); });
+  const SIMD = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]);
+  async function picture(file) {
+    const url = URL.createObjectURL(file);
+    try { const img = new Image(); img.src = url; await img.decode(); if (!img.naturalWidth) throw new Error("empty"); return img; } finally { URL.revokeObjectURL(url); }
+  }
+  // Gray copy at the given width. strong = dark text on light with more contrast. Pixel by pixel, because Safari ignores canvas filters.
+  function gray(img, width, strong) {
+    const k = Math.min(3, width / img.naturalWidth, Math.sqrt(12e6 / (img.naturalWidth * img.naturalHeight))); // 12 MP keeps phones out of trouble
+    const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, c.width, c.height);
+    const im = g.getImageData(0, 0, c.width, c.height), d = im.data;
+    for (let i = 0; i < d.length; i += 4) { let v = d[i] * .213 + d[i + 1] * .715 + d[i + 2] * .072; if (strong) v = (255 - v - 128) * 2 + 128; d[i] = d[i + 1] = d[i + 2] = v; }
+    g.putImageData(im, 0, 0); return { c, k };
+  }
+  // files → {rows, bad}. step(i, total, share 0–1) reports progress; bad = pictures that could not be opened.
+  async function read(files, step) {
+    if (!root.Tesseract) await script(base + "tesseract.min.js");
+    let i = 0, pass = 0, bad = 0; const rows = [];
+    const worker = await Tesseract.createWorker("eng", 1, { workerPath: base + "worker.min.js", workerBlobURL: false, langPath: base.replace(/\/$/, ""), corePath: base + (WebAssembly.validate(SIMD) ? "tesseract-core-simd-lstm.wasm.js" : "tesseract-core-lstm.wasm.js"),
+      logger: m => { if (m.status === "recognizing text") step(i, files.length, (pass + m.progress) / 2); }, errorHandler: () => {} });
+    try {
+      await worker.setParameters({ tessedit_pageseg_mode: "11" }); // scattered text, as on a game screen
+      for (; i < files.length; i++) { pass = 0; step(i, files.length, 0); let img; try { img = await picture(files[i]); } catch (e) { bad++; continue; }
+        const got = [];
+        for (const [w, strong] of [[2000, true], [1000, false]]) { const { c, k } = gray(img, w, strong), { data } = await worker.recognize(c, {}, { blocks: true, text: false }); c.width = c.height = 0; pass++;
+          got.push(clean((data.blocks || []).flatMap(b => b.paragraphs).flatMap(p => p.lines).flatMap(l => l.words).map(w => ({ text: w.text, conf: w.confidence, x0: w.bbox.x0 / k, x1: w.bbox.x1 / k, y0: w.bbox.y0 / k, y1: w.bbox.y1 / k })))); }
+        const words = merge(got[0], got[1]);
+        for (const r of parse(words)) { const ex = rows.find(o => fold(o.n) === fold(r.n)); if (ex) { ex.p = ex.p || r.p; ex.on = ex.on || r.on; } else rows.push(r); } }
+    } finally { worker.terminate(); }
+    return { rows, bad };
+  }
+  root.WosShots = { read, parse, merge, known, power, name };
+})(typeof window === "undefined" ? globalThis : window);
