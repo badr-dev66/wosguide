@@ -70,3 +70,11 @@ test("January transfer: official dates, predicted groups, newest states included
   assert.match(await next.textContent(), /dates official, groups predicted/);
   assert.deepEqual(errors, []);
 });
+
+test("each generation has one Hall of Heroes, one Lucky Wheel and one event hero; Freya is the Hall of Heroes one in Gen 10", async () => {
+  const { page } = await openPage("#guia", { day: 710 });
+  const html = await page.content(), H = [...html.matchAll(/\["([^"]+)",(\d+),"(?:inf|lan|tir)","(rueda|salon|eventos)"\]/g)];
+  for (let g = 2; g <= 19; g++) assert.deepEqual(H.filter(m => +m[2] === g).map(m => m[3]).sort(), ["eventos", "rueda", "salon"], `Gen ${g}`);
+  assert.equal(H.find(m => m[1] === "Freya")[3], "salon");
+  assert.equal(H.find(m => m[1] === "Gregory")[3], "eventos");
+});
