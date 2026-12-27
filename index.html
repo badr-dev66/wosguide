@@ -54,7 +54,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,BarlowFB,system
 h1,h2,h3{font-family:"Barlow Condensed",BarlowCondFB,Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
 h2{font-size:28px;margin-bottom:12px}
 .wrap{max-width:900px;margin:0 auto;padding:0 max(16px,4vw)}
-button,input,select{font:inherit;font-size:16px;color:inherit}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+::placeholder{color:#9fb6c4;opacity:1}
 button{cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
 .mute{color:var(--mute)}
@@ -224,8 +225,12 @@ section[data-v].on{display:block}
 .hrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
 .hrow .who{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:600}
 .stars{display:flex}
-.stars button{width:36px;height:44px;border:0;background:none;font-size:24px;line-height:1;color:color-mix(in srgb,var(--mute) 45%,transparent)}
+.stars button{width:44px;height:44px;border:0;background:none;font-size:24px;line-height:1;color:color-mix(in srgb,var(--mute) 45%,transparent)}
 .stars button.on{color:var(--fire)}
+@media(max-width:899px){
+ /* Keep hero star taps clear of the floating search button. */
+ .hrow{padding-inline-end:58px}
+}
 .reset{margin-top:24px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--fire);background:none;color:var(--fire);font-weight:600}
 </style>
 <section data-v="datos">

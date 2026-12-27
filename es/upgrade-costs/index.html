@@ -48,13 +48,17 @@ p{margin:0 0 10px}.note{color:var(--mute);font-size:14px}
 .cta{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;background:var(--ember);color:var(--on);text-decoration:none;font-weight:700}
 .card a:not(.cta){color:var(--ice);font-weight:600}
 a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
-.t{overflow-x:auto;margin:0 -4px}
+.t{overflow-x:auto;margin:0 -4px;background-color:var(--card);background-image:linear-gradient(to right,var(--card) 30%,rgba(23,73,106,0)),linear-gradient(to left,var(--card) 30%,rgba(23,73,106,0)),linear-gradient(to right,rgba(0,0,0,.45),rgba(0,0,0,0)),linear-gradient(to left,rgba(0,0,0,.45),rgba(0,0,0,0));background-repeat:no-repeat;background-size:36px 100%,36px 100%,16px 100%,16px 100%;background-attachment:local,local,scroll,scroll;background-position:left,right,left,right}
+.t:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 th{color:var(--mute);font-size:13px;vertical-align:bottom}
-th:first-child,td:first-child{text-align:left}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1}
+.swipe{display:none;margin:0 0 8px}
+@media(max-width:600px){.swipe{display:block}}
 .nw{white-space:nowrap}
-input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 10px;width:100%}
+input,select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 10px;width:100%}
+input::placeholder,textarea::placeholder{color:#9fb6c4;opacity:1}
 td input{width:92px;text-align:right}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px;align-items:end}
 label span{display:block;font-size:14px;font-weight:600;margin-bottom:3px}
@@ -73,7 +77,7 @@ footer{color:var(--mute);font-size:13px;padding-bottom:30px}
 <div class="card"><div class="g"><label><span>Horno ahora</span><select id="f"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option><option value="4">5</option><option value="5">6</option><option value="6">7</option><option value="7">8</option><option value="8">9</option><option value="9">10</option><option value="10">11</option><option value="11">12</option><option value="12">13</option><option value="13">14</option><option value="14">15</option><option value="15">16</option><option value="16">17</option><option value="17">18</option><option value="18">19</option><option value="19">20</option><option value="20">21</option><option value="21">22</option><option value="22">23</option><option value="23">24</option><option value="24">25</option><option value="25">26</option><option value="26">27</option><option value="27">28</option><option value="28">29</option><option value="29" selected>30</option><option value="30">FC1</option><option value="31">FC2</option><option value="32">FC3</option><option value="33">FC4</option><option value="34">FC5</option><option value="35">FC6</option><option value="36">FC7</option><option value="37">FC8</option><option value="38">FC9</option><option value="39">FC10</option></select></label><label><span>Objetivo</span><select id="t"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option><option value="4">5</option><option value="5">6</option><option value="6">7</option><option value="7">8</option><option value="8">9</option><option value="9">10</option><option value="10">11</option><option value="11">12</option><option value="12">13</option><option value="13">14</option><option value="14">15</option><option value="15">16</option><option value="16">17</option><option value="17">18</option><option value="18">19</option><option value="19">20</option><option value="20">21</option><option value="21">22</option><option value="22">23</option><option value="23">24</option><option value="24">25</option><option value="25">26</option><option value="26">27</option><option value="27">28</option><option value="28">29</option><option value="29">30</option><option value="30">FC1</option><option value="31">FC2</option><option value="32">FC3</option><option value="33">FC4</option><option value="34" selected>FC5</option><option value="35">FC6</option><option value="36">FC7</option><option value="37">FC8</option><option value="38">FC9</option><option value="39">FC10</option></select></label></div>
 <div class="out" aria-live="polite"><p id="k">&nbsp;</p><b id="c">&nbsp;</b><p id="r">&nbsp;</p></div>
 <p class="note" style="margin:10px 0 0">Solo el Horno: no incluye los otros edificios que hacen falta para cada nivel. El tiempo es antes de tus bonus de construcción, así que el tuyo será menor. Datos del juego: whiteout-survival-data (Licencia MIT), 24 dic 2026.</p></div>
-<div class="card"><h2>Niveles de cristal de fuego: FC1 a FC10</h2><div class="t"><table><thead><tr><th>Nivel</th><th>Cristales de fuego</th><th>Refinados</th><th>Carne</th><th>Madera</th><th>Carbón</th><th>Hierro</th><th>Tiempo</th></tr></thead><tbody>
+<div class="card"><h2>Niveles de cristal de fuego: FC1 a FC10</h2><p class="note swipe">Desliza de lado para ver Hierro, Tiempo y el resto de columnas.</p><div class="t" tabindex="0" role="region" aria-label="Costes de mejora con cristales de fuego"><table><thead><tr><th>Nivel</th><th>Cristales de fuego</th><th>Refinados</th><th>Carne</th><th>Madera</th><th>Carbón</th><th>Hierro</th><th>Tiempo</th></tr></thead><tbody>
 <tr><td>FC1</td><td>660</td><td>0</td><td>335M</td><td>335M</td><td>65M</td><td>16,5M</td><td>35d</td></tr>
 <tr><td>FC2</td><td>790</td><td>0</td><td>360M</td><td>360M</td><td>70M</td><td>18M</td><td>45d</td></tr>
 <tr><td>FC3</td><td>1.190</td><td>0</td><td>395M</td><td>395M</td><td>75M</td><td>19,5M</td><td>55d</td></tr>
@@ -85,7 +89,7 @@ footer{color:var(--mute);font-size:13px;padding-bottom:30px}
 <tr><td>FC9</td><td>1.260</td><td>180</td><td>700M</td><td>700M</td><td>145M</td><td>36M</td><td>65d</td></tr>
 <tr><td>FC10</td><td>1.575</td><td>420</td><td>800M</td><td>800M</td><td>165M</td><td>42M</td><td>100d</td></tr>
 </tbody></table></div></div>
-<div class="card"><h2>Niveles 2 a 30</h2><div class="t"><table><thead><tr><th>Nivel</th><th>Carne</th><th>Madera</th><th>Carbón</th><th>Hierro</th><th>Tiempo</th></tr></thead><tbody>
+<div class="card"><h2>Niveles 2 a 30</h2><div class="t" tabindex="0" role="region" aria-label="Costes de mejora del Horno, niveles 2 a 30"><table><thead><tr><th>Nivel</th><th>Carne</th><th>Madera</th><th>Carbón</th><th>Hierro</th><th>Tiempo</th></tr></thead><tbody>
 <tr><td>2</td><td>0</td><td>180</td><td>0</td><td>0</td><td>6 s</td></tr>
 <tr><td>3</td><td>0</td><td>805</td><td>0</td><td>0</td><td>1min</td></tr>
 <tr><td>4</td><td>0</td><td>1.800</td><td>360</td><td>0</td><td>3min</td></tr>
