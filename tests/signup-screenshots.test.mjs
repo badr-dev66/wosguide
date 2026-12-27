@@ -148,7 +148,7 @@ test("member-list OCR power formats, including missing separators and M/K suffix
   assert.equal(S.power("2B"), 2000);
   assert.equal(S.power("lord746980858"), null);
   assert.equal(S.power("T9274"), null);
-  assert.equal(S.power("2,001"), null);
+  assert.equal(S.power("2,001"), 2001);
   assert.equal(S.power("Snow Fox 2"), null);
 });
 
@@ -168,6 +168,74 @@ test("OCR crumbs and leftover power digits are dropped, real names stay", () => 
   assert.deepEqual(S.joinNum([word("88", 100, 100, 120, 118), word("145", 124, 100, 150, 118), word("220", 154, 100, 180, 118)]).map(w => w.text), ["88,145,220"]);
   assert.deepEqual(S.parse([word("IceKing", 80, 40, 160, 60), word("345.6m", 80, 64, 150, 78), word("Blizzard", 80, 100, 170, 120), word("1.13B", 80, 124, 140, 138), word("Hunter", 80, 160, 150, 180), word("850K", 80, 184, 130, 198)]).map(x => [x.n, x.p]),
     [["IceKing", 345.6], ["Blizzard", 1130], ["Hunter", 0.85]]);
+});
+
+const combatantWords = () => {
+  const row = (n, p, y, fc) => [word(n, 80, y, 80 + Math.max(60, n.length * 9), y + 20), word(p, 80, y + 24, 132, y + 40), ...(fc ? [word(String(fc), 250, y + 10, 262, y + 28)] : [])];
+  return [
+    word("Legion", 140, 20, 210, 40), word("1", 214, 20, 226, 40), word("Combatants", 230, 20, 340, 40),
+    word("Join", 40, 50, 80, 68), word("27/30", 84, 50, 130, 68), word("Substitute", 180, 50, 270, 68), word("0/10", 274, 50, 310, 68),
+    word("Troop", 40, 80, 90, 98), word("Power", 94, 80, 140, 98), word("75,606", 300, 80, 360, 98),
+    ...row("lord746980858", "2,001", 120, 4), word("X", 68, 144, 78, 160),
+    ...row("Bluestreak", "1,931", 180, 3),
+    ...row("Odyssey", "1,551", 240, 3),
+    ...row("BaronAron", "882", 300, 2),
+    ...row("GABBY", "3,398", 360, 5),
+    word("R3", 40, 420, 70, 438), word("Team", 74, 420, 120, 438), word("20/76", 124, 420, 170, 438),
+    ...row("LUFFY", "2,580", 460, 5),
+    ...row("HëartLëss", "2,316", 520, 5),
+    ...row("ChristmasTrouble", "6,806", 580, 5),
+    ...row("MrMilkMan325", "6,313", 640, 5),
+    ...row("Mingloi", "3,388", 700),
+    word("R2", 40, 760, 70, 778), word("Casual", 74, 760, 130, 778), word("0/6", 134, 760, 160, 778),
+    word("R1", 40, 790, 70, 808), word("Probation", 74, 790, 160, 808), word("0/3", 164, 790, 190, 808),
+    word("Q/", 40, 830, 60, 848), word("Participants", 64, 830, 170, 848), word("only", 174, 830, 210, 848),
+  ];
+};
+
+test("Legion Combatants Troop Power scores fill each player and ignore the header total, ratios and FC badges", () => {
+  for (const [t, p] of [["882", 882], ["1,551", 1551], ["1,931", 1931], ["2,001", 2001], ["2,316", 2316], ["2,580", 2580], ["3,388", 3388], ["3,398", 3398], ["6,313", 6313], ["6,806", 6806], ["2.001", 2001], ["2 001", 2001], ["2001", 2001], ["12,345", 12345], ["12345", 12345], ["⚔ 2,001", 2001], ["X 2,001", 2001], ["/ 1,551", 1551], ["Q 882", 882], ["Q/ 1,931", 1931]]) assert.equal(S.power(t), p, t);
+  for (const t of ["75,606", "27/30", "0/10", "20/76", "0/6", "0/3", "4", "5", "FC 4", "FC5", "lord746980858", "MrMilkMan325"]) {
+    if (t === "75,606") assert.equal(S.power(t), 75606, t); // parsed as a score, but never assigned to a player below
+    else assert.equal(S.power(t), null, t);
+  }
+  assert.equal(S.power("124,120,030"), 124.12003);
+  assert.equal(S.power("12412003"), 12.412003);
+  assert.equal(S.power("88 145 220"), 88.14522);
+  assert.equal(S.power("45.3M"), 45.3);
+  assert.equal(S.power("850K"), 0.85);
+  assert.equal(S.power("1.2B"), 1200);
+  const got = S.parse(combatantWords());
+  assert.deepEqual(got.map(x => [x.n, x.p, x.on]), [
+    ["lord746980858", 2001, true], ["Bluestreak", 1931, true], ["Odyssey", 1551, true], ["BaronAron", 882, true], ["GABBY", 3398, true],
+    ["LUFFY", 2580, true], ["HëartLëss", 2316, true], ["ChristmasTrouble", 6806, true], ["MrMilkMan325", 6313, true], ["Mingloi", 3388, true],
+  ]);
+  assert.ok(got.every(x => x.p !== 75606 && x.p !== 4 && x.p !== 5 && x.p !== 27 && x.p !== 30));
+  assert.equal(Math.round(got[0].p), 2001, "Combatants scores stay whole numbers in the review field");
+  const L = S.layout([combatantWords()]);
+  assert.ok(L, "Combatants name-over-power layout");
+  assert.deepEqual(S.placed(combatantWords(), L).filter(x => x.n).map(x => [x.n, x.p]), got.map(x => [x.n, x.p]));
+  assert.deepEqual(S.parse([word("Bluestreak", 80, 40, 200, 60), word("156700441", 220, 40, 310, 60), word("T9274 2,001", 80, 100, 200, 120)]).map(x => [x.n, x.p]), [["Bluestreak", 156.700441], ["T9274", 0]]);
+});
+
+test("Combatants chrome and Participants only stay out of the player list, including OCR icon crumbs", () => {
+  for (const t of ["Participants only", "Q/ Participants only", "V/ Participants only", "✓ Participants only", "[] Participants only", "Solo participantes", "Q/ Solo participantes", "Sadece katılımcılar", "V/ Sadece katılımcılar", "Legion 1 Combatants", "Troop Power", "Substitute", "R3 Team 20/76", "R2 Casual", "R2 Casual 0/6", "R1 Probation", "R1 Probation 0/3"]) {
+    assert.equal(S.name(t), "", t); assert.equal(S.tidy(t), "", t);
+  }
+  assert.equal(S.name("Team Ana"), "Team Ana");
+  assert.equal(S.tidy("S Omar"), "S Omar");
+  const names = S.parse(combatantWords()).map(x => x.n);
+  for (const junk of ["Participants only", "Q/ Participants only", "Legion 1 Combatants", "Troop Power", "R3 Team 20/76", "R2 Casual", "R1 Probation", "Substitute"]) assert.equal(names.includes(junk), false, junk);
+  assert.deepEqual(S.parse([...combatantWords().filter(w => w.text !== "Q/"), word("V/", 40, 830, 60, 848)]).map(x => x.n).includes("V/ Participants only"), false);
+});
+
+test("shots.js is loaded with a cache-busting version query", async () => {
+  const html = await (await fetch(site.base)).text();
+  assert.match(html, /s\.src\s*=\s*"shots\.js\?v=[^"]+"/);
+  const { page } = await openPage("#foundry");
+  const pending = page.waitForRequest(r => /shots\.js/.test(r.url()), { timeout: 15000 });
+  await page.setInputFiles("#shfF", [await picture([["Hunter", "255,034,118"]])]);
+  assert.match((await pending).url(), /\/shots\.js\?v=[^/?#]+$/);
 });
 
 test("on a phone the search button stays off the Check the names power fields", async () => {

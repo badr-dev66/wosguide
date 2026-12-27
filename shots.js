@@ -6,16 +6,19 @@
   const UI = new Set(("power troop troops total poder de tropas asker gucu guc toplam combatant combatants substitute substitutes combatientes combatiente suplente suplentes savasci savascilar yedek yedekler " +
     "legion legions legión lejyon foundry canyon clash battle batalla savasi member members miembro miembros uye uyeler participant participants list lista liste register registered registration sign up join joined registrar inscribir inscrito kayit kayitli " +
     "online offline ago hour hours minute minutes min mins day days hace horas hora minutos minuto dia dias conectado desconectado once saat dakika gun cevrimici cevrimdisi confirm cancel confirmar cancelar onayla iptal select selected all seleccionar elegir sec tumu " +
-    "rank ranking rango chief furnace horno firin level lv lvl nivel nv seviye sv alliance alianza ittifak name nombre isim remove add quitar ekle kaldir manage status state estado eyalet slot slots time utc fc r1 r2 r3 r4 r5 vs voted voto oy leader lider admins admin team equipo takim casual probation commander comandante komutan only the of and to in for back close ok info rules reward rewards search sort by h m s d").split(" ").map(fold));
+    "rank ranking rango chief furnace horno firin level lv lvl nivel nv seviye sv alliance alianza ittifak name nombre isim remove add quitar ekle kaldir manage status state estado eyalet slot slots time utc fc r1 r2 r3 r4 r5 vs voted voto oy leader lider admins admin team equipo takim casual probation commander comandante komutan only the of and to in for back close ok info rules reward rewards search sort by h m s d participantes participante katilimci katilimcilar").split(" ").map(fold));
+  const PHRASE = new Set(["participants only", "solo participantes", "solo participante", "sadece katilimcilar", "sadece katilimci", "troop power", "poder de tropas", "asker gucu", "legion 1 combatants", "legion 2 combatants"].map(fold));
   const num = s => +s.replace(/[.,\s]/g, "");
   // OCR often reads М/К as Cyrillic lookalikes, and drops or swaps thousand separators.
   const norm = t => String(t).replace(/[\u00a0\u202f\u2009]/g, " ").replace(/(\d)\s*[Мм]/g, "$1M").replace(/(\d)\s*[Кк]/g, "$1K").replace(/(\d)\s*[Вв]/g, "$1B");
   const grouped = "\\d{1,4}(?:[.,\\s]\\s?\\d{3}){2,3}";
   const suffixed = "\\d{1,4}(?:[.,]\\d{1,2})?\\s?[MKBmkb]";
   const plain = "\\d{6,13}";
+  const troopGrouped = "\\d{1,2}(?:[.,\\s]\\s?\\d{3})";
+  const troopPlain = "\\d{3,5}";
   // Power in millions from "123,456,789", "123.456.789", "123 456 789", "123456789", "45.3M", "850K" or "1.2B".
   // Unseparated digits count only when they are not glued to a name ("lord746980858").
-  function power(t) {
+  function fullPower(t) {
     t = norm(t);
     let m = new RegExp("(?:^|[^\\d.,])(" + grouped + ")(?![\\d.,]*\\d)").exec(" " + t);
     if (m) return num(m[1]) / 1e6;
@@ -24,20 +27,38 @@
     m = new RegExp("(?:^|[^\\d\\p{L}_])(" + plain + ")(?![\\d\\p{L}_])", "u").exec(" " + t);
     return m ? +m[1] / 1e6 : null;
   }
-  const noPower = t => norm(t).replace(new RegExp(grouped, "g"), " ").replace(new RegExp("(^|[^\\p{L}\\p{N}_])" + suffixed + "(?![\\w])", "giu"), "$1 ").replace(new RegExp("(^|[^\\d\\p{L}_])" + plain + "(?![\\d\\p{L}_])", "gu"), "$1 ");
-  const scrap = x => /^\d{1,4}(?:[.,]\d{3})+$/.test(x) || /^\d{6,13}$/.test(x) || power(x) !== null;
+  // Legion Combatants Troop Power is a 3–5 digit score (882, 1,551, 12,345), stored as the raw number so the review field is not rounded to 0.
+  function troopPower(t) {
+    t = norm(t); if (/\d\s*\/\s*\d/.test(t)) return null;
+    const m = new RegExp("(?:^|[^\\d.,\\p{L}_/])(" + troopGrouped + "|" + troopPlain + ")(?![\\d.,\\p{L}_/])", "u").exec(" " + t);
+    if (!m) return null; const n = num(m[1]); return n >= 100 && n <= 99999 ? n : null;
+  }
+  function power(t) { const f = fullPower(t); return f !== null ? f : troopPower(t); }
+  const noPower = t => norm(t).replace(new RegExp(grouped, "g"), " ").replace(new RegExp("(^|[^\\p{L}\\p{N}_])" + suffixed + "(?![\\w])", "giu"), "$1 ").replace(new RegExp("(^|[^\\d\\p{L}_])" + plain + "(?![\\d\\p{L}_])", "gu"), "$1 ").replace(new RegExp("(^|[^\\d.,\\p{L}_/])(?:" + troopGrouped + "|" + troopPlain + ")(?![\\d.,\\p{L}_/])", "gu"), "$1 ");
+  const scrap = x => /^\d{1,4}(?:[.,\s]\d{3})+$/.test(x) || /^\d{3,13}$/.test(x) || power(x) !== null;
+  const uiTok = x => { const f = fold(x), g = f.replace(/[^\p{L}\p{N}]/gu, ""); return !g || UI.has(g) || /^\d+\/\d+$/.test(x) || /^\d+\/\d+$/.test(f) || /^(?:lv|fc|nv|sv|r)?\d{1,2}$/.test(g); };
+  // Game chrome, including a 1–3 character OCR stand-in for a checkbox or sword icon ("Q/ Participants only").
+  function uiText(t) {
+    let w = fold(String(t)).replace(/[✓✔☑√«»]+/g, " ").split(/\s+/).filter(Boolean);
+    const core = a => { const s = a.map(x => fold(x).replace(/[^\p{L}\p{N}]/gu, "")).filter(Boolean).join(" "); return a.length > 0 && (PHRASE.has(s) || a.every(uiTok)); };
+    const crumb = x => { const g = fold(x).replace(/[^\p{L}\p{N}]/gu, ""); return String(x).length <= 3 && !/^\p{L}{3}$/u.test(g) && (g.length <= 2 || /[^\p{L}\p{N}\s]/u.test(x)); };
+    while (w.length > 1 && crumb(w[0]) && core(w.slice(1))) w.shift();
+    while (w.length > 1 && crumb(w[w.length - 1]) && core(w.slice(0, -1))) w.pop();
+    return core(w);
+  }
   function name(t) {
+    if (uiText(t)) return "";
     t = noPower(t).replace(/[|\\_~=«»<>{}©®“”"•·*^]+/g, m => /^_+$/.test(m) ? m : " ").replace(/[\[(][^\])\s]{2,4}[\])]\s*/g, " ").replace(/#\d+/g, " ").replace(/\s+/g, " ").trim();
     t = t.replace(/^\d{1,3}(?:[.)]\s+|\s+(?=\S{3}))/, "").replace(/^[^\p{L}\p{N}_]+|[^\p{L}\p{N}_!?.)-]+$/gu, "").replace(/^\S\s+(?=\S{3})/u, "").trim();
     // drop screen words at both ends ("Lv. 30", "R4", "Power:")
     let w = t.split(" ").filter(Boolean).filter(x => !scrap(x));
     const ui = x => { const f = fold(x).replace(/[^\p{L}\p{N}]/gu, ""); return !f || UI.has(f) || /^\d+\/\d+$/.test(x) || /^(?:lv|fc|nv|sv|r)?\d{1,2}$/.test(f); };
-    if (!w.length || w.every(x => ui(x) || /^\d+$/.test(x))) return "";
+    if (!w.length || w.every(x => ui(x) || /^\d+$/.test(x)) || uiText(w.join(" "))) return "";
     const lv = w.findIndex((x, i) => i && /^(?:lv|lvl|nv|nivel|sv|seviye)[.:]?\d*$/i.test(x)); if (lv > 0) w = w.slice(0, lv);
     while (w.length > 1 && /^(?:power|poder|guc|r[1-5]|online|offline)$/.test(fold(w[w.length - 1]).replace(/[^\p{L}\p{N}]/gu, ""))) w.pop();
     while (w.length > 1 && /^(?:power|poder|guc|r[1-5])$/.test(fold(w[0]).replace(/[^\p{L}\p{N}]/gu, ""))) w.shift();
     t = w.join(" ").slice(0, 30).trim();
-    return (t.match(/[\p{L}\p{N}]/gu) || []).length < 2 ? "" : t;
+    return uiText(t) || (t.match(/[\p{L}\p{N}]/gu) || []).length < 2 ? "" : t;
   }
   // Two-letter OCR crumbs ("fa", "Po") are not players unless a power number was read with them.
   const crumb = n => (n.match(/\p{L}/gu) || []).length < 3 && !/\d/.test(n);
@@ -71,7 +92,9 @@
   // In a list the name always sits at the same place above its power. From the words of several pictures (same screen size)
   // find that place: {dx, dy, h} = name's left edge and middle compared with the power's, and the height of the digits.
   const mid = a => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
-  const powers = words => words.map(w => ({ ...w, p: power(w.text), cy: (w.y0 + w.y1) / 2, h: w.y1 - w.y0 })).filter(w => w.p !== null && w.conf >= 40 && !/\p{L}{2}/u.test(w.text));
+  const fullOn = words => words.some(w => fullPower(w.text) !== null);
+  const powerOn = (words, t) => { const f = fullPower(t); return f !== null ? f : fullOn(words) ? null : troopPower(t); };
+  const powers = words => words.map(w => ({ ...w, p: powerOn(words, w.text), cy: (w.y0 + w.y1) / 2, h: w.y1 - w.y0 })).filter(w => w.p !== null && w.conf >= 40 && !/\p{L}{2}/u.test(w.text));
   function layout(pages) {
     const c = [], hs = [];
     for (const words of pages) for (const p of powers(words)) { hs.push(p.h);
@@ -82,31 +105,34 @@
   }
   // The name written at that place. Unlike name(), a single letter or a screen word may be part of it ("S Omar", "Team Ana").
   function tidy(t) {
+    if (uiText(t)) return "";
     t = noPower(t).replace(/^\W{0,2}[\[(][^\])\s]{2,4}[\])]\s*/, "").replace(/[|\\~=«»<>{}©®“”"•·*^°§¥€£$%+]+/g, " ").replace(/\s+/g, " ").trim().replace(/^\S?[)\]}]\s+/, "").replace(/^[^\p{L}\p{N}_]+|[^\p{L}\p{N}_!?.)]+$/gu, "").slice(0, 30).trim();
     t = t.split(" ").filter(x => x && !scrap(x)).join(" ").trim();
-    return (t.match(/[\p{L}\p{N}]/gu) || []).length < 2 ? "" : t;
+    return uiText(t) || (t.match(/[\p{L}\p{N}]/gu) || []).length < 2 ? "" : t;
   }
   // rows of one picture when the place is known: each power with the words of its name, then names whose power is cut off (p = 0)
   function placed(words, L) {
-    const out = [], left = new Set(), at = (x, cy) => { const w = words.filter(w => Math.abs((w.y0 + w.y1) / 2 - cy) < L.h * .8 && w.x0 > x - L.h * .5 && power(w.text) === null).sort((a, b) => a.x0 - b.x0), o = []; for (const k of w) { if (k.x0 - (o.length ? o[o.length - 1].x1 : x) > L.h * 2) break; o.push(k); } return o; };
+    const badge = t => /^(?:fc)?\d{1,2}$/i.test(String(t).trim());
+    const out = [], left = new Set(), pwr = t => powerOn(words, t), at = (x, cy) => { const w = words.filter(w => Math.abs((w.y0 + w.y1) / 2 - cy) < L.h * .8 && w.x0 > x - L.h * .5 && pwr(w.text) === null).sort((a, b) => a.x0 - b.x0), o = []; for (const k of w) { if (o.length && badge(k.text) && k.x0 - o[o.length - 1].x1 > L.h * .6) break; if (k.x0 - (o.length ? o[o.length - 1].x1 : x) > L.h * 2) break; o.push(k); } return o; };
     const P = powers(words), cols = P.map(p => p.x0), col = mid(cols);
     for (const p of P) { if (cols.length > 2 && cols.filter(x => Math.abs(x - p.x0) < L.h * .7).length < 2 && p.x0 > col) continue; // the total on top
       const x = p.x0 - L.dx, cy = p.cy - L.dy, w = at(x, cy); w.forEach(k => left.add(k)); out.push({ x, cy, p: p.p, n: tidy(w.map(k => k.text).join(" ")), conf: w.length ? w.reduce((a, k) => a + k.conf, 0) / w.length : 0 }); }
     for (const w of words) if (!left.has(w) && w.conf >= 50 && out.some(o => Math.abs(o.x - w.x0) < L.h * .4) && !out.some(o => Math.abs(o.cy - (w.y0 + w.y1) / 2) < L.h * 3)) { const o = at(w.x0, (w.y0 + w.y1) / 2), n = name(o.map(k => k.text).join(" ")); if (n) out.push({ x: w.x0, cy: (w.y0 + w.y1) / 2, p: 0, n, conf: w.conf }); }
     return out.sort((a, b) => a.cy - b.cy);
   }
-  // words: [{text, conf, x0, y0, x1, y1}] of one picture → [{n, p, on}] from top to bottom. p = millions (0: not seen).
+  // words: [{text, conf, x0, y0, x1, y1}] of one picture → [{n, p, on}] from top to bottom. p = millions, or a Combatants Troop Power score (0: not seen).
   function parse(words) {
-    const W = joinNum(clean(words)).map(w => ({ ...w, h: w.y1 - w.y0, cy: (w.y0 + w.y1) / 2 })).sort((a, b) => a.cy - b.cy);
+    const W = joinNum(clean(words)).map(w => ({ ...w, h: w.y1 - w.y0, cy: (w.y0 + w.y1) / 2 })).sort((a, b) => a.cy - b.cy), pwr = t => powerOn(W, t);
     const rows = [];
     for (const w of W) { const r = rows.find(r => Math.abs(r.cy - w.cy) < Math.min(r.h, w.h) * .55); if (r) { r.w.push(w); r.cy = r.w.reduce((a, x) => a + x.cy, 0) / r.w.length; r.h = Math.max(r.h, w.h); } else rows.push({ cy: w.cy, h: w.h, w: [w] }); }
     // cut each row where there is a wide gap: columns, or a name with its power on the right
-    const seg = [];
+    const seg = [], badge = t => /^(?:fc)?\d{1,2}$/i.test(String(t).trim());
     for (const r of rows) { r.w.sort((a, b) => a.x0 - b.x0); let s = null;
-      for (const w of r.w) { if (s && w.x0 - s.x1 < r.h * 1.3) { s.text += " " + w.text; s.x1 = Math.max(s.x1, w.x1); s.y0 = Math.min(s.y0, w.y0); s.y1 = Math.max(s.y1, w.y1); s.c.push(w.conf); } else seg.push(s = { text: w.text, x0: w.x0, x1: w.x1, y0: w.y0, y1: w.y1, c: [w.conf] }); } }
+      for (const w of r.w) { if (s && w.x0 - s.x1 < r.h * 1.3 && !(badge(w.text) && /\p{L}/u.test(s.text))) { s.text += " " + w.text; s.x1 = Math.max(s.x1, w.x1); s.y0 = Math.min(s.y0, w.y0); s.y1 = Math.max(s.y1, w.y1); s.c.push(w.conf); } else seg.push(s = { text: w.text, x0: w.x0, x1: w.x1, y0: w.y0, y1: w.y1, c: [w.conf] }); } }
     const N = [], P = [];
-    for (const s of seg) { s.h = s.y1 - s.y0; s.cy = (s.y0 + s.y1) / 2; const p = power(s.text), n = name(s.text), c = s.c.reduce((a, b) => a + b, 0) / s.c.length;
-      if (n) N.push({ ...s, n, p: p || 0, sure: c >= 50 }); if (p !== null && !n) P.push({ ...s, p }); }
+    const sortBar = t => /\b(?:troop|power|poder|tropas|asker|gucu|guc|total|toplam)\b/.test(fold(t));
+    for (const s of seg) { s.h = s.y1 - s.y0; s.cy = (s.y0 + s.y1) / 2; const p = pwr(s.text), n = name(s.text), c = s.c.reduce((a, b) => a + b, 0) / s.c.length;
+      if (n) N.push({ ...s, n, p: p || 0, sure: c >= 50 }); if (p !== null && !n && !(troopPower(s.text) !== null && rows.some(r => Math.abs(r.cy - s.cy) < Math.min(r.h, s.h) * .7 && sortBar(r.w.map(w => w.text).join(" "))))) P.push({ ...s, p }); }
     for (const p of P) { let best = null, bd = 1e9;
       for (const n of N) { if (n.p) continue; const h = Math.max(n.h, p.h), dy = p.cy - n.cy, over = Math.min(n.x1, p.x1) - Math.max(n.x0, p.x0);
         let d = 1e9;
@@ -117,7 +143,7 @@
     const any = N.some(n => n.p), out = [];
     // In a list with power numbers, a text without one is rarely a player: keep it only when it was read well and looks like a name.
     const like = t => { const letters = (t.match(/\p{L}/gu) || []).length, digits = (t.match(/\d/g) || []).length, alnum = (t.match(/[\p{L}\p{N}]/gu) || []).length; return letters > 1 && alnum > 2 || letters >= 1 && digits >= 3 && alnum >= 4; };
-    for (const n of N.sort((a, b) => a.cy - b.cy || a.x0 - b.x0)) { if (!n.p && crumb(n.n)) continue; if (!n.p && !(n.sure && like(n.n))) continue; const ex = out.find(o => fold(o.n) === fold(n.n)); if (ex) { ex.p = ex.p || n.p; ex.on = ex.on || !!n.p; } else out.push({ n: n.n, p: n.p, on: any ? !!n.p : n.sure }); }
+    for (const n of N.sort((a, b) => a.cy - b.cy || a.x0 - b.x0)) { if (uiText(n.n)) continue; if (!n.p && crumb(n.n)) continue; if (!n.p && !(n.sure && like(n.n))) continue; const ex = out.find(o => fold(o.n) === fold(n.n)); if (ex) { ex.p = ex.p || n.p; ex.on = ex.on || !!n.p; } else out.push({ n: n.n, p: n.p, on: any ? !!n.p : n.sure }); }
     return out;
   }
   // The spelling already used in the alliance list wins over a small reading slip.
@@ -183,8 +209,8 @@
             const n = tidy(line.map(x => x.text).join(" ")), conf = line.length ? line.reduce((a, x) => a + x.conf, 0) / line.length : 0;
             if (o.n.includes("_") && o.n.replace(/[_\s]/g, "") === n.replace(/[_\s]/g, "")) continue; // underscores are easily lost
             if (n && conf > (o.conf >= 80 ? o.conf + 5 : o.conf - 5)) o.n = n; }
-          r = r.filter(o => o.n).map(o => ({ n: o.n, p: o.p, on: !!o.p })); }
-        for (const x of r && r.length ? r : parse(pg.words)) { if (!x.p && crumb(x.n)) continue; const ex = rows.find(o => fold(o.n) === fold(x.n)) || (x.p && rows.find(o => o.p === x.p)); // the same power to the last digit = the same player
+          r = r.filter(o => o.n && !uiText(o.n)).map(o => ({ n: o.n, p: o.p, on: !!o.p })); }
+        for (const x of r && r.length ? r : parse(pg.words)) { if (uiText(x.n) || !x.p && crumb(x.n)) continue; const ex = rows.find(o => fold(o.n) === fold(x.n)) || (x.p && rows.find(o => o.p === x.p)); // the same power to the last digit = the same player
           if (ex) { if (!ex.p) ex.n = x.n; ex.p = ex.p || x.p; ex.on = ex.on || x.on; } else rows.push(x); } }
     } finally { worker.terminate(); }
     // a name cut off at the edge of one picture is usually complete in another
