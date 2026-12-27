@@ -3592,7 +3592,7 @@ function route(){
 // On phones the box is folded behind the 🔍 button in the header.
 const openSearch=v=>{document.querySelector(".top").classList.toggle("sopen",v);document.getElementById("qBtn").setAttribute("aria-expanded",String(v))};
 (()=>{const f=document.getElementById("qFab"),q=document.getElementById("q"),top=document.querySelector(".top"),b=document.getElementById("qBtn");
-  const tick=()=>{f.hidden=!!document.querySelector("#shfBox,#shcBox")||top.getBoundingClientRect().bottom>0};addEventListener("scroll",tick,{passive:true});
+  const tick=()=>{f.hidden=!!document.querySelector("section.on #shfBox,section.on #shcBox")||top.getBoundingClientRect().bottom>0};addEventListener("scroll",tick,{passive:true});
   b.addEventListener("click",()=>{const v=!top.classList.contains("sopen");openSearch(v);if(v)q.focus()});
   f.addEventListener("click",()=>{openSearch(true);scrollTo({top:0,behavior:"smooth"});q.focus({preventScroll:true})})})();
 window.addEventListener("hashchange",()=>{openSearch(false);document.getElementById("q").value="";route();gcCount();window.scrollTo(0,0)});

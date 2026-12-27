@@ -21,10 +21,10 @@
     if (m) return num(m[1]) / 1e6;
     m = new RegExp("(?:^|[^\\d.,\\w])(" + suffixed + ")(?![\\w])", "i").exec(" " + t);
     if (m) { const u = m[1].slice(-1).toUpperCase(), n = +m[1].slice(0, -1).trim().replace(",", "."); return n * (u === "B" ? 1000 : u === "K" ? 0.001 : 1); }
-    m = new RegExp("(?:^|[^\\d\\p{L}])(" + plain + ")(?![\\d\\p{L}])", "u").exec(" " + t);
+    m = new RegExp("(?:^|[^\\d\\p{L}_])(" + plain + ")(?![\\d\\p{L}_])", "u").exec(" " + t);
     return m ? +m[1] / 1e6 : null;
   }
-  const noPower = t => norm(t).replace(new RegExp(grouped, "g"), " ").replace(new RegExp("(^|[^\\p{L}\\p{N}_])" + suffixed + "(?![\\w])", "giu"), "$1 ").replace(new RegExp("(^|[^\\d\\p{L}])" + plain + "(?![\\d\\p{L}])", "gu"), "$1 ");
+  const noPower = t => norm(t).replace(new RegExp(grouped, "g"), " ").replace(new RegExp("(^|[^\\p{L}\\p{N}_])" + suffixed + "(?![\\w])", "giu"), "$1 ").replace(new RegExp("(^|[^\\d\\p{L}_])" + plain + "(?![\\d\\p{L}_])", "gu"), "$1 ");
   const scrap = x => /^\d{1,4}(?:[.,]\d{3})+$/.test(x) || /^\d{6,13}$/.test(x) || power(x) !== null;
   function name(t) {
     t = noPower(t).replace(/[|\\_~=«»<>{}©®“”"•·*^]+/g, m => /^_+$/.test(m) ? m : " ").replace(/[\[(][^\])\s]{2,4}[\])]\s*/g, " ").replace(/#\d+/g, " ").replace(/\s+/g, " ").trim();
@@ -37,7 +37,7 @@
     while (w.length > 1 && /^(?:power|poder|guc|r[1-5]|online|offline)$/.test(fold(w[w.length - 1]).replace(/[^\p{L}\p{N}]/gu, ""))) w.pop();
     while (w.length > 1 && /^(?:power|poder|guc|r[1-5])$/.test(fold(w[0]).replace(/[^\p{L}\p{N}]/gu, ""))) w.shift();
     t = w.join(" ").slice(0, 30).trim();
-    return (t.match(/[\p{L}\p{N}]/gu) || []).length < 2 || crumb(t) ? "" : t;
+    return (t.match(/[\p{L}\p{N}]/gu) || []).length < 2 ? "" : t;
   }
   // Two-letter OCR crumbs ("fa", "Po") are not players unless a power number was read with them.
   const crumb = n => (n.match(/\p{L}/gu) || []).length < 3 && !/\d/.test(n);
@@ -50,8 +50,9 @@
   function joinNum(words) {
     const out = [], digits = s => s.replace(/\D/g, ""), numeric = s => /^[\d.,\s]+$/.test(s) && /\d/.test(s);
     for (const w of words.slice().sort((a, b) => a.x0 - b.x0)) {
-      const h = w.y1 - w.y0, prev = out.length ? out[out.length - 1] : null;
-      const near = prev && numeric(prev.text) && numeric(w.text) && Math.abs(prev.y1 - w.y1) < h * .5 && w.x0 - prev.x1 > -h * .3 && w.x0 - prev.x1 < h * 1.2;
+      const h = w.y1 - w.y0;
+      const prev = numeric(w.text) ? out.filter(o => numeric(o.text) && Math.abs(o.y1 - w.y1) < h * .5 && w.x0 - o.x1 > -h * .3 && w.x0 - o.x1 < h * 1.2).sort((a, b) => b.x1 - a.x1)[0] : null;
+      const near = !!prev;
       const da = near ? digits(prev.text) : "", db = near ? digits(w.text) : "", merged = da + db;
       // Keep joining thousands groups even while the running number is still short ("88" + "145").
       if (near && merged.length <= 13 && (db.length === 3 || (da.length >= 4 && db.length >= 2 && db.length <= 3) || /[.,]/.test(prev.text + w.text) && merged.length >= 6)) {
@@ -109,8 +110,8 @@
     for (const p of P) { let best = null, bd = 1e9;
       for (const n of N) { if (n.p) continue; const h = Math.max(n.h, p.h), dy = p.cy - n.cy, over = Math.min(n.x1, p.x1) - Math.max(n.x0, p.x0);
         let d = 1e9;
-        if (Math.abs(dy) < h * 1.8 && p.x0 >= n.x1 - h) d = Math.abs(dy) / h + (p.x0 - n.x1) / h * .01; // same row, to the right, even if the digits sit a little lower
-        else if (dy > 0 && dy < h * 3.2 && (over > 0 || Math.abs(p.x0 - n.x0) < h * 3)) d = dy / h * 2; // just below the name
+        if (dy > 0 && dy < h * 3.2 && (over > 0 || Math.abs(p.x0 - n.x0) < h * 3)) d = dy / h; // just below the name
+        else if (Math.abs(dy) < h * 1.8 && p.x0 >= n.x1 - h) d = 10 + Math.abs(dy) / h + (p.x0 - n.x1) / h * .01; // same row, to the right, nearest name first
         if (d < bd) { bd = d; best = n; } }
       if (best) best.p = p.p; }
     const any = N.some(n => n.p), out = [];

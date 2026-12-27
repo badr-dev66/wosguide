@@ -153,9 +153,15 @@ test("member-list OCR power formats, including missing separators and M/K suffix
 });
 
 test("OCR crumbs and leftover power digits are dropped, real names stay", () => {
-  for (const t of ["fa", "Po", "12412003", "156 700 441", "2,001", "45.3m", "850K"]) assert.equal(S.name(t), "", t);
+  for (const t of ["12412003", "156 700 441", "2,001", "45.3m", "850K"]) assert.equal(S.name(t), "", t);
+  assert.deepEqual(S.parse([word("fa", 80, 40, 110, 60), word("Po", 80, 80, 110, 100), word("Bluestreak", 80, 120, 200, 140), word("50.5M", 80, 144, 150, 158)]).map(x => x.n), ["Bluestreak"]);
   assert.equal(S.name("T9274 2,001"), "T9274");
-  for (const [t, n] of [["lord746980858", "lord746980858"], ["Bluestreak", "Bluestreak"], ["T9274", "T9274"], ["[ICE]Lady Frost", "Lady Frost"], ["Иван", "Иван"], ["xX_Hunter_Xx", "xX_Hunter_Xx"], ["LAO", "LAO"], ["Ana", "Ana"]]) assert.equal(S.name(t), n);
+  for (const [t, n] of [["lord746980858", "lord746980858"], ["Lord_123456789", "Lord_123456789"], ["Bluestreak", "Bluestreak"], ["T9274", "T9274"], ["[ICE]Lady Frost", "Lady Frost"], ["Иван", "Иван"], ["xX_Hunter_Xx", "xX_Hunter_Xx"], ["LAO", "LAO"], ["Ana", "Ana"], ["Li", "Li"], ["李明", "李明"]]) assert.equal(S.name(t), n);
+  assert.equal(S.power("Lord_123456789"), null);
+  assert.deepEqual(S.parse([word("Li", 100, 100, 130, 120), word("50.5M", 100, 125, 160, 143)]).map(x => [x.n, x.p, x.on]), [["Li", 50.5, true]]);
+  assert.deepEqual(S.parse([word("Lord_123456789", 100, 100, 220, 120), word("50.5M", 100, 125, 160, 143)]).map(x => [x.n, x.p]), [["Lord_123456789", 50.5]]);
+  assert.deepEqual(S.joinNum([word("192,444", 100, 100, 170, 118), word("300,111", 100, 140, 170, 158), word("244", 176, 100, 205, 118)]).map(w => w.text), ["192,444,244", "300,111"]);
+  assert.deepEqual(S.parse([word("Ana", 100, 100, 160, 120), word("50.5M", 100, 130, 160, 148), word("Omar", 500, 90, 570, 110), word("40.2M", 500, 115, 560, 133)]).map(x => [x.n, x.p]), [["Omar", 40.2], ["Ana", 50.5]]);
   const plain = a => a.map(x => [x.n, x.p, x.on]);
   assert.deepEqual(plain(S.parse([word("Bluestreak", 80, 40, 200, 60), word("156700441", 220, 40, 310, 60), word("lord746980858", 80, 90, 230, 110), word("88 145 220", 220, 90, 320, 110), word("fa", 80, 140, 110, 160), word("Po", 80, 180, 110, 200), word("T9274 2,001", 80, 220, 200, 240), word("LAO", 80, 260, 120, 280)])),
     [["Bluestreak", 156.700441, true], ["lord746980858", 88.14522, true], ["T9274", 0, false], ["LAO", 0, false]]);
@@ -176,6 +182,10 @@ test("on a phone the search button stays off the Check the names power fields", 
   });
   assert.equal(hit, false, "search button covers a review input");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no sideways scroll");
+  await page.evaluate(() => { location.hash = "#hoy"; }); await page.waitForTimeout(200);
+  await page.evaluate(() => scrollTo(0, 1500)); await page.waitForTimeout(150);
+  assert.equal(await page.locator("#qFab").isVisible(), true, "search button returns on another tool");
+  await page.evaluate(() => { location.hash = "#foundry"; }); await page.waitForTimeout(200);
   await page.click('[data-shno="f"]');
   await page.evaluate(() => scrollTo(0, 1500)); await page.waitForTimeout(150);
   assert.equal(await page.locator("#qFab").isVisible(), true);
