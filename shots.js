@@ -8,37 +8,57 @@
     "online offline ago hour hours minute minutes min mins day days hace horas hora minutos minuto dia dias conectado desconectado once saat dakika gun cevrimici cevrimdisi confirm cancel confirmar cancelar onayla iptal select selected all seleccionar elegir sec tumu " +
     "rank ranking rango chief furnace horno firin level lv lvl nivel nv seviye sv alliance alianza ittifak name nombre isim remove add quitar ekle kaldir manage status state estado eyalet slot slots time utc fc r1 r2 r3 r4 r5 vs voted voto oy leader lider admins admin team equipo takim casual probation commander comandante komutan only the of and to in for back close ok info rules reward rewards search sort by h m s d").split(" ").map(fold));
   const num = s => +s.replace(/[.,\s]/g, "");
-  // Power in millions from "123,456,789", "123.456.789", "45.3M" or "1.2B"; null when the text is not a power number.
+  // OCR often reads М/К as Cyrillic lookalikes, and drops or swaps thousand separators.
+  const norm = t => String(t).replace(/[\u00a0\u202f\u2009]/g, " ").replace(/(\d)\s*[Мм]/g, "$1M").replace(/(\d)\s*[Кк]/g, "$1K").replace(/(\d)\s*[Вв]/g, "$1B");
+  const grouped = "\\d{1,4}(?:[.,\\s]\\s?\\d{3}){2,3}";
+  const suffixed = "\\d{1,4}(?:[.,]\\d{1,2})?\\s?[MKBmkb]";
+  const plain = "\\d{6,13}";
+  // Power in millions from "123,456,789", "123.456.789", "123 456 789", "123456789", "45.3M", "850K" or "1.2B".
+  // Unseparated digits count only when they are not glued to a name ("lord746980858").
   function power(t) {
-    let m = /(?:^|[^\d.,])(\d{1,3}(?:[.,]\s?\d{3}){2,3})(?![\d.,]*\d)/.exec(" " + t);
+    t = norm(t);
+    let m = new RegExp("(?:^|[^\\d.,])(" + grouped + ")(?![\\d.,]*\\d)").exec(" " + t);
     if (m) return num(m[1]) / 1e6;
-    m = /(?:^|[^\d.,\w])(\d{1,4}(?:[.,]\d{1,2})?)\s?([MB])(?![\w])/.exec(" " + t);
-    return m ? +m[1].replace(",", ".") * (m[2] === "B" ? 1000 : 1) : null;
+    m = new RegExp("(?:^|[^\\d.,\\w])(" + suffixed + ")(?![\\w])", "i").exec(" " + t);
+    if (m) { const u = m[1].slice(-1).toUpperCase(), n = +m[1].slice(0, -1).trim().replace(",", "."); return n * (u === "B" ? 1000 : u === "K" ? 0.001 : 1); }
+    m = new RegExp("(?:^|[^\\d\\p{L}])(" + plain + ")(?![\\d\\p{L}])", "u").exec(" " + t);
+    return m ? +m[1] / 1e6 : null;
   }
-  const noPower = t => t.replace(/\d{1,3}(?:[.,]\s?\d{3}){2,3}/g, " ").replace(/(^|\s)\d{1,4}(?:[.,]\d{1,2})?\s?[MB](?=\s|$)/g, " ");
+  const noPower = t => norm(t).replace(new RegExp(grouped, "g"), " ").replace(new RegExp("(^|[^\\p{L}\\p{N}_])" + suffixed + "(?![\\w])", "giu"), "$1 ").replace(new RegExp("(^|[^\\d\\p{L}])" + plain + "(?![\\d\\p{L}])", "gu"), "$1 ");
+  const scrap = x => /^\d{1,4}(?:[.,]\d{3})+$/.test(x) || /^\d{6,13}$/.test(x) || power(x) !== null;
   function name(t) {
     t = noPower(t).replace(/[|\\_~=«»<>{}©®“”"•·*^]+/g, m => /^_+$/.test(m) ? m : " ").replace(/[\[(][^\])\s]{2,4}[\])]\s*/g, " ").replace(/#\d+/g, " ").replace(/\s+/g, " ").trim();
     t = t.replace(/^\d{1,3}(?:[.)]\s+|\s+(?=\S{3}))/, "").replace(/^[^\p{L}\p{N}_]+|[^\p{L}\p{N}_!?.)-]+$/gu, "").replace(/^\S\s+(?=\S{3})/u, "").trim();
     // drop screen words at both ends ("Lv. 30", "R4", "Power:")
-    let w = t.split(" ").filter(Boolean);
+    let w = t.split(" ").filter(Boolean).filter(x => !scrap(x));
     const ui = x => { const f = fold(x).replace(/[^\p{L}\p{N}]/gu, ""); return !f || UI.has(f) || /^\d+\/\d+$/.test(x) || /^(?:lv|fc|nv|sv|r)?\d{1,2}$/.test(f); };
-    if (w.every(x => ui(x) || /^\d+$/.test(x))) return /^\d{5,}$/.test(t) ? t : "";
+    if (!w.length || w.every(x => ui(x) || /^\d+$/.test(x))) return "";
     const lv = w.findIndex((x, i) => i && /^(?:lv|lvl|nv|nivel|sv|seviye)[.:]?\d*$/i.test(x)); if (lv > 0) w = w.slice(0, lv);
     while (w.length > 1 && /^(?:power|poder|guc|r[1-5]|online|offline)$/.test(fold(w[w.length - 1]).replace(/[^\p{L}\p{N}]/gu, ""))) w.pop();
     while (w.length > 1 && /^(?:power|poder|guc|r[1-5])$/.test(fold(w[0]).replace(/[^\p{L}\p{N}]/gu, ""))) w.shift();
     t = w.join(" ").slice(0, 30).trim();
-    return (t.match(/[\p{L}\p{N}]/gu) || []).length < 2 ? "" : t;
+    return (t.match(/[\p{L}\p{N}]/gu) || []).length < 2 || crumb(t) ? "" : t;
   }
+  // Two-letter OCR crumbs ("fa", "Po") are not players unless a power number was read with them.
+  const crumb = n => (n.match(/\p{L}/gu) || []).length < 3 && !/\d/.test(n);
   // Avatars and buttons are "read" as very tall letters: keep only words about as tall as the usual text.
   function clean(words) {
     const w = words.filter(x => x.text.trim() && x.conf >= 25 && x.y1 > x.y0), hs = w.filter(x => x.text.length > 2 && x.conf >= 60).map(x => x.y1 - x.y0).sort((a, b) => a - b);
     const mid = hs[Math.floor(hs.length / 2)]; return mid ? w.filter(x => x.y1 - x.y0 < mid * 2) : w;
   }
-  // "192,444" "244" read as two words → "192,444,244"
+  // "192,444" "244" or "88" "145" "220" or "12412" "003" read as separate words → one power number.
   function joinNum(words) {
-    const out = [];
-    for (const w of words.slice().sort((a, b) => a.x0 - b.x0)) { const h = w.y1 - w.y0, a = /^[.,]?\d{3}(?:[.,]\d{3})?$/.test(w.text) && out.find(o => /^\d{1,3}(?:[.,]\d{3})?[.,]?$/.test(o.text) && Math.abs(o.y1 - w.y1) < h * .5 && w.x0 - o.x1 > -h * .3 && w.x0 - o.x1 < h);
-      if (a) Object.assign(a, { text: a.text.replace(/[.,]$/, "") + "," + w.text.replace(/^[.,]/, ""), x1: w.x1, y0: Math.min(a.y0, w.y0), y1: Math.max(a.y1, w.y1), conf: Math.min(a.conf, w.conf) }); else out.push({ ...w }); }
+    const out = [], digits = s => s.replace(/\D/g, ""), numeric = s => /^[\d.,\s]+$/.test(s) && /\d/.test(s);
+    for (const w of words.slice().sort((a, b) => a.x0 - b.x0)) {
+      const h = w.y1 - w.y0, prev = out.length ? out[out.length - 1] : null;
+      const near = prev && numeric(prev.text) && numeric(w.text) && Math.abs(prev.y1 - w.y1) < h * .5 && w.x0 - prev.x1 > -h * .3 && w.x0 - prev.x1 < h * 1.2;
+      const da = near ? digits(prev.text) : "", db = near ? digits(w.text) : "", merged = da + db;
+      // Keep joining thousands groups even while the running number is still short ("88" + "145").
+      if (near && merged.length <= 13 && (db.length === 3 || (da.length >= 4 && db.length >= 2 && db.length <= 3) || /[.,]/.test(prev.text + w.text) && merged.length >= 6)) {
+        const groupedJoin = /[.,\s]/.test(prev.text) || /[.,]/.test(w.text) || db.length === 3;
+        Object.assign(prev, { text: groupedJoin ? prev.text.replace(/[.,\s]$/, "") + "," + w.text.replace(/^[.,\s]/, "") : merged, x1: w.x1, y0: Math.min(prev.y0, w.y0), y1: Math.max(prev.y1, w.y1), conf: Math.min(prev.conf, w.conf) });
+      } else out.push({ ...w });
+    }
     return out;
   }
   // Two readings of one picture: b fills in what a missed, and wins where it is clearly surer.
@@ -61,7 +81,8 @@
   }
   // The name written at that place. Unlike name(), a single letter or a screen word may be part of it ("S Omar", "Team Ana").
   function tidy(t) {
-    t = t.replace(/^\W{0,2}[\[(][^\])\s]{2,4}[\])]\s*/, "").replace(/[|\\~=«»<>{}©®“”"•·*^°§¥€£$%+]+/g, " ").replace(/\s+/g, " ").trim().replace(/^\S?[)\]}]\s+/, "").replace(/^[^\p{L}\p{N}_]+|[^\p{L}\p{N}_!?.)]+$/gu, "").slice(0, 30).trim();
+    t = noPower(t).replace(/^\W{0,2}[\[(][^\])\s]{2,4}[\])]\s*/, "").replace(/[|\\~=«»<>{}©®“”"•·*^°§¥€£$%+]+/g, " ").replace(/\s+/g, " ").trim().replace(/^\S?[)\]}]\s+/, "").replace(/^[^\p{L}\p{N}_]+|[^\p{L}\p{N}_!?.)]+$/gu, "").slice(0, 30).trim();
+    t = t.split(" ").filter(x => x && !scrap(x)).join(" ").trim();
     return (t.match(/[\p{L}\p{N}]/gu) || []).length < 2 ? "" : t;
   }
   // rows of one picture when the place is known: each power with the words of its name, then names whose power is cut off (p = 0)
@@ -75,7 +96,7 @@
   }
   // words: [{text, conf, x0, y0, x1, y1}] of one picture → [{n, p, on}] from top to bottom. p = millions (0: not seen).
   function parse(words) {
-    const W = clean(words).map(w => ({ ...w, h: w.y1 - w.y0, cy: (w.y0 + w.y1) / 2 })).sort((a, b) => a.cy - b.cy);
+    const W = joinNum(clean(words)).map(w => ({ ...w, h: w.y1 - w.y0, cy: (w.y0 + w.y1) / 2 })).sort((a, b) => a.cy - b.cy);
     const rows = [];
     for (const w of W) { const r = rows.find(r => Math.abs(r.cy - w.cy) < Math.min(r.h, w.h) * .55); if (r) { r.w.push(w); r.cy = r.w.reduce((a, x) => a + x.cy, 0) / r.w.length; r.h = Math.max(r.h, w.h); } else rows.push({ cy: w.cy, h: w.h, w: [w] }); }
     // cut each row where there is a wide gap: columns, or a name with its power on the right
@@ -88,14 +109,14 @@
     for (const p of P) { let best = null, bd = 1e9;
       for (const n of N) { if (n.p) continue; const h = Math.max(n.h, p.h), dy = p.cy - n.cy, over = Math.min(n.x1, p.x1) - Math.max(n.x0, p.x0);
         let d = 1e9;
-        if (Math.abs(dy) < h * .7 && p.x0 >= n.x1 - h) d = (p.x0 - n.x1) / h; // same row, to the right
+        if (Math.abs(dy) < h * 1.8 && p.x0 >= n.x1 - h) d = Math.abs(dy) / h + (p.x0 - n.x1) / h * .01; // same row, to the right, even if the digits sit a little lower
         else if (dy > 0 && dy < h * 3.2 && (over > 0 || Math.abs(p.x0 - n.x0) < h * 3)) d = dy / h * 2; // just below the name
         if (d < bd) { bd = d; best = n; } }
       if (best) best.p = p.p; }
     const any = N.some(n => n.p), out = [];
     // In a list with power numbers, a text without one is rarely a player: keep it only when it was read well and looks like a name.
-    const like = t => (t.match(/\p{L}/gu) || []).length > 1 && (t.match(/[\p{L}\p{N}]/gu) || []).length > 2;
-    for (const n of N.sort((a, b) => a.cy - b.cy || a.x0 - b.x0)) { if (any && !n.p && !(n.sure && like(n.n))) continue; const ex = out.find(o => fold(o.n) === fold(n.n)); if (ex) { ex.p = ex.p || n.p; ex.on = ex.on || !!n.p; } else out.push({ n: n.n, p: n.p, on: any ? !!n.p : n.sure }); }
+    const like = t => { const letters = (t.match(/\p{L}/gu) || []).length, digits = (t.match(/\d/g) || []).length, alnum = (t.match(/[\p{L}\p{N}]/gu) || []).length; return letters > 1 && alnum > 2 || letters >= 1 && digits >= 3 && alnum >= 4; };
+    for (const n of N.sort((a, b) => a.cy - b.cy || a.x0 - b.x0)) { if (!n.p && crumb(n.n)) continue; if (!n.p && !(n.sure && like(n.n))) continue; const ex = out.find(o => fold(o.n) === fold(n.n)); if (ex) { ex.p = ex.p || n.p; ex.on = ex.on || !!n.p; } else out.push({ n: n.n, p: n.p, on: any ? !!n.p : n.sure }); }
     return out;
   }
   // The spelling already used in the alliance list wins over a small reading slip.
@@ -162,7 +183,7 @@
             if (o.n.includes("_") && o.n.replace(/[_\s]/g, "") === n.replace(/[_\s]/g, "")) continue; // underscores are easily lost
             if (n && conf > (o.conf >= 80 ? o.conf + 5 : o.conf - 5)) o.n = n; }
           r = r.filter(o => o.n).map(o => ({ n: o.n, p: o.p, on: !!o.p })); }
-        for (const x of r && r.length ? r : parse(pg.words)) { const ex = rows.find(o => fold(o.n) === fold(x.n)) || (x.p && rows.find(o => o.p === x.p)); // the same power to the last digit = the same player
+        for (const x of r && r.length ? r : parse(pg.words)) { if (!x.p && crumb(x.n)) continue; const ex = rows.find(o => fold(o.n) === fold(x.n)) || (x.p && rows.find(o => o.p === x.p)); // the same power to the last digit = the same player
           if (ex) { if (!ex.p) ex.n = x.n; ex.p = ex.p || x.p; ex.on = ex.on || x.on; } else rows.push(x); } }
     } finally { worker.terminate(); }
     // a name cut off at the edge of one picture is usually complete in another
