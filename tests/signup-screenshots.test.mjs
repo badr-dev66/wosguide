@@ -216,6 +216,13 @@ test("Legion Combatants Troop Power scores fill each player and ignore the heade
   assert.ok(L, "Combatants name-over-power layout");
   assert.deepEqual(S.placed(combatantWords(), L).filter(x => x.n).map(x => [x.n, x.p]), got.map(x => [x.n, x.p]));
   assert.deepEqual(S.parse([word("Bluestreak", 80, 40, 200, 60), word("156700441", 220, 40, 310, 60), word("T9274 2,001", 80, 100, 200, 120)]).map(x => [x.n, x.p]), [["Bluestreak", 156.700441], ["T9274", 0]]);
+  assert.deepEqual(S.parse([word("Snow", 80, 100, 130, 120), word("Fox", 134, 100, 170, 120), word("2", 174, 100, 186, 120), word("50.5M", 80, 125, 140, 143)]).map(x => [x.n, x.p]), [["Snow Fox 2", 50.5]]);
+  assert.deepEqual(S.parse([word("Alice", 80, 100, 140, 120), word("2,001", 80, 124, 130, 140), word("Brenda", 80, 180, 150, 200), word("2,001", 80, 204, 130, 220)]).map(x => [x.n, x.p]), [["Alice", 2001], ["Brenda", 2001]]);
+  for (const total of ["175606", "175,606", "1,175,606"]) {
+    const words = combatantWords().map(w => w.text === "75,606" ? { ...w, text: total } : w);
+    assert.deepEqual(S.parse(words).map(x => [x.n, x.p]), got.map(x => [x.n, x.p]), total);
+    assert.ok(S.layout([words]), total);
+  }
 });
 
 test("Combatants chrome and Participants only stay out of the player list, including OCR icon crumbs", () => {
@@ -231,7 +238,7 @@ test("Combatants chrome and Participants only stay out of the player list, inclu
 
 test("shots.js is loaded with a cache-busting version query", async () => {
   const html = await (await fetch(site.base)).text();
-  assert.match(html, /s\.src\s*=\s*"shots\.js\?v=[^"]+"/);
+  assert.match(html, /s\.src\s*=\s*"shots\.js\?v=3"/);
   const { page } = await openPage("#foundry");
   const pending = page.waitForRequest(r => /shots\.js/.test(r.url()), { timeout: 15000 });
   await page.setInputFiles("#shfF", [await picture([["Hunter", "255,034,118"]])]);

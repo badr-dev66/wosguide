@@ -92,7 +92,10 @@
   // In a list the name always sits at the same place above its power. From the words of several pictures (same screen size)
   // find that place: {dx, dy, h} = name's left edge and middle compared with the power's, and the height of the digits.
   const mid = a => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
-  const fullOn = words => words.some(w => fullPower(w.text) !== null);
+  const sortBar = t => /\b(?:troop|power|poder|tropas|asker|gucu|guc|total|toplam)\b/.test(fold(t));
+  const onSortBar = (words, w) => words.some(o => Math.abs((o.y0 + o.y1) / 2 - (w.y0 + w.y1) / 2) < Math.max(w.y1 - w.y0, o.y1 - o.y0) * .7 && sortBar(o.text));
+  // A Combatants header total can look like full power (175606, 1,175,606). Player rows decide the mode.
+  const fullOn = words => { const full = words.filter(w => fullPower(w.text) !== null && !onSortBar(words, w)).length, troop = words.filter(w => troopPower(w.text) !== null).length; return full > 0 && troop <= full; };
   const powerOn = (words, t) => { const f = fullPower(t); return f !== null ? f : fullOn(words) ? null : troopPower(t); };
   const powers = words => words.map(w => ({ ...w, p: powerOn(words, w.text), cy: (w.y0 + w.y1) / 2, h: w.y1 - w.y0 })).filter(w => w.p !== null && w.conf >= 40 && !/\p{L}{2}/u.test(w.text));
   function layout(pages) {
@@ -128,9 +131,8 @@
     // cut each row where there is a wide gap: columns, or a name with its power on the right
     const seg = [], badge = t => /^(?:fc)?\d{1,2}$/i.test(String(t).trim());
     for (const r of rows) { r.w.sort((a, b) => a.x0 - b.x0); let s = null;
-      for (const w of r.w) { if (s && w.x0 - s.x1 < r.h * 1.3 && !(badge(w.text) && /\p{L}/u.test(s.text))) { s.text += " " + w.text; s.x1 = Math.max(s.x1, w.x1); s.y0 = Math.min(s.y0, w.y0); s.y1 = Math.max(s.y1, w.y1); s.c.push(w.conf); } else seg.push(s = { text: w.text, x0: w.x0, x1: w.x1, y0: w.y0, y1: w.y1, c: [w.conf] }); } }
+      for (const w of r.w) { if (s && w.x0 - s.x1 < r.h * 1.3 && !(badge(w.text) && /\p{L}/u.test(s.text) && w.x0 - s.x1 > r.h * .6)) { s.text += " " + w.text; s.x1 = Math.max(s.x1, w.x1); s.y0 = Math.min(s.y0, w.y0); s.y1 = Math.max(s.y1, w.y1); s.c.push(w.conf); } else seg.push(s = { text: w.text, x0: w.x0, x1: w.x1, y0: w.y0, y1: w.y1, c: [w.conf] }); } }
     const N = [], P = [];
-    const sortBar = t => /\b(?:troop|power|poder|tropas|asker|gucu|guc|total|toplam)\b/.test(fold(t));
     for (const s of seg) { s.h = s.y1 - s.y0; s.cy = (s.y0 + s.y1) / 2; const p = pwr(s.text), n = name(s.text), c = s.c.reduce((a, b) => a + b, 0) / s.c.length;
       if (n) N.push({ ...s, n, p: p || 0, sure: c >= 50 }); if (p !== null && !n && !(troopPower(s.text) !== null && rows.some(r => Math.abs(r.cy - s.cy) < Math.min(r.h, s.h) * .7 && sortBar(r.w.map(w => w.text).join(" "))))) P.push({ ...s, p }); }
     for (const p of P) { let best = null, bd = 1e9;
@@ -210,7 +212,7 @@
             if (o.n.includes("_") && o.n.replace(/[_\s]/g, "") === n.replace(/[_\s]/g, "")) continue; // underscores are easily lost
             if (n && conf > (o.conf >= 80 ? o.conf + 5 : o.conf - 5)) o.n = n; }
           r = r.filter(o => o.n && !uiText(o.n)).map(o => ({ n: o.n, p: o.p, on: !!o.p })); }
-        for (const x of r && r.length ? r : parse(pg.words)) { if (uiText(x.n) || !x.p && crumb(x.n)) continue; const ex = rows.find(o => fold(o.n) === fold(x.n)) || (x.p && rows.find(o => o.p === x.p)); // the same power to the last digit = the same player
+        for (const x of r && r.length ? r : parse(pg.words)) { if (uiText(x.n) || !x.p && crumb(x.n)) continue; const troop = x.p >= 100 && Number.isInteger(x.p), ex = rows.find(o => fold(o.n) === fold(x.n)) || (!troop && x.p && rows.find(o => o.p === x.p)); // full power to the last digit = the same player; Combatants scores can repeat
           if (ex) { if (!ex.p) ex.n = x.n; ex.p = ex.p || x.p; ex.on = ex.on || x.on; } else rows.push(x); } }
     } finally { worker.terminate(); }
     // a name cut off at the edge of one picture is usually complete in another
