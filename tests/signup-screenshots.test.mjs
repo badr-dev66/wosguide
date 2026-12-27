@@ -236,9 +236,34 @@ test("Combatants chrome and Participants only stay out of the player list, inclu
   assert.deepEqual(S.parse([...combatantWords().filter(w => w.text !== "Q/"), word("V/", 40, 830, 60, 848)]).map(x => x.n).includes("V/ Participants only"), false);
 });
 
+test("Combatants sword-icon digits, avatar crumbs and 1-digit powers stay off the player list", () => {
+  assert.equal(S.power("41931"), 41931);
+  assert.equal(S.power("1"), null);
+  assert.equal(S.power("88"), null);
+  const sword = [
+    word("Bluestreak", 340, 100, 500, 130), word("41931", 337, 140, 500, 175),
+    word("BaronAron", 340, 200, 520, 230), word("1", 337, 240, 386, 290), word("882", 410, 250, 483, 280),
+    word("GABBY", 340, 320, 460, 350), word("43,398", 338, 360, 523, 400),
+    word("Bones", 340, 440, 460, 470), word("712831", 337, 480, 508, 520),
+    word("HëartLëss", 340, 560, 560, 590), word("542316", 340, 600, 520, 640),
+  ];
+  assert.deepEqual(S.parse(sword).map(x => [x.n, x.p]), [["Bluestreak", 1931], ["BaronAron", 882], ["GABBY", 3398], ["Bones", 2831], ["HëartLëss", 2316]]);
+  assert.deepEqual(S.joinNum([word("1", 337, 240, 386, 290), word("882", 410, 250, 483, 280)]).map(w => w.text), ["1", "882"]);
+  const crumbs = [
+    word("CAKIR X", 340, 100, 520, 130), word("ol", 305, 150, 318, 166), word("2,781", 404, 148, 506, 176),
+    word("BadWolf", 340, 220, 500, 250), word("vy", 193, 270, 279, 300), word("4,091", 403, 268, 515, 300),
+    word("JINU", 338, 340, 444, 370), word("TY", 129, 390, 317, 430), word("2,316", 404, 388, 508, 416),
+    word("OlafBahzerker", 340, 460, 620, 490), word("ow", 250, 510, 320, 545), word("42,472", 337, 505, 518, 545),
+  ];
+  const got = S.parse(crumbs);
+  assert.deepEqual(got.filter(x => x.p).map(x => [x.n, x.p]), [["CAKIR X", 2781], ["BadWolf", 4091], ["JINU", 2316], ["OlafBahzerker", 2472]]);
+  assert.equal(got.some(x => /^(ol|vy|TY|ow|yc)$/.test(x.n)), false);
+  assert.equal(S.parse([word("Bones", 340, 100, 460, 130), word("1", 340, 140, 370, 170)]).every(x => x.p !== 1), true);
+});
+
 test("shots.js is loaded with a cache-busting version query", async () => {
   const html = await (await fetch(site.base)).text();
-  assert.match(html, /s\.src\s*=\s*"shots\.js\?v=3"/);
+  assert.match(html, /s\.src\s*=\s*"shots\.js\?v=4"/);
   const { page } = await openPage("#foundry");
   const pending = page.waitForRequest(r => /shots\.js/.test(r.url()), { timeout: 15000 });
   await page.setInputFiles("#shfF", [await picture([["Hunter", "255,034,118"]])]);

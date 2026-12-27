@@ -2132,7 +2132,7 @@ function shotBox(k){const o=SHOT[k],id="sh"+k;
   ${rest.length?`<details class="shd"${!main.length||o.rows.some(x=>x.low&&x.on)?" open":""}><summary>${L([`Someone missing? Other text found (${rest.length})`,`¿Falta alguien? Otros textos leídos (${rest.length})`,`Eksik biri mi var? Okunan diğer yazılar (${rest.length})`])}</summary><div class="shl">${rest.join("")}</div></details>`:""}
   <div class="prow"><button class="btn" type="button" data-shadd="${k}">${L(["Add ticked members","Añadir los marcados","İşaretlileri ekle"])}</button><button class="btn sec" type="button" data-shrow="${k}">${L(["Add a name","Añadir un nombre","İsim ekle"])}</button><button class="btn sec" type="button" data-shno="${k}">${L(["Cancel","Cancelar","İptal"])}</button></div></div>`}}
 let shotJs=null;
-const shotLoad=()=>shotJs||(shotJs=new Promise((ok,no)=>{const s=document.createElement("script");s.src="shots.js?v=3";s.onload=ok;s.onerror=()=>{s.remove();shotJs=null;no()};document.head.append(s)}));
+const shotLoad=()=>shotJs||(shotJs=new Promise((ok,no)=>{const s=document.createElement("script");s.src="shots.js?v=4";s.onload=ok;s.onerror=()=>{s.remove();shotJs=null;no()};document.head.append(s)}));
 async function shotRead(k,files){const all=files.length;files=files.slice(0,10);
   const old=SHOT[k]&&SHOT[k].rows||[],leg=SHOT[k]?SHOT[k].leg:2,o=SHOT[k]={busy:true,leg,msg:L(["Getting the reader ready…","Preparando el lector…","Okuyucu hazırlanıyor…"])};shotDraw(k);
   const say=t=>{o.msg=t;const e=document.getElementById("sh"+k+"Msg");if(e&&e.textContent!==t)e.textContent=t};
