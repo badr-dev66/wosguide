@@ -43,6 +43,7 @@ test("power is matched to its own player in one column, in two columns and on th
     [["Ana", 50.5, true], ["Omar", 40.2, true], ["Tips", 0, false]]);
   assert.deepEqual(plain(S.parse([word("Ana", 100, 100, 160, 120), word("Omar", 500, 101, 570, 121), word("50.5M", 100, 125, 160, 143), word("40.2M", 500, 126, 560, 144)])), [["Ana", 50.5, true], ["Omar", 40.2, true]]);
   assert.deepEqual(plain(S.parse([word("Ana", 100, 100, 160, 120), word("50,500,000", 600, 100, 700, 120), word("Omar", 100, 160, 170, 180), word("40,200,000", 600, 160, 700, 180)])), [["Ana", 50.5, true], ["Omar", 40.2, true]]);
+  assert.deepEqual(plain(S.parse([word("T9274", 80, 100, 150, 118), word("2001334118", 300, 112, 390, 128), word("Bluestreak", 80, 160, 190, 178), word("156700441", 300, 172, 390, 188)])), [["T9274", 2001.334118, true], ["Bluestreak", 156.700441, true]]);
 });
 
 test("stray text in a list with power numbers is dropped, or kept apart from the players", async () => {
@@ -129,4 +130,64 @@ test("a broken picture, an empty one and a missing reader each give a clear mess
 test("the reader is not downloaded until a picture is chosen", async () => {
   const { page } = await openPage("#foundry"), got = await page.evaluate(() => performance.getEntriesByType("resource").map(r => r.name).filter(n => /shots\.js|vendor\/ocr/.test(n)));
   assert.deepEqual(got, []);
+});
+
+test("member-list OCR power formats, including missing separators and M/K suffixes, become millions", () => {
+  assert.equal(S.power("123,456,789"), 123.456789);
+  assert.equal(S.power("123.456.789"), 123.456789);
+  assert.equal(S.power("123 456 789"), 123.456789);
+  assert.equal(S.power("123456789"), 123.456789);
+  assert.equal(S.power("1,130,444,201"), 1130.444201);
+  assert.equal(S.power("1130 444 201"), 1130.444201);
+  assert.equal(S.power("45.3M"), 45.3);
+  assert.equal(S.power("45.3m"), 45.3);
+  assert.equal(S.power("45.3 М"), 45.3);
+  assert.equal(S.power("687M"), 687);
+  assert.equal(S.power("850K"), 0.85);
+  assert.equal(S.power("1.2B"), 1200);
+  assert.equal(S.power("2B"), 2000);
+  assert.equal(S.power("lord746980858"), null);
+  assert.equal(S.power("T9274"), null);
+  assert.equal(S.power("2,001"), null);
+  assert.equal(S.power("Snow Fox 2"), null);
+});
+
+test("OCR crumbs and leftover power digits are dropped, real names stay", () => {
+  for (const t of ["12412003", "156 700 441", "2,001", "45.3m", "850K"]) assert.equal(S.name(t), "", t);
+  assert.deepEqual(S.parse([word("fa", 80, 40, 110, 60), word("Po", 80, 80, 110, 100), word("Bluestreak", 80, 120, 200, 140), word("50.5M", 80, 144, 150, 158)]).map(x => x.n), ["Bluestreak"]);
+  assert.equal(S.name("T9274 2,001"), "T9274");
+  for (const [t, n] of [["lord746980858", "lord746980858"], ["Lord_123456789", "Lord_123456789"], ["Bluestreak", "Bluestreak"], ["T9274", "T9274"], ["[ICE]Lady Frost", "Lady Frost"], ["Иван", "Иван"], ["xX_Hunter_Xx", "xX_Hunter_Xx"], ["LAO", "LAO"], ["Ana", "Ana"], ["Li", "Li"], ["李明", "李明"]]) assert.equal(S.name(t), n);
+  assert.equal(S.power("Lord_123456789"), null);
+  assert.deepEqual(S.parse([word("Li", 100, 100, 130, 120), word("50.5M", 100, 125, 160, 143)]).map(x => [x.n, x.p, x.on]), [["Li", 50.5, true]]);
+  assert.deepEqual(S.parse([word("Lord_123456789", 100, 100, 220, 120), word("50.5M", 100, 125, 160, 143)]).map(x => [x.n, x.p]), [["Lord_123456789", 50.5]]);
+  assert.deepEqual(S.joinNum([word("192,444", 100, 100, 170, 118), word("300,111", 100, 140, 170, 158), word("244", 176, 100, 205, 118)]).map(w => w.text), ["192,444,244", "300,111"]);
+  assert.deepEqual(S.parse([word("Ana", 100, 100, 160, 120), word("50.5M", 100, 130, 160, 148), word("Omar", 500, 90, 570, 110), word("40.2M", 500, 115, 560, 133)]).map(x => [x.n, x.p]), [["Omar", 40.2], ["Ana", 50.5]]);
+  const plain = a => a.map(x => [x.n, x.p, x.on]);
+  assert.deepEqual(plain(S.parse([word("Bluestreak", 80, 40, 200, 60), word("156700441", 220, 40, 310, 60), word("lord746980858", 80, 90, 230, 110), word("88 145 220", 220, 90, 320, 110), word("fa", 80, 140, 110, 160), word("Po", 80, 180, 110, 200), word("T9274 2,001", 80, 220, 200, 240), word("LAO", 80, 260, 120, 280)])),
+    [["Bluestreak", 156.700441, true], ["lord746980858", 88.14522, true], ["T9274", 0, false], ["LAO", 0, false]]);
+  assert.deepEqual(S.joinNum([word("88", 100, 100, 120, 118), word("145", 124, 100, 150, 118), word("220", 154, 100, 180, 118)]).map(w => w.text), ["88,145,220"]);
+  assert.deepEqual(S.parse([word("IceKing", 80, 40, 160, 60), word("345.6m", 80, 64, 150, 78), word("Blizzard", 80, 100, 170, 120), word("1.13B", 80, 124, 140, 138), word("Hunter", 80, 160, 150, 180), word("850K", 80, 184, 130, 198)]).map(x => [x.n, x.p]),
+    [["IceKing", 345.6], ["Blizzard", 1130], ["Hunter", 0.85]]);
+});
+
+test("on a phone the search button stays off the Check the names power fields", async () => {
+  const { page, errors } = await openPage("#foundry");
+  await page.setInputFiles("#shfF", [await picture([["Bluestreak", "156,700,441"], ["lord746980858", "88,145,220"], ["IceKing", "345,612,900"], ["Hunter", "84,699,894"]])]);
+  await page.waitForSelector("#shfBox", { timeout: 60000 });
+  await page.evaluate(() => scrollTo(0, 1500)); await page.waitForTimeout(150);
+  assert.equal(await page.locator("#qFab").isVisible(), false);
+  const hit = await page.evaluate(() => {
+    const fab = document.getElementById("qFab").getBoundingClientRect();
+    return [...document.querySelectorAll("#shfBox input")].some(el => { const r = el.getBoundingClientRect(); return !(r.right < fab.left || r.left > fab.right || r.bottom < fab.top || r.top > fab.bottom); });
+  });
+  assert.equal(hit, false, "search button covers a review input");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no sideways scroll");
+  await page.evaluate(() => { location.hash = "#hoy"; }); await page.waitForTimeout(200);
+  await page.evaluate(() => scrollTo(0, 1500)); await page.waitForTimeout(150);
+  assert.equal(await page.locator("#qFab").isVisible(), true, "search button returns on another tool");
+  await page.evaluate(() => { location.hash = "#foundry"; }); await page.waitForTimeout(200);
+  await page.click('[data-shno="f"]');
+  await page.evaluate(() => scrollTo(0, 1500)); await page.waitForTimeout(150);
+  assert.equal(await page.locator("#qFab").isVisible(), true);
+  assert.deepEqual(errors, []);
 });

@@ -2117,7 +2117,7 @@ function ccText(){const c=CCG(),gs=ccGroups();return [L(["🏜️ CANYON CLASH P
 /* ---------- Sign-ups from screenshots (Foundry f, Canyon c) ---------- */
 // shots.js reads the pictures on this device. The leader checks the names, then they go into the same list as the codes.
 const SHOT={f:null,c:null};
-const shotList=k=>k==="f"?"fs":"cs",shotDraw=k=>k==="f"?rFoundry():rCanyon();
+const shotList=k=>k==="f"?"fs":"cs",shotDraw=k=>{k==="f"?rFoundry():rCanyon();dispatchEvent(new Event("scroll"))};
 function shotBox(k){const o=SHOT[k],id="sh"+k;
   const head=`<li>${L(["Or add members from screenshots of the in-game list.","O añade miembros con capturas de la lista del juego.","Ya da oyundaki listenin ekran görüntülerinden üye ekle."])} <label class="btn sec shup">📷 ${L(["Upload screenshots","Subir capturas","Ekran görüntüsü yükle"])}<input class="shf" type="file" id="${id}F" data-shf="${k}" accept="image/*" multiple${o&&o.busy?" disabled":""}></label></li>`;
   if(!o)return {head,body:`<p class="note" id="${id}Msg" aria-live="polite">${L(["You can pick several at once. They're read on your phone and never uploaded. The first time downloads about 6 MB.","Puedes elegir varias a la vez. Se leen en tu móvil y nunca se suben a internet. La primera vez descarga unos 6 MB.","Birden fazla seçebilirsin. Telefonunda okunur, internete yüklenmez. İlk seferde yaklaşık 6 MB indirilir."])}</p>`};
@@ -3583,7 +3583,7 @@ function route(){
   document.getElementById("grps").innerHTML=GRP.map(([g,ic,n,sn])=>{const f=document.querySelector(`.tabs a[data-g="${g}"]`).dataset.v;return `<a href="#${g===cg?navView:f}" aria-current="${g===cg}" aria-label="${esc(L(n))}"><i aria-hidden="true">${ic}</i><span class="gl">${L(n)}</span><span class="gs" aria-hidden="true">${sn[lang==="tr"?2:lang==="es"?1:0]??sn[0]}</span></a>`}).join("");
   document.querySelector('.tabs a[aria-current="page"]')?.scrollIntoView({block:"nearest",inline:"nearest"});
   document.documentElement.classList.add("rdy"); // before drawing, so an error on one page never hides the whole site
-  rStatic();rSearchLang();rSum();RENDER[v]();
+  rStatic();rSearchLang();rSum();RENDER[v]();dispatchEvent(new Event("scroll"));
   // Google shows this title, so Home keeps the full one from <head>
   document.title=v==="home"?L(["WOS Guide: free Whiteout Survival planner, gift codes and guides","WOS Guide: planificador gratis de Whiteout Survival, códigos y guías","WOS Guide: ücretsiz Whiteout Survival planlayıcı, kodlar ve rehberler"]):document.querySelector(`.tabs a[data-v="${v}"]`).textContent+" | WOS Guide";
   if(goalJump){goalJump=false;requestAnimationFrame(()=>document.getElementById("goalBox").scrollIntoView({block:"start"}))}
@@ -3597,7 +3597,7 @@ function route(){
 // On phones the box is folded behind the 🔍 button in the header.
 const openSearch=v=>{document.querySelector(".top").classList.toggle("sopen",v);document.getElementById("qBtn").setAttribute("aria-expanded",String(v))};
 (()=>{const f=document.getElementById("qFab"),q=document.getElementById("q"),top=document.querySelector(".top"),b=document.getElementById("qBtn");
-  const tick=()=>{f.hidden=top.getBoundingClientRect().bottom>0};addEventListener("scroll",tick,{passive:true});
+  const tick=()=>{f.hidden=!!document.querySelector("section.on #shfBox,section.on #shcBox")||top.getBoundingClientRect().bottom>0};addEventListener("scroll",tick,{passive:true});
   b.addEventListener("click",()=>{const v=!top.classList.contains("sopen");openSearch(v);if(v)q.focus()});
   f.addEventListener("click",()=>{openSearch(true);scrollTo({top:0,behavior:"smooth"});q.focus({preventScroll:true})})})();
 window.addEventListener("hashchange",()=>{openSearch(false);document.getElementById("q").value="";route();gcCount();window.scrollTo(0,0)});
