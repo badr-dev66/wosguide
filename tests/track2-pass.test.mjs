@@ -321,9 +321,34 @@ async function openPage(path, { api, lang } = {}) {
   return { page, ctx, errors, cons };
 }
 
+test("default API base points at the live Pass Worker", async () => {
+  const { page, ctx, errors } = await openPage("#rally");
+  await page.waitForSelector("#passBox");
+  assert.equal(await page.locator('meta[name="wos-api-base"]').getAttribute("content"), "https://wosguide-pass.badrboutrika.workers.dev");
+  assert.equal(await page.locator("#passBuy").isDisabled(), false);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test("unconfigured API base: rally and foundry stay usable with no network or console errors", async () => {
   const hits = [];
-  const { page, ctx, errors, cons } = await openPage("#rally");
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  await ctx.route(u => !u.href.startsWith(site.base), r => r.abort());
+  await ctx.route(u => {
+    if (!u.href.startsWith(site.base)) return false;
+    return u.pathname === "/" || u.pathname === "/index.html";
+  }, async route => {
+    const res = await route.fetch();
+    const body = (await res.text()).replace('content="https://wosguide-pass.badrboutrika.workers.dev"', 'content=""');
+    await route.fulfill({ response: res, body });
+  });
+  const page = await ctx.newPage();
+  const errors = [], cons = [];
+  page.on("pageerror", e => errors.push(e.message));
+  page.on("console", m => { if (m.type() === "error") cons.push(m.text()); });
+  await page.addInitScript(() => localStorage.setItem("wosguia.snow", "0"));
+  await page.goto(site.base + "#rally");
+  await page.waitForSelector("html.rdy");
   page.on("request", r => { if (!r.url().startsWith(site.base) && !r.url().startsWith("data:")) hits.push(r.url()); });
   await page.goto(site.base + "#rally");
   await page.waitForSelector("#passBox");
