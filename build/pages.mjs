@@ -32,9 +32,9 @@ const dur = (s, l) => { const d = Math.floor(s / 86400), h = Math.floor(s % 8640
 
 /* ---- shared words ---- */
 const W = {
-  en: { open: "Open in WOS Guide", more: "More tools", home: "Home", codes: "Gift codes", total: "Total", foot: "Made by Badr. © 2026 Badr, all rights reserved. Fan-made site, not affiliated with Century Games.", langs: "Language" },
-  es: { open: "Abrir en WOS Guide", more: "Más herramientas", home: "Inicio", codes: "Códigos de regalo", total: "Total", foot: "Hecho por Badr. © 2026 Badr, todos los derechos reservados. Web de fans, sin relación con Century Games.", langs: "Idioma" },
-  tr: { open: "WOS Guide'da aç", more: "Diğer araçlar", home: "Ana sayfa", codes: "Hediye kodları", total: "Toplam", foot: "Badr tarafından yapıldı. © 2026 Badr, tüm hakları saklıdır. Hayran yapımı site, Century Games ile bağlantılı değildir.", langs: "Dil" },
+  en: { open: "Open in WOS Guide", more: "More tools", home: "Home", codes: "Gift codes", total: "Total", foot: "Made by Badr. © 2026 Badr, all rights reserved. Fan-made site, not affiliated with Century Games.", langs: "Language", support: "Support WOS Guide" },
+  es: { open: "Abrir en WOS Guide", more: "Más herramientas", home: "Inicio", codes: "Códigos de regalo", total: "Total", foot: "Hecho por Badr. © 2026 Badr, todos los derechos reservados. Web de fans, sin relación con Century Games.", langs: "Idioma", support: "Apoyar WOS Guide" },
+  tr: { open: "WOS Guide'da aç", more: "Diğer araçlar", home: "Ana sayfa", codes: "Hediye kodları", total: "Toplam", foot: "Badr tarafından yapıldı. © 2026 Badr, tüm hakları saklıdır. Hayran yapımı site, Century Games ile bağlantılı değildir.", langs: "Dil", support: "WOS Guide'ı destekle" },
 };
 const NAME = {
   "svs-calculator": { en: "SvS points calculator", es: "Calculadora de puntos de SvS", tr: "SvS puan hesaplayıcı" },
@@ -82,7 +82,8 @@ label span{display:block;font-size:14px;font-weight:600;margin-bottom:3px}
 .out b{font-size:24px;line-height:1.2;display:block}.out p{margin:0}
 ul{margin:0;padding-left:20px}li{margin:5px 0}
 .win{color:var(--good);font-weight:700}.loss{color:var(--bad);font-weight:700}
-footer{color:var(--mute);font-size:13px;padding-bottom:30px}`;
+footer{color:var(--mute);font-size:13px;padding-bottom:30px}
+footer p{margin:0 0 8px}footer a{color:var(--fire);font-weight:600}`;
 
 /* ---- number format for the small scripts in the pages ---- */
 const JS_NUM = l => `const N=n=>String(Math.round(n)).replace(/\\B(?=(\\d{3})+$)/g,"${l === "en" ? "," : "."}");const Q=v=>{v=+v;return v>0&&v<1e9?v:0};`;
@@ -133,7 +134,7 @@ ${CSS}
 ${body}
 ${tool ? `<div class="card"><h2>${w.more}</h2><ul>${more}<li><a href="/codes/">${w.codes}</a></li></ul></div>` : ""}
 </main>
-<footer class="w">${w.foot}</footer>
+<footer class="w"><p><a href="https://ko-fi.com/wosguide" target="_blank" rel="noopener noreferrer">${w.support}</a></p>${w.foot}</footer>
 ${script ? `<script>\n${script}\n</script>\n` : ""}</body>
 </html>
 `;
