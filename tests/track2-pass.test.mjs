@@ -673,3 +673,74 @@ test("fix 9: production Worker fails closed when WOS_KV is missing", async () =>
   assert.equal(res.status, 500);
   assert.deepEqual(await res.json(), { error: "Storage binding WOS_KV is not configured" });
 });
+
+test("legacy roster rid is persisted and cloud credentials survive reload", async () => {
+  const live = appWith({ env: { ALLOWED_ORIGINS: new URL(site.base).origin } });
+  const { server, api } = await serveApp(live);
+  const key = await issuePass(live.app, "cs_test_legacy_rid");
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  await ctx.route(u => !(u.href.startsWith(site.base) || u.href.startsWith(api)), r => r.abort());
+  await ctx.addInitScript(base => { window.WOS_API_BASE = base; }, api);
+  await ctx.addInitScript(() => {
+    localStorage.setItem("wosguia.snow", "0");
+    if (!localStorage.getItem("wosguia.rosters")) {
+      localStorage.setItem("wosguia.rosters", JSON.stringify({
+        cur: 0,
+        list: [{ name: "Legacy", mode: "atk", leaders: "Kai", march: 2, mem: [{ n: "Ana", h: ["Jessie"] }] }]
+      }));
+    }
+  });
+  const page = await ctx.newPage();
+  try {
+    await page.goto(site.base + "#rally");
+    await page.waitForSelector("html.rdy");
+    const loaded = await page.evaluate(() => JSON.parse(localStorage.getItem("wosguia.rosters")));
+    assert.ok(loaded.list[0].rid, "migrated rid persisted on load");
+    await page.fill("#passKey", key);
+    await page.click("#passVerify");
+    await page.waitForFunction(() => /Pass active/.test(document.getElementById("passMsg").textContent));
+    await page.click("#cloudSave");
+    await page.waitForFunction(() => /saved/i.test(document.getElementById("cloudMsg").textContent));
+    await page.goto(site.base + "#foundry");
+    await page.fill("#discordUrl", HOOK);
+    await page.click("#discordSave");
+    await page.waitForFunction(() => /Webhook saved/.test(document.getElementById("discordMsg").textContent));
+    const before = await page.evaluate(() => {
+      const rosters = JSON.parse(localStorage.getItem("wosguia.rosters"));
+      const clouds = JSON.parse(localStorage.getItem("wosguia.cloud"));
+      return { rid: rosters.list[0].rid, cloud: clouds[rosters.list[0].rid] };
+    });
+    assert.ok(before.rid);
+    assert.ok(before.cloud.id);
+    assert.ok(before.cloud.editToken);
+    assert.equal(before.cloud.hasDiscord, true);
+    await page.goto(site.base + "#rally");
+    await page.waitForSelector("html.rdy");
+    const after = await page.evaluate(() => {
+      const rosters = JSON.parse(localStorage.getItem("wosguia.rosters"));
+      const clouds = JSON.parse(localStorage.getItem("wosguia.cloud"));
+      return { rid: rosters.list[0].rid, cloud: clouds[rosters.list[0].rid] };
+    });
+    assert.equal(after.rid, before.rid);
+    assert.equal(after.cloud.id, before.cloud.id);
+    assert.equal(after.cloud.editToken, before.cloud.editToken);
+    assert.equal(after.cloud.hasDiscord, true);
+  } finally {
+    await ctx.close();
+    server.close();
+  }
+});
+
+test("pass_session polling stops after the max attempt window", async () => {
+  const live = appWith({ env: { ALLOWED_ORIGINS: new URL(site.base).origin } });
+  const { server, api } = await serveApp(live);
+  const pageCtx = await openPage("?pass_session=cs_test_poll_timeout#rally", { api });
+  try {
+    await pageCtx.page.waitForFunction(() => /timed out/i.test(document.getElementById("passMsg").textContent || ""), null, { timeout: 15000 });
+    assert.match(await pageCtx.page.locator("#passMsg").textContent(), /Refresh this page to try again/);
+    assert.equal(/Activating Pass/.test(await pageCtx.page.locator("#passMsg").textContent()), false);
+  } finally {
+    await pageCtx.ctx.close();
+    server.close();
+  }
+});
