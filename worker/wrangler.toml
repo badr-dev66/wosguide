@@ -1,0 +1,16 @@
+name = "wosguide-pass"
+main = "src/index.js"
+compatibility_date = "2024-12-01"
+workers_dev = true
+
+# Create the namespace first (see README.md), then paste the ids here.
+# Do not commit real secrets. Use `wrangler secret put` for keys.
+[[kv_namespaces]]
+binding = "WOS_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+preview_id = "REPLACE_WITH_KV_PREVIEW_NAMESPACE_ID"
+
+[vars]
+ALLOWED_ORIGINS = "https://wosguide.org"
+PUBLIC_SITE = "https://wosguide.org"
+PASS_AMOUNT_CENTS = "1500"
