@@ -27,7 +27,7 @@ test("built pages are up to date (run: node build/pages.mjs)", () => {
 });
 
 test("every page has its own title, description, canonical, and one h1", () => {
-  assert.equal(new Set(urls).size, 20);
+  assert.equal(new Set(urls).size, 23);
   const titles = new Set(), descs = new Set();
   for (const u of urls) {
     const s = read(fileOf(u)), title = /<title>([^<]+)</.exec(s)[1], desc = /name="description" content="([^"]+)"/.exec(s)?.[1];
@@ -54,7 +54,7 @@ test("the home page keeps its full title and links to the real pages", async () 
   const { page, ctx } = await open("");
   await page.waitForSelector("html.rdy");
   assert.equal(await page.title(), /<title>([^<]+)</.exec(read("index.html"))[1]);
-  for (const h of ["/codes/", "/svs-calculator/", "/svs-history/", "/hero-calculator/", "/upgrade-costs/", "/bear-hunt/"]) assert.equal(await page.locator(`#pgLine a[href="${h}"]`).count(), 1, h);
+  for (const h of ["/codes/", "/svs-calculator/", "/svs-history/", "/hero-calculator/", "/upgrade-costs/", "/bear-hunt/", "/foundry-planner/"]) assert.equal(await page.locator(`#pgLine a[href="${h}"]`).count(), 1, h);
   await page.click('[data-lang="es"]');
   assert.match(await page.title(), /planificador gratis/);
   assert.equal(await page.locator('#pgLine a[href="/es/svs-calculator/"]').count(), 1);
@@ -179,6 +179,50 @@ test("Bear Hunt page splits troops by hand-checked numbers and the same way as t
   const nums = s => (s.match(/\d[\d,]{3,}/g) || []).map(x => +x.replace(/,/g, "")).filter(Boolean);
   assert.deepEqual((await page.locator("#bOut .brow").allInnerTexts()).map(nums), rows.map(nums));
   assert.deepEqual(errors, []); await ctx.close();
+});
+
+test("Foundry planner pages are indexable in every language", async () => {
+  const built = Object.fromEntries(build());
+  for (const [path, lang, canon, cta] of [
+    ["foundry-planner/", "en", "https://wosguide.org/foundry-planner/", "/?lang=en#foundry"],
+    ["es/foundry-planner/", "es", "https://wosguide.org/es/foundry-planner/", "/?lang=es#foundry"],
+    ["tr/foundry-planner/", "tr", "https://wosguide.org/tr/foundry-planner/", "/?lang=tr#foundry"],
+  ]) {
+    const file = path + "index.html", html = read(file);
+    assert.equal(html, built[file], file + " is stale");
+    assert.ok(html.includes(`<link rel="canonical" href="${canon}">`), path + " canonical");
+    for (const [l, href] of [["en", "https://wosguide.org/foundry-planner/"], ["es", "https://wosguide.org/es/foundry-planner/"], ["tr", "https://wosguide.org/tr/foundry-planner/"], ["x-default", "https://wosguide.org/foundry-planner/"]])
+      assert.ok(html.includes(`hreflang="${l}" href="${href}"`), `${path} hreflang ${l}`);
+    assert.ok(urls.includes(canon), path + " sitemap");
+    assert.ok(html.includes(`href="${cta}"`), path + " CTA");
+    const { page, errors, ctx } = await open(path);
+    assert.equal(await page.evaluate(() => document.documentElement.lang), lang);
+    assert.equal((await page.goto(base + path)).status(), 200);
+    assert.equal(await page.locator(`a.cta[href="${cta}"]`).count(), 1, path + " CTA");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path + " width");
+    await page.click(`a.cta[href="${cta}"]`);
+    await page.waitForSelector("html.rdy");
+    assert.equal(await page.evaluate(() => location.hash), "#foundry");
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test("gift-codes is a noindex alias of /codes/ and stays out of the sitemap", async () => {
+  const html = read("gift-codes/index.html");
+  assert.ok(html.includes('<link rel="canonical" href="https://wosguide.org/codes/">'));
+  assert.ok(html.includes('<meta name="robots" content="noindex, follow">'));
+  assert.ok(html.includes('<meta http-equiv="refresh" content="0; url=/codes/">'));
+  assert.ok(html.includes('<a href="/codes/">Go to Whiteout Survival Gift Codes</a>'));
+  assert.ok(!urls.some(u => u.includes("/gift-codes")));
+  const { server, base } = await startSite();
+  try {
+    const res = await fetch(base + "gift-codes/");
+    assert.equal(res.status, 200);
+    const body = await res.text();
+    assert.ok(body.includes('href="https://wosguide.org/codes/"'));
+    assert.ok(body.includes("url=/codes/"));
+  } finally { server.close(); }
 });
 
 test("every hero note has a Turkish version", () => {
