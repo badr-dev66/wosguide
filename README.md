@@ -18,6 +18,7 @@ The website [wosguide.org](https://wosguide.org), a fan-made Whiteout Survival p
 | `data/` | Game data for the calculators and the SvS history |
 | `sw.js` | Makes the site open offline |
 | `tests/` | Browser tests |
+| `worker/` | Founding Alliance Pass Worker (Stripe, KV, cloud rosters, Discord). Not deployed from this repo change |
 
 ## Updating gift codes
 
