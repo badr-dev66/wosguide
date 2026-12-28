@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { chromium, startSite } from "./helpers.mjs";
-import { createApp, memoryKV, hmacSha256Hex, parseDiscordWebhook } from "../worker/src/index.js";
+import worker, { createApp, memoryKV, hmacSha256Hex, parseDiscordWebhook } from "../worker/src/index.js";
+import { sanitizeRoster } from "../worker/src/validate.js";
 
 const SECRET = "whsec_test_secret_value";
 const STRIPE_KEY = "sk_test_do_not_leak";
@@ -58,16 +59,28 @@ async function jsonOf(res) {
   return { status: res.status, data, text, headers: res.headers };
 }
 
-async function issuePass(app, sessionId = "cs_test_paid_session") {
-  const payload = JSON.stringify({
-    type: "checkout.session.completed",
-    data: { object: { id: sessionId, payment_status: "paid" } }
-  });
-  const res = await app.handle(new Request("https://worker.test/api/stripe/webhook", {
+function paidSession(sessionId, extra = {}) {
+  return {
+    id: sessionId,
+    payment_status: "paid",
+    mode: "payment",
+    currency: "eur",
+    amount_total: 1500,
+    ...extra
+  };
+}
+
+async function postWebhook(app, object) {
+  const payload = JSON.stringify({ type: "checkout.session.completed", data: { object } });
+  return app.handle(new Request("https://worker.test/api/stripe/webhook", {
     method: "POST",
     headers: { "content-type": "application/json", "stripe-signature": await sign(payload) },
     body: payload
   }));
+}
+
+async function issuePass(app, sessionId = "cs_test_paid_session") {
+  const res = await postWebhook(app, paidSession(sessionId));
   assert.equal(res.status, 200);
   const got = await jsonOf(await app.handle(req("/api/pass/from-session?session_id=" + sessionId, { origin: "" })));
   assert.equal(got.status, 200);
@@ -88,7 +101,7 @@ test("Stripe webhook accepts a valid HMAC-SHA256 signature and issues a Pass", a
 
 test("Stripe webhook rejects a bad signature, tampered body, and expired timestamp", async () => {
   const { app } = appWith();
-  const payload = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_test_paid_session", payment_status: "paid" } } });
+  const payload = JSON.stringify({ type: "checkout.session.completed", data: { object: paidSession("cs_test_paid_session") } });
   const good = await sign(payload);
   const bad = await jsonOf(await app.handle(new Request("https://worker.test/api/stripe/webhook", {
     method: "POST", headers: { "stripe-signature": "t=1,v1=deadbeef" }, body: payload
@@ -106,15 +119,17 @@ test("Stripe webhook rejects a bad signature, tampered body, and expired timesta
 });
 
 test("Stripe webhook replay is idempotent and unpaid sessions issue nothing", async () => {
-  const { app } = appWith();
-  const key1 = await issuePass(app, "cs_test_replay_session");
-  const key2 = await issuePass(app, "cs_test_replay_session");
-  assert.equal(key1, key2);
-  const unpaid = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_test_unpaid_session", payment_status: "unpaid" } } });
-  const res = await app.handle(new Request("https://worker.test/api/stripe/webhook", {
-    method: "POST", headers: { "stripe-signature": await sign(unpaid) }, body: unpaid
-  }));
-  assert.equal(res.status, 200);
+  const { app, kv } = appWith();
+  assert.equal((await postWebhook(app, paidSession("cs_test_replay_session"))).status, 200);
+  const first = await kv.get("session:cs_test_replay_session", "json");
+  assert.equal((await postWebhook(app, paidSession("cs_test_replay_session"))).status, 200);
+  const second = await kv.get("session:cs_test_replay_session", "json");
+  assert.equal(first.passKey, second.passKey);
+  const claimed = await jsonOf(await app.handle(req("/api/pass/from-session?session_id=cs_test_replay_session", { origin: "" })));
+  assert.equal(claimed.status, 200);
+  assert.equal(claimed.data.key, first.passKey);
+  const unpaid = await postWebhook(app, paidSession("cs_test_unpaid_session", { payment_status: "unpaid" }));
+  assert.equal(unpaid.status, 200);
   const missing = await jsonOf(await app.handle(req("/api/pass/from-session?session_id=cs_test_unpaid_session")));
   assert.equal(missing.status, 404);
 });
@@ -395,7 +410,8 @@ test("configured Pass, cloud roster share, Discord webhook, and ?roster viewer f
 
   await leader.page.click("#cloudSave");
   await leader.page.waitForFunction(() => /saved/i.test(document.getElementById("cloudMsg").textContent));
-  const cloud = await leader.page.evaluate(() => JSON.parse(localStorage.getItem("wosguia.cloud")));
+  const cloudMap = await leader.page.evaluate(() => JSON.parse(localStorage.getItem("wosguia.cloud")));
+  const cloud = Object.values(cloudMap).find(x => x && x.id);
   assert.match(cloud.id, /^[A-Za-z0-9_-]{16,22}$/);
   assert.ok(cloud.editToken);
   assert.equal(cloud.shareUrl.includes("?roster=" + cloud.id), true);
@@ -412,6 +428,8 @@ test("configured Pass, cloud roster share, Discord webhook, and ?roster viewer f
   const backup = await leader.page.evaluate(() => bkCode());
   assert.equal(backup.includes("discord.com/api/webhooks"), false);
   assert.equal(backup.includes(HOOK), false);
+  assert.equal(backup.includes(key), false);
+  assert.equal(backup.includes(cloud.editToken), false);
 
   await leader.page.fill("#fdCallDay", "2026-12-27");
   await leader.page.fill("#fdCallTime", "14:00");
@@ -439,4 +457,219 @@ test("i18n Pass copy is present in EN, ES and TR", async () => {
     assert.equal((await page.locator("#passTitle").textContent()).trim(), title);
     await ctx.close();
   }
+});
+
+async function serveApp(live) {
+  const server = createServer(async (req, res) => {
+    const chunks = [];
+    for await (const c of req) chunks.push(c);
+    const body = Buffer.concat(chunks);
+    const url = `http://127.0.0.1:${server.address().port}${req.url}`;
+    const headers = new Headers();
+    for (const [k, v] of Object.entries(req.headers)) if (v) headers.set(k, Array.isArray(v) ? v.join(",") : String(v));
+    const request = new Request(url, { method: req.method, headers, body: ["GET", "HEAD"].includes(req.method) ? undefined : body });
+    const response = await live.app.handle(request);
+    res.writeHead(response.status, Object.fromEntries(response.headers));
+    res.end(Buffer.from(await response.arrayBuffer()));
+  });
+  await new Promise(r => server.listen(0, "127.0.0.1", r));
+  return { server, api: `http://127.0.0.1:${server.address().port}` };
+}
+
+test("fix 1: ?roster= loads a transient view and does not overwrite the local roster", async () => {
+  const live = appWith({ env: { ALLOWED_ORIGINS: new URL(site.base).origin } });
+  const { server, api } = await serveApp(live);
+  const key = await issuePass(live.app, "cs_test_share_view");
+  const created = await jsonOf(await live.app.handle(req("/api/rosters", {
+    method: "POST", origin: "", headers: { authorization: "Bearer " + key },
+    body: { roster: { name: "SharedBear", mode: "atk", leaders: "Kai", march: 2, mem: [{ n: "SharedAna", h: ["Jessie"] }] } }
+  })));
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  await ctx.route(u => !(u.href.startsWith(site.base) || u.href.startsWith(api)), r => r.abort());
+  await ctx.addInitScript(base => { window.WOS_API_BASE = base; }, api);
+  await ctx.addInitScript(() => {
+    localStorage.setItem("wosguia.snow", "0");
+    localStorage.setItem("wosguia.rosters", JSON.stringify({ cur: 0, list: [{ name: "Mine", mode: "atk", leaders: "Lena", march: 2, mem: [{ n: "LocalOmar", h: ["Jasser"] }] }] }));
+  });
+  const page = await ctx.newPage();
+  try {
+    await page.goto(site.base + "?roster=" + created.data.id + "#rally");
+    await page.waitForFunction(() => /read-only|Shared roster/.test(document.getElementById("shareView").textContent || ""));
+    assert.match(await page.locator("#mList").innerText(), /SharedAna/);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("wosguia.rosters")));
+    assert.equal(saved.list[0].mem[0].n, "LocalOmar");
+    assert.equal(await page.locator("#shareImport").isHidden(), false);
+    await page.click("#shareImport");
+    const after = await page.evaluate(() => JSON.parse(localStorage.getItem("wosguia.rosters")));
+    assert.equal(after.list[0].mem[0].n, "LocalOmar");
+    assert.equal(after.list.some(r => r.mem.some(m => m.n === "SharedAna")), true);
+  } finally {
+    await ctx.close();
+    server.close();
+  }
+});
+
+test("fix 2: pending pass_session stays in the URL and retries until the webhook writes the key", async () => {
+  const live = appWith({ env: { ALLOWED_ORIGINS: new URL(site.base).origin } });
+  const { server, api } = await serveApp(live);
+  const pageCtx = await openPage("?pass_session=cs_test_pending_retry#rally", { api });
+  try {
+    await pageCtx.page.waitForFunction(() => /Activating Pass/.test(document.getElementById("passMsg").textContent || ""));
+    assert.match(pageCtx.page.url(), /pass_session=cs_test_pending_retry/);
+    assert.equal((await postWebhook(live.app, paidSession("cs_test_pending_retry"))).status, 200);
+    await pageCtx.page.waitForFunction(() => /Pass active/.test(document.getElementById("passMsg").textContent || ""), null, { timeout: 10000 });
+    assert.equal(pageCtx.page.url().includes("pass_session="), false);
+  } finally {
+    await pageCtx.ctx.close();
+    server.close();
+  }
+});
+
+test("fix 3: cloud credentials stay scoped to each local roster across switch and create", async () => {
+  const live = appWith({ env: { ALLOWED_ORIGINS: new URL(site.base).origin } });
+  const { server, api } = await serveApp(live);
+  const key = await issuePass(live.app, "cs_test_cloud_scope");
+  const leader = await openPage("#rally", { api });
+  try {
+    await leader.page.fill("#passKey", key);
+    await leader.page.click("#passVerify");
+    await leader.page.waitForFunction(() => /Pass active/.test(document.getElementById("passMsg").textContent));
+    await leader.page.click("#cloudSave");
+    await leader.page.waitForFunction(() => /saved/i.test(document.getElementById("cloudMsg").textContent));
+    const first = await leader.page.evaluate(() => JSON.parse(localStorage.getItem("wosguia.cloud")));
+    const firstCloud = Object.values(first).find(x => x && x.id);
+    await leader.page.click("#rostNew");
+    await leader.page.fill("#rostName", "Second");
+    await leader.page.evaluate(() => { document.getElementById("cloudMsg").textContent = ""; });
+    await leader.page.click("#cloudSave");
+    await leader.page.waitForFunction(() => /saved/i.test(document.getElementById("cloudMsg").textContent));
+    const both = await leader.page.evaluate(() => JSON.parse(localStorage.getItem("wosguia.cloud")));
+    const ids = Object.values(both).map(x => x && x.id).filter(Boolean);
+    assert.equal(ids.length, 2);
+    assert.equal(new Set(ids).size, 2);
+    assert.equal(ids.includes(firstCloud.id), true);
+    await leader.page.click(`#rostSel [data-ro="0"]`);
+    const restored = await leader.page.evaluate(() => {
+      const map = JSON.parse(localStorage.getItem("wosguia.cloud"));
+      const rosters = JSON.parse(localStorage.getItem("wosguia.rosters"));
+      return map[rosters.list[0].rid];
+    });
+    assert.equal(restored.id, firstCloud.id);
+    assert.equal(restored.editToken, firstCloud.editToken);
+  } finally {
+    await leader.ctx.close();
+    server.close();
+  }
+});
+
+test("fix 4: roster sanitizer keeps the full supported hero set", () => {
+  const heroes = ["Gwen", "Hendrik", "Ligeia", "Estrella", "Eleanor", "Jessie", "Jasser", "Jeronimo", "Seo-yoon", "Viveca", "Hank", "Patrick", "Sergey", "Lumak Bokan"];
+  const clean = sanitizeRoster({ name: "Gar", mode: "gar", mem: [{ n: "Ana", h: heroes }] });
+  assert.equal(clean.mem[0].h.length, 14);
+  assert.equal(clean.mem[0].h.includes("Sergey"), true);
+  assert.equal(clean.mem[0].h.includes("Lumak Bokan"), true);
+});
+
+test("fix 5 frontend: oversized call-up shows a clear length error", async () => {
+  const live = appWith({ env: { ALLOWED_ORIGINS: new URL(site.base).origin } });
+  const { server, api } = await serveApp(live);
+  const key = await issuePass(live.app, "cs_test_callup_ui");
+  const leader = await openPage("#rally", { api });
+  try {
+    await leader.page.fill("#passKey", key);
+    await leader.page.click("#passVerify");
+    await leader.page.waitForFunction(() => /Pass active/.test(document.getElementById("passMsg").textContent));
+    await leader.page.click("#cloudSave");
+    await leader.page.waitForFunction(() => /saved/i.test(document.getElementById("cloudMsg").textContent));
+    await leader.page.goto(site.base + "#foundry");
+    await leader.page.fill("#discordUrl", HOOK);
+    await leader.page.click("#discordSave");
+    await leader.page.waitForFunction(() => /Webhook saved/.test(document.getElementById("discordMsg").textContent));
+    await leader.page.evaluate(() => { document.getElementById("fdCallPreview").value = "x".repeat(2001); });
+    await leader.page.click("#fdCallDiscord");
+    await leader.page.waitForFunction(() => /too long/i.test(document.getElementById("fdCallStatus").textContent || ""));
+    assert.match(await leader.page.locator("#fdCallStatus").textContent(), /2,000|2000/);
+  } finally {
+    await leader.ctx.close();
+    server.close();
+  }
+});
+
+test("fix 5: oversized Discord call-ups are rejected instead of truncated", async () => {
+  const calls = [];
+  const { app } = appWith({ calls });
+  const key = await issuePass(app, "cs_test_callup_len");
+  const created = await jsonOf(await app.handle(req("/api/rosters", {
+    method: "POST", headers: { authorization: "Bearer " + key },
+    body: { roster: { name: "Foundry", mem: [{ n: "Ana", h: [] }] } }
+  })));
+  await app.handle(req("/api/rosters/" + created.data.id + "/discord", {
+    method: "PUT",
+    headers: { authorization: "Bearer " + key, "x-edit-token": created.data.editToken },
+    body: { url: HOOK }
+  }));
+  const tooLong = await jsonOf(await app.handle(req("/api/rosters/" + created.data.id + "/discord/callup", {
+    method: "POST",
+    headers: { authorization: "Bearer " + key, "x-edit-token": created.data.editToken },
+    body: { content: "x".repeat(2001) }
+  })));
+  assert.equal(tooLong.status, 400);
+  assert.equal(tooLong.data.error, "message_too_long");
+  assert.equal(calls.some(c => c.url === HOOK), false);
+});
+
+test("fix 6: WGB1 backups omit Pass keys and cloud edit tokens", async () => {
+  const { page, ctx } = await openPage("#rally");
+  try {
+    await page.evaluate(() => {
+      localStorage.setItem("wosguia.pass", JSON.stringify({ key: "WOS-PASS-abcdefghijklmnopqrstuvwx", alliance: "WOS" }));
+      localStorage.setItem("wosguia.cloud", JSON.stringify({ rabc: { id: "cloudidcloudid12", editToken: "edit-token-secret-value", shareUrl: "https://wosguide.org/?roster=cloudidcloudid12#rally" } }));
+    });
+    const backup = await page.evaluate(() => bkCode());
+    const decoded = Buffer.from(backup.slice(5), "base64").toString("utf8");
+    assert.equal(decoded.includes("wosguia.pass"), false);
+    assert.equal(decoded.includes("wosguia.cloud"), false);
+    assert.equal(decoded.includes("WOS-PASS-abcdefghijklmnopqrstuvwx"), false);
+    assert.equal(decoded.includes("edit-token-secret-value"), false);
+  } finally {
+    await ctx.close();
+  }
+});
+
+test("fix 7: from-session is pending, then one-time claim, then 410 on replay or expiry", async () => {
+  const { app, kv } = appWith({ env: { PASS_SESSION_TTL_SEC: 1200 } });
+  const pending = await jsonOf(await app.handle(req("/api/pass/from-session?session_id=cs_test_claim_once", { origin: "" })));
+  assert.equal(pending.status, 404);
+  assert.equal(pending.data.error, "pending");
+  assert.equal((await postWebhook(app, paidSession("cs_test_claim_once"))).status, 200);
+  const first = await jsonOf(await app.handle(req("/api/pass/from-session?session_id=cs_test_claim_once", { origin: "" })));
+  assert.equal(first.status, 200);
+  assert.match(first.data.key, /^WOS-PASS-/);
+  const replay = await jsonOf(await app.handle(req("/api/pass/from-session?session_id=cs_test_claim_once", { origin: "" })));
+  assert.equal(replay.status, 410);
+  const rec = await kv.get("session:cs_test_claim_once", "json");
+  rec.expiresAt = new Date(Date.now() - 1000).toISOString();
+  rec.claimed = false;
+  rec.passKey = first.data.key;
+  await kv.put("session:cs_test_claim_once", JSON.stringify(rec));
+  const expired = await jsonOf(await app.handle(req("/api/pass/from-session?session_id=cs_test_claim_once", { origin: "" })));
+  assert.equal(expired.status, 410);
+});
+
+test("fix 8: webhook ignores paid sessions with the wrong amount, currency, or mode", async () => {
+  const { app } = appWith();
+  for (const extra of [{ amount_total: 999 }, { currency: "usd" }, { mode: "subscription" }]) {
+    const id = "cs_test_mismatch_" + Object.keys(extra)[0];
+    const res = await jsonOf(await postWebhook(app, paidSession(id, extra)));
+    assert.equal(res.status, 200);
+    assert.equal(res.data.issued, false);
+    const missing = await jsonOf(await app.handle(req("/api/pass/from-session?session_id=" + id, { origin: "" })));
+    assert.equal(missing.status, 404);
+  }
+});
+
+test("fix 9: production Worker fails closed when WOS_KV is missing", async () => {
+  const res = await worker.fetch(new Request("https://worker.test/api/checkout", { method: "POST" }), {});
+  assert.equal(res.status, 500);
+  assert.deepEqual(await res.json(), { error: "Storage binding WOS_KV is not configured" });
 });

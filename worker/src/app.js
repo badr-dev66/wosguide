@@ -59,12 +59,31 @@ async function requireEdit(kv, req, body, id) {
   return { ...auth, roster, token };
 }
 
-async function issuePass(kv, sessionId, alliance) {
+const SESSION_TTL_SEC = 20 * 60;
+
+function sessionTtl(env) {
+  const n = Number(env.PASS_SESSION_TTL_SEC);
+  return Number.isFinite(n) && n > 0 ? Math.round(n) : SESSION_TTL_SEC;
+}
+
+function expectedAmount(env) {
+  const n = Number(env.PASS_AMOUNT_CENTS);
+  return Number.isFinite(n) && n > 0 ? Math.round(n) : 1500;
+}
+
+function paidSessionOk(session, env) {
+  return session.mode === "payment"
+    && String(session.currency || "").toLowerCase() === "eur"
+    && Number(session.amount_total) === expectedAmount(env);
+}
+
+async function issuePass(kv, env, sessionId, alliance) {
   const existing = await kvGetJson(kv, "session:" + sessionId);
-  if (existing && existing.passKey) return existing;
+  if (existing && (existing.passKey || existing.claimed || existing.passHash)) return existing;
   const passKey = newPassKey();
   const hash = await sha256Hex(passKey);
   const issuedAt = new Date().toISOString();
+  const ttl = sessionTtl(env);
   const rec = {
     tier: "founding",
     alliance: validAlliance(alliance) || "",
@@ -73,8 +92,15 @@ async function issuePass(kv, sessionId, alliance) {
     active: true
   };
   await kvPutJson(kv, "pass:" + hash, rec);
-  const session = { passKey, passHash: hash, issuedAt, tier: "founding" };
-  await kvPutJson(kv, "session:" + sessionId, session);
+  const session = {
+    passKey,
+    passHash: hash,
+    issuedAt,
+    tier: "founding",
+    claimed: false,
+    expiresAt: new Date(Date.now() + ttl * 1000).toISOString()
+  };
+  await kvPutJson(kv, "session:" + sessionId, session, { expirationTtl: ttl });
   return session;
 }
 
@@ -182,8 +208,10 @@ export function createApp({ kv, env = {}, fetchImpl = fetch } = {}) {
       const session = event.data && event.data.object ? event.data.object : {};
       const sessionId = typeof session.id === "string" ? session.id : "";
       if (session.payment_status === "paid" && validSessionId(sessionId)) {
+        if (!paidSessionOk(session, env)) return json(200, { received: true, issued: false, error: "session_mismatch" });
         const alliance = session.metadata && session.metadata.alliance ? session.metadata.alliance : "";
-        await issuePass(kv, sessionId, alliance);
+        await issuePass(kv, env, sessionId, alliance);
+        return json(200, { received: true, issued: true });
       }
     }
     return json(200, { received: true });
@@ -193,8 +221,18 @@ export function createApp({ kv, env = {}, fetchImpl = fetch } = {}) {
     const sessionId = url.searchParams.get("session_id") || "";
     if (!validSessionId(sessionId)) return json(400, { error: "bad_session" });
     const rec = await kvGetJson(kv, "session:" + sessionId);
-    if (!rec || !rec.passKey) return json(404, { error: "pending" });
-    return json(200, { key: rec.passKey, tier: rec.tier || "founding", issuedAt: rec.issuedAt });
+    if (!rec) return json(404, { error: "pending" });
+    if (rec.expiresAt && Date.parse(rec.expiresAt) <= Date.now()) {
+      await kv.delete("session:" + sessionId);
+      return json(410, { error: "expired" });
+    }
+    if (rec.claimed || !rec.passKey) return json(410, { error: "claimed" });
+    const key = rec.passKey;
+    rec.claimed = true;
+    delete rec.passKey;
+    const ttl = sessionTtl(env);
+    await kvPutJson(kv, "session:" + sessionId, rec, { expirationTtl: ttl });
+    return json(200, { key, tier: rec.tier || "founding", issuedAt: rec.issuedAt });
   }
 
   async function verify(req) {
@@ -297,8 +335,10 @@ export function createApp({ kv, env = {}, fetchImpl = fetch } = {}) {
     if (parsed.error) return parsed.error;
     const auth = await requireEdit(kv, req, parsed.obj, id);
     if (auth.error) return auth.error;
-    const content = clip(parsed.obj.content || parsed.obj.message || "", MAX_CALLUP);
-    if (!content || content.length > MAX_CALLUP) return json(400, { error: "bad_message" });
+    const raw = String(parsed.obj.content ?? parsed.obj.message ?? "");
+    if (raw.length > MAX_CALLUP) return json(400, { error: "message_too_long" });
+    const content = clip(raw, MAX_CALLUP);
+    if (!content) return json(400, { error: "bad_message" });
     const hook = await kv.get("discord:" + id);
     const url = parseDiscordWebhook(hook || "");
     if (!url) return json(409, { error: "webhook_missing" });

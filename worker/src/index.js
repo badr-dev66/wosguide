@@ -9,7 +9,12 @@ export { hmacSha256Hex, sha256Hex, timingSafeEqual } from "./crypto.js";
 
 export default {
   async fetch(request, env) {
-    const kv = env.WOS_KV || memoryKV();
-    return createApp({ kv, env, fetchImpl: fetch }).handle(request);
+    if (!env?.WOS_KV) {
+      return new Response(JSON.stringify({ error: "Storage binding WOS_KV is not configured" }), {
+        status: 500,
+        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+      });
+    }
+    return createApp({ kv: env.WOS_KV, env, fetchImpl: fetch }).handle(request);
   }
 };

@@ -11,7 +11,7 @@ This Worker uses only Web Standards and the Web Crypto API. It has no paid npm d
 | KV key | Contents |
 | --- | --- |
 | `pass:<sha256>` | Hashed pass metadata: tier, alliance, issuedAt |
-| `session:<sessionId>` | Checkout session → Pass key, for idempotent webhook replay and post-checkout retrieval |
+| `session:<sessionId>` | Checkout session → Pass key with a 20-minute TTL. The first successful `GET /api/pass/from-session` claims the key; later reads return `410`. Missing records stay `404 pending` so the site can retry. |
 | `roster:<id>` | Sanitized roster JSON, pass hash, edit-token hash |
 | `discord:<id>` | Discord webhook URL (never returned to the browser) |
 
@@ -93,7 +93,7 @@ Copy the endpoint signing secret (`whsec_...`) into:
 npx wrangler secret put STRIPE_WEBHOOK_SECRET
 ```
 
-The Worker verifies `Stripe-Signature` (`t=...,v1=...`) with HMAC-SHA256, rejects timestamps outside a 5-minute window, and issues a Pass only when `payment_status === "paid"`. Replayed events for the same Checkout Session reuse the same Pass key.
+The Worker verifies `Stripe-Signature` (`t=...,v1=...`) with HMAC-SHA256, rejects timestamps outside a 5-minute window, and issues a Pass only when `payment_status === "paid"`, `mode === "payment"`, `currency === "eur"`, and `amount_total` equals `PASS_AMOUNT_CENTS` (default `1500`). Replayed events for the same Checkout Session reuse the same Pass key. Mismatched paid sessions are acknowledged and ignored.
 
 Checkout success and cancel URLs:
 

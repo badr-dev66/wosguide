@@ -55,7 +55,7 @@ export function sanitizeRoster(input) {
     const heroes = Array.isArray(row.h) ? row.h : [];
     return {
       n: clip(row.n, 30),
-      h: heroes.filter(h => typeof h === "string").map(h => clip(h, 40)).filter(Boolean).slice(0, 12)
+      h: heroes.filter(h => typeof h === "string").map(h => clip(h, 40)).filter(Boolean).slice(0, 16)
     };
   }).filter(m => m.n);
   return {
