@@ -199,6 +199,7 @@ section[data-v].on{display:block}
 <li><a href="/hero-calculator/">Hero shard calculator</a>: shards for every star, and what you still need.</li>
 <li><a href="/upgrade-costs/">Furnace upgrade costs</a>: resources, Fire Crystals and time from level 1 to FC10.</li>
 <li><a href="/bear-hunt/">Bear Hunt calculator</a>: what to put in your rally and in each march, and the best heroes.</li>
+<li><a href="/foundry-planner/">Foundry Battle planner</a>: Legion balance, 4 groups, screenshot import and the call-up.</li>
 <li><a href="/codes/">Gift codes</a>: the active Whiteout Survival codes, with one-tap copy.</li>
 </ul>
 <h2>FAQ</h2>
@@ -1083,7 +1084,7 @@ html[data-view=home] main.wrap{max-width:1164px;padding:0 max(16px,2.5vw) 24px}
   <p class="note" data-i="foot">Fan-made tool, not official. Dates are approximate: a new generation comes about every 84 days, and your state can get it up to 2 weeks earlier. Some older guides still count 80 days. Hero data up to Gen 19; its roles are early ratings. Gen 20 (Beira, Howie and Zephyra) is announced, around day 1541.</p>
   <div class="tbl"><table class="stack"><thead><tr><th>Gen</th><th data-i="th_day">Day</th><th data-i="th_date">Approx. date</th><th data-i="c_inf">Infantry</th><th data-i="c_lan">Lancers</th><th data-i="c_tir">Marksmen</th></tr></thead><tbody id="hBody"></tbody></table></div>
 </section>
-<p class="note" id="pgLine" style="margin-top:20px"><a href="/codes/">Gift codes</a> · <a href="/svs-calculator/">SvS calculator</a> · <a href="/svs-history/">SvS history</a> · <a href="/hero-calculator/">Hero shard calculator</a> · <a href="/upgrade-costs/">Furnace costs</a> · <a href="/bear-hunt/">Bear Hunt calculator</a> · <a href="/es/" hreflang="es" lang="es">Español</a> · <a href="/tr/" hreflang="tr" lang="tr">Türkçe</a></p>
+<p class="note" id="pgLine" style="margin-top:20px"><a href="/codes/">Gift codes</a> · <a href="/svs-calculator/">SvS calculator</a> · <a href="/svs-history/">SvS history</a> · <a href="/hero-calculator/">Hero shard calculator</a> · <a href="/upgrade-costs/">Furnace costs</a> · <a href="/bear-hunt/">Bear Hunt calculator</a> · <a href="/foundry-planner/">Foundry Battle planner</a> · <a href="/es/" hreflang="es" lang="es">Español</a> · <a href="/tr/" hreflang="tr" lang="tr">Türkçe</a></p>
 <p class="note" id="supLine" style="margin-top:8px"></p>
 <p class="note" style="margin-top:8px" data-i="foot2">Made by Badr. © 2026 Badr, all rights reserved. Fan-made tool, not affiliated with Century Games.</p>
 </main>
@@ -3096,7 +3097,7 @@ function rStatic(){
   document.documentElement.lang=lang;
   // The pages search engines read, in the player's language (built by build/pages.mjs; gift codes is one page for all three)
   const lp=lang==="en"?"/":"/"+lang+"/";
-  document.getElementById("pgLine").innerHTML=[["/codes/",["Gift codes","Códigos de regalo","Hediye kodları"]],[lp+"svs-calculator/",["SvS calculator","Calculadora de SvS","SvS hesaplayıcı"]],[lp+"svs-history/",["SvS history","Historial de SvS","SvS geçmişi"]],[lp+"hero-calculator/",["Hero shard calculator","Calculadora de fragmentos","Kahraman parçası hesaplayıcı"]],[lp+"upgrade-costs/",["Furnace costs","Costes del Horno","Fırın maliyetleri"]],[lp+"bear-hunt/",["Bear Hunt calculator","Calculadora del oso","Ayı avı hesaplayıcı"]]].map(([h,n])=>`<a href="${h}">${L(n)}</a>`).join(" · ");
+  document.getElementById("pgLine").innerHTML=[["/codes/",["Gift codes","Códigos de regalo","Hediye kodları"]],[lp+"svs-calculator/",["SvS calculator","Calculadora de SvS","SvS hesaplayıcı"]],[lp+"svs-history/",["SvS history","Historial de SvS","SvS geçmişi"]],[lp+"hero-calculator/",["Hero shard calculator","Calculadora de fragmentos","Kahraman parçası hesaplayıcı"]],[lp+"upgrade-costs/",["Furnace costs","Costes del Horno","Fırın maliyetleri"]],[lp+"bear-hunt/",["Bear Hunt calculator","Calculadora del oso","Ayı avı hesaplayıcı"]],[lp+"foundry-planner/",["Foundry Battle planner","Planificador de Foundry","Foundry planlayıcısı"]]].map(([h,n])=>`<a href="${h}">${L(n)}</a>`).join(" · ");
   document.querySelectorAll("[data-i]").forEach(el=>{el.textContent=T(el.dataset.i)});
   document.querySelectorAll("[data-ih]").forEach(el=>{el.innerHTML=T(el.dataset.ih)});
   const jumps={
