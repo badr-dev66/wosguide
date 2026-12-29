@@ -371,13 +371,15 @@ test("unconfigured API base: rally and foundry stay usable with no network or co
   await ctx.close();
 });
 
-test("white-label gating: #noBrand and sheetPng keep the watermark without an active Pass", async () => {
+test("hiding the 'Made with' line is free and off by default; plan pictures keep the site name without a Pass", async () => {
   const { page, ctx, errors } = await openPage("#rally");
   try {
-    await page.click("#noBrand");
     assert.equal(await page.locator("#noBrand").isChecked(), false);
-    assert.equal(await page.locator("#brandNeed").isHidden(), false);
-    assert.match(await page.locator("#brandNeed").textContent(), /Founding Alliance Pass/);
+    assert.match(await page.evaluate(() => brandLine()), /Made with WOS Guide/);
+    await page.click("#noBrand");
+    await page.reload();
+    await page.waitForSelector("html.rdy");
+    assert.equal(await page.locator("#noBrand").isChecked(), true);
     const gated = await page.evaluate(async () => {
       const hidden = hideBrand();
       const blob = await sheetPng("Foundry", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 340"></svg>', "Plan line");
@@ -385,7 +387,7 @@ test("white-label gating: #noBrand and sheetPng keep the watermark without an ac
     });
     assert.equal(gated.active, false);
     assert.equal(gated.hidden, false);
-    assert.match(gated.brand, /wosguide\.org/);
+    assert.equal(gated.brand, "");
     assert.ok(gated.size > 100);
     const src = readFileSync(new URL("../index.html", import.meta.url), "utf8");
     assert.match(src, /hideBrand\(\)\?"":`<text[^`]*wosguide\.org/);
@@ -480,6 +482,22 @@ test("i18n Pass copy is present in EN, ES and TR", async () => {
   for (const [lang, title] of [["en", "Founding Alliance Pass"], ["es", "Pase de Alianza Fundadora"], ["tr", "Kurucu İttifak Kartı"]]) {
     const { page, ctx } = await openPage("#rally", { lang });
     assert.equal((await page.locator("#passTitle").textContent()).trim(), title);
+    await ctx.close();
+  }
+});
+
+test("the Pass text matches what the Worker saves: Rally roster yes, Foundry and Canyon data no", async () => {
+  const row = { n: "Ana", l: 0, p: 100, a: 3, c: 0 };
+  const kept = sanitizeRoster({ name: "A", mode: "gar", leaders: "Lena", march: 3, mem: [{ n: "Ana", h: ["Patrick"] }],
+    fs: [row], cs: [row], fg: { as: { Ana: 1 } }, cc: { as: { Ana: 1 } }, at: { f: [{ d: "2026-12-27", m: [["Ana", 1]] }], c: [] } });
+  assert.deepEqual(kept, { name: "A", mode: "gar", leaders: "Lena", march: 3, mem: [{ n: "Ana", h: ["Patrick"] }] });
+  for (const [lang, not, stay] of [["en", /Foundry and Canyon sign-ups, plans and attendance are not saved online/, /Foundry and Canyon sign-ups, plans and attendance stay on this phone/],
+    ["es", /asistencia de Foundry y Canyon no se guardan en línea/, /asistencia de Foundry y Canyon se quedan en este móvil/],
+    ["tr", /Foundry ve Canyon .* çevrimiçi kaydedilmez/, /Foundry ve Canyon .* bu telefonda kalır/]]) {
+    const { page, ctx } = await openPage("#rally", { lang });
+    assert.match(await page.locator("#passHint").textContent(), not);
+    assert.match(await page.locator("#cloudHint").textContent(), stay);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await ctx.close();
   }
 });
