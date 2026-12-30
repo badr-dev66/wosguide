@@ -154,5 +154,21 @@ test("ticks stay during one SvS and clear for the next", async () => {
   assert.equal(await on(), true, "ticks from before this change are kept");
   await page.reload(); assert.equal(await on(), true);
   await page.clock.setFixedTime(new Date("2027-01-03T09:00:00Z"));
-  await page.reload(); assert.equal(await on(), false);
+  // the page was still open when the battle ended: a new tick doesn't carry the old ones over
+  await page.locator("#svsList details").nth(0).evaluate(d => { d.open = true; });
+  assert.equal(await on(), true);
+  await page.locator('[data-sv="0-0"]').check();
+  for (const again of [false, true]) {
+    if (again) await page.reload();
+    assert.deepEqual([await page.locator('[data-sv="0-0"]').isChecked(), await on()], [true, false]);
+  }
+  await page.clock.setFixedTime(new Date("2027-01-31T09:00:00Z"));
+  await page.reload(); assert.equal(await page.locator('[data-sv="0-0"]').isChecked(), false);
+});
+
+test("no text on the site sends charms to Day 5", async () => {
+  const { page } = await openPage();
+  const html = await page.content();
+  assert.doesNotMatch(html, /charm (materials|upgrades)[^".:]*(for|on) SvS Day 5/i);
+  assert.match(html, /Save charm materials for SvS Day 1, 3 or 4/);
 });
