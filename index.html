@@ -464,6 +464,17 @@ details.mrow>summary::after{content:"✎";color:var(--ice);flex:none}
     <div class="prow" style="margin-top:8px"><button class="btn sec" type="button" id="evAdd" data-i="addEv">Add event</button></div>
   </details>
 </section>
+<style>
+#acBox .acl{display:grid;gap:0}
+#acBox .acm{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+#acBox .ack{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+#acBox .ack>span{min-width:0;overflow-wrap:anywhere}
+#acBox input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none}
+#acBox .ack small{display:block;font-size:14px;color:var(--mute)}
+#acBox .ack small.bad{color:var(--fire)}
+#acBox .btn{min-width:44px}
+#acBox label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
+</style>
 <section data-v="codigos">
   <h2 data-i="h_codes">Gift codes</h2>
   <p class="note" id="codeNote"></p>
@@ -471,6 +482,7 @@ details.mrow>summary::after{content:"✎";color:var(--ice);flex:none}
   <p class="note" id="codeMsg" aria-live="polite"></p>
   <p style="margin-top:12px"><a class="btn" href="https://wos-giftcode.centurygame.com/" target="_blank" rel="noopener noreferrer" data-i="openCenter">Open the official Gift Code Center</a></p>
   <p class="note" id="giftHow">Copy a code, then enter your Player ID and State on the official site.</p>
+  <div class="tl" id="acBox" hidden></div>
 </section>
 <style>
 .brow{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -1943,7 +1955,59 @@ const CODES_END={JESSIE1230:"2027-01-01",WOS2027:"2026-12-31",HappyXmas26:"2026-
 const codeEnd=c=>CODES_END[c]?Date.parse(CODES_END[c]+"T00:00:00Z")+864e5:Infinity;
 const liveCodes=()=>CODES.filter(c=>Date.now()<codeEnd(c));
 const codeEndTxt=c=>{const t=codeEnd(c);return t===Infinity?"":t-Date.now()<=864e5?L(["Ends today","Termina hoy","Bugün bitiyor"]):L(["Ends","Termina el","Bitiş:"])+" "+new Date(t-1).toLocaleDateString(loc(),{day:"numeric",month:"short",timeZone:"UTC"})};
+/* Automatic codes: the member list lives only on the server, behind the Pass key. This phone keeps no copy of it. */
+let AC=null,acDel=false,acBusy=false;
+const AC_WHY=()=>({got:L(["received","recibido","alındı"]),had:L(["already had it","ya lo tenía","zaten almış"]),state:L(["wrong State or ID","estado o ID incorrecto","eyalet veya kimlik yanlış"]),player:L(["player not found","jugador no encontrado","oyuncu bulunamadı"]),
+  level:L(["Furnace level too low","nivel del horno insuficiente","ocak seviyesi düşük"]),spend:L(["needs more spending in the game","requiere más gasto en el juego","oyunda daha fazla harcama gerekiyor"]),vip:L(["VIP level too low","nivel VIP insuficiente","VIP seviyesi düşük"]),failed:L(["failed after 5 tries","falló tras 5 intentos","5 denemeden sonra olmadı"])});
+const AC_DEAD=()=>({expired:L(["expired","caducado","süresi dolmuş"]),unknown:L(["not valid","no válido","geçersiz"]),used_up:L(["claim limit reached","límite de canjes alcanzado","kullanım sınırı dolmuş"])});
+// "Name 12345678 1234" in any order of name and numbers, one member per line. The Player ID is the longest number.
+function acParse(text,state){
+  const out=[],bad=[];
+  for(const line of String(text).split("\n").map(x=>x.trim()).filter(Boolean)){
+    const nums=line.match(/(?<![\p{L}\d])\d+(?![\p{L}\d])/gu)||[],id=nums.filter(x=>x.length>=6&&x.length<=15).sort((a,b)=>b.length-a.length)[0];
+    const st=nums.filter(x=>x!==id&&x.length<=5).pop()||String(state||"").trim();
+    if(!id||!/^[1-9]\d{0,4}$/.test(st)){bad.push(line);continue}
+    let name=line.replace(id,"");if(nums.some(x=>x===st))name=name.slice(0,name.lastIndexOf(st))+name.slice(name.lastIndexOf(st)+st.length);
+    out.push({id,state:st,name:name.replace(/[,;|\t]+/g," ").replace(/\s+/g," ").trim().slice(0,30),on:true})}
+  return {out,bad}}
+function rAuto(){
+  const box=document.getElementById("acBox");if(!box)return;
+  box.hidden=!(passActive()&&PASS.redeem);if(box.hidden)return;
+  if(!AC){box.innerHTML=`<h3>${L(["Automatic codes","Códigos automáticos","Otomatik kodlar"])}</h3><p class="note">${L(["Loading…","Cargando…","Yükleniyor…"])}</p>`;return}
+  const why=AC_WHY(),dead=AC_DEAD(),mem=AC.members,on=mem.filter(m=>m.on).length;
+  const live=AC.codes.filter(c=>!c.dead).map(c=>c.code),gone=AC.codes.filter(c=>c.dead);
+  const line=m=>{const all=Object.entries(m.results),ok=all.filter(([,x])=>x==="got"||x==="had").length,no=all.filter(([,x])=>x!=="got"&&x!=="had"),fix=no.find(([,x])=>x==="state"||x==="player");
+    if(fix)return `<small class="bad">${why[fix[1]]}. ${L(["Remove and add again.","Quítalo y añádelo otra vez.","Silip yeniden ekle."])}</small>`;
+    const wait=m.on?live.filter(c=>!m.results[c]).length:0;
+    return `<small${no.length?' class="bad"':""}>${[ok?L([`${ok} done`,`${ok} hechos`,`${ok} tamam`]):"",...no.map(([c,x])=>esc(c)+": "+(why[x]||why.failed)),wait?L([`${wait} waiting`,`${wait} en espera`,`${wait} bekliyor`]):""].filter(Boolean).join(" · ")||(m.on?L(["Waiting","En espera","Bekliyor"]):L(["Not selected","No seleccionado","Seçili değil"]))}</small>`};
+  box.innerHTML=`<h3>${L(["Automatic codes","Códigos automáticos","Otomatik kodlar"])}</h3>
+  <p class="note" style="margin:0">${L(["The server redeems each new code for the members you tick. It works slowly, one code per member every 5 minutes. Rewards arrive in the in-game mail.","El servidor canjea cada código nuevo para los miembros que marques. Va despacio: un código por miembro cada 5 minutos. Las recompensas llegan al correo del juego.","Sunucu, işaretlediğin üyeler için her yeni kodu kullanır. Yavaş çalışır: her üye için 5 dakikada bir kod. Ödüller oyun içi postaya gelir."])}</p>
+  <label class="ack"><input type="checkbox" id="acOn"${AC.on?" checked":""}><b>${L(["Redeem new codes automatically","Canjear los códigos nuevos automáticamente","Yeni kodları otomatik kullan"])}</b></label>
+  ${AC.on&&AC.paused?`<p class="note" style="margin:0;color:var(--fire)">${L(["Paused: the game's site refused the request, so nothing more was sent.","En pausa: la web del juego rechazó la petición, así que no se envió nada más.","Duraklatıldı: oyunun sitesi isteği reddetti, başka bir şey gönderilmedi."])}</p><div class="prow"><button class="btn sec" type="button" id="acResume">${L(["Try again","Reintentar","Tekrar dene"])}</button></div>`:""}
+  ${mem.length?`<div class="prow"><b>${L([`${on} of ${mem.length} selected`,`${on} de ${mem.length} seleccionados`,`${mem.length} üyeden ${on} seçili`])}</b><button class="btn sec" type="button" data-acall="1">${L(["Everyone","Todos","Herkes"])}</button><button class="btn sec" type="button" data-acall="0">${L(["Nobody","Nadie","Hiç kimse"])}</button><button class="btn sec" type="button" id="acRef">${L(["Refresh","Actualizar","Yenile"])}</button></div>
+  <div class="acl">${mem.map((m,i)=>`<div class="acm"><label class="ack"><input type="checkbox" data-acm="${i}"${m.on?" checked":""}><span><b>${esc(m.name||m.id)}</b> <span class="note">${esc(m.id)} · ${L(["State","Estado","Eyalet"])} ${esc(m.state)}</span>${line(m)}</span></label><button class="btn sec" type="button" data-acx="${i}" aria-label="${esc(L(["Remove","Quitar","Sil"])+" "+(m.name||m.id))}">✕</button></div>`).join("")}</div>`:""}
+  ${gone.length?`<p class="note" style="margin:0">${gone.map(c=>`${esc(c.code)}: ${dead[c.dead]||""}`).join(" · ")}</p>`:""}
+  ${AC.checkedAt?`<p class="note" style="margin:0">${L(["Last check","Última comprobación","Son kontrol"])}: ${new Date(AC.checkedAt).toLocaleString(loc(),{dateStyle:"medium",timeStyle:"short"})}</p>`:""}
+  <label class="f"><span>${L(["Add members: name, Player ID and State, one per line","Añadir miembros: nombre, ID de jugador y estado, uno por línea","Üye ekle: ad, oyuncu kimliği ve eyalet, her satıra bir kişi"])}</span><textarea id="acIn" rows="4" autocomplete="off" spellcheck="false" placeholder="Ana 123456789 1234"></textarea></label>
+  <label class="f"><span>${L(["State for lines without one","Estado para las líneas que no lo tengan","Eyaleti yazılmayan satırlar için eyalet"])}</span><input id="acSt" inputmode="numeric" maxlength="5" autocomplete="off"></label>
+  <label class="ack"><input type="checkbox" id="acOk"><span>${L(["These members agreed to this.","Estos miembros están de acuerdo.","Bu üyeler bunu kabul etti."])}</span></label>
+  <div class="prow"><button class="btn" type="button" id="acAdd">${L(["Add","Añadir","Ekle"])}</button>${mem.length?`<button class="btn sec" type="button" id="acDel">${acDel?L(["Tap again to delete everything","Toca otra vez para borrarlo todo","Hepsini silmek için tekrar dokun"]):L(["Delete the list","Borrar la lista","Listeyi sil"])}</button>`:""}</div>
+  <p class="note" id="acMsg" style="margin:0" aria-live="polite"></p>`}
+const acSay=t=>{const m=document.getElementById("acMsg");if(m)m.textContent=t};
+// Every change goes to the server at once; if it isn't saved, the page shows the server's list again.
+async function acSend(method,body){
+  if(acBusy)return false;acBusy=true;let ok=false;
+  try{const x=await api("/api/redeem",{method,body});ok=x.ok;if(ok&&method!=="DELETE")AC=x.data}catch(e){}
+  acBusy=false;return ok}
+async function acLoad(){if(!(passActive()&&PASS.redeem))return;const ok=await acSend("GET");rAuto();
+  if(!ok&&!AC)document.getElementById("acBox").querySelector("p").textContent=L(["The list could not be loaded. Try again later.","No se pudo cargar la lista. Inténtalo más tarde.","Liste yüklenemedi. Daha sonra tekrar dene."])}
+async function acPut(change,done=""){
+  if(acBusy){rAuto();return false}
+  const ok=await acSend("PUT",{on:AC.on,members:AC.members.map(({id,state,name,on})=>({id,state,name,on})),...change});acDel=false;
+  if(!ok)await acSend("GET");
+  rAuto();acSay(ok?done:L(["Not saved. Check your connection and try again.","No se guardó. Revisa la conexión e inténtalo otra vez.","Kaydedilmedi. Bağlantını kontrol edip tekrar dene."]));return ok}
 function rCodes(){
+  rAuto();if(passActive()&&PASS.redeem)acLoad();
   markCodes();
   const elapsed=Date.now()-Date.parse(CODES_CHECKED+"T00:00:00Z");
   document.getElementById("codeNote").textContent=L(["Last published check","Última revisión publicada","Yayımlanan son kontrol"])+": "+fmt(parse(CODES_CHECKED))+"."+
@@ -4106,6 +4170,26 @@ document.getElementById("rost").addEventListener("click",e=>{
 document.getElementById("noBrand").addEventListener("change",e=>{S.noBrand=e.target.checked;store()});
 document.getElementById("hoyCodes").addEventListener("click",async e=>{const b=e.target.closest("[data-code]");if(!b)return;const m=document.getElementById("hoyCodeMsg");markCodes();try{await navigator.clipboard.writeText(b.dataset.code);m.textContent=T("codeCopied")(b.dataset.code)}catch(err){m.textContent=b.dataset.code}});
 document.getElementById("codeList").addEventListener("click",async e=>{const b=e.target.closest("[data-code]");if(!b)return;const m=document.getElementById("codeMsg");try{await navigator.clipboard.writeText(b.dataset.code);m.textContent=T("codeCopied")(b.dataset.code)}catch(err){m.textContent=b.dataset.code}});
+document.getElementById("acBox").addEventListener("change",e=>{if(!AC)return;
+  if(e.target.id==="acOn")acPut({on:e.target.checked});
+  else if(e.target.dataset.acm!=null)acPut({members:AC.members.map((m,i)=>i===+e.target.dataset.acm?{...m,on:e.target.checked}:m)})});
+document.getElementById("acBox").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||!AC)return;
+  if(b.dataset.acall!=null)return acPut({members:AC.members.map(m=>({...m,on:b.dataset.acall==="1"}))});
+  if(b.dataset.acx!=null)return acPut({members:AC.members.filter((m,i)=>i!==+b.dataset.acx)});
+  if(b.id==="acRef")return acLoad();
+  if(b.id==="acResume")return acPut({resume:true});
+  if(b.id==="acDel"){if(!acDel){acDel=true;b.textContent=L(["Tap again to delete everything","Toca otra vez para borrarlo todo","Hepsini silmek için tekrar dokun"]);return}
+    acDel=false;const ok=await acSend("DELETE");if(ok)AC={on:false,paused:"",checkedAt:"",codes:[],members:[]};rAuto();
+    acSay(ok?L(["List deleted from the server.","Lista borrada del servidor.","Liste sunucudan silindi."]):L(["Not deleted. Try again.","No se borró. Inténtalo otra vez.","Silinmedi. Tekrar dene."]));return}
+  if(b.id!=="acAdd")return;
+  const {out,bad}=acParse(document.getElementById("acIn").value,document.getElementById("acSt").value);
+  if(!out.length)return acSay(L(["Write a Player ID and a State on each line.","Escribe un ID de jugador y un estado en cada línea.","Her satıra oyuncu kimliği ve eyalet yaz."]));
+  if(!document.getElementById("acOk").checked)return acSay(L(["Tick the box first: only add members who agreed.","Marca antes la casilla: añade solo a miembros que estén de acuerdo.","Önce kutuyu işaretle: yalnızca kabul eden üyeleri ekle."]));
+  const all=new Map(AC.members.map(m=>[m.id,m]));out.forEach(m=>all.set(m.id,m));
+  if(all.size>100)return acSay(L(["The list holds up to 100 members.","La lista admite hasta 100 miembros.","Listeye en fazla 100 üye eklenebilir."]));
+  const state=document.getElementById("acSt").value;
+  if(await acPut({members:[...all.values()]},L([`${out.length} added.`,`${out.length} añadidos.`,`${out.length} eklendi.`])+(bad.length?" "+L([`${bad.length} lines need a Player ID and a State.`,`A ${bad.length} líneas les falta el ID o el estado.`,`${bad.length} satırda kimlik veya eyalet eksik.`]):""))){
+    document.getElementById("acSt").value=state;document.getElementById("acIn").value=bad.join("\n")}});
 document.getElementById("hoyCopy").addEventListener("click",async()=>{const t=todayText(),m=document.getElementById("hoyMsg");await chatCopy(t,m,evSample()?" "+T("evSample"):"")});
 document.getElementById("evEd").addEventListener("change",e=>{const d=e.target.dataset;if(d.en!=null)EV[+d.en].n=e.target.value.slice(0,30);else if(d.et!=null)EV[+d.et].t=e.target.value;else if(d.ee!=null)EV[+d.ee].e=+e.target.value;else return;delete EV[+(d.en??d.et??d.ee)].s;evSave();rHoy()});
 document.getElementById("evEd").addEventListener("click",e=>{const b=e.target.closest("[data-ed]");if(!b)return;EV.splice(+b.dataset.ed,1);evSave();rHoy()});
@@ -4352,8 +4436,8 @@ async function verifyPass(key,alliance){
   try{
     const r=await api("/api/pass/verify",{method:"POST",body:{key,alliance:alliance||undefined}});
     if(!r.ok||!r.data||!r.data.active){PASS.active=false;if(msg)msg.textContent=t.bad;rPassUi();return false}
-    PASS={active:true,key,alliance:r.data.alliance||alliance||"",issuedAt:r.data.issuedAt||""};
-    passStore();if(msg)msg.textContent=t.active+(PASS.alliance?" · "+PASS.alliance:"");rPassUi();return true;
+    PASS={active:true,key,alliance:r.data.alliance||alliance||"",issuedAt:r.data.issuedAt||"",redeem:r.data.redeem===true};
+    AC=null;if(location.hash==="#codigos")rCodes();passStore();if(msg)msg.textContent=t.active+(PASS.alliance?" · "+PASS.alliance:"");rPassUi();return true;
   }catch(e){if(msg)msg.textContent=t.bad;return false}
 }
 async function loadSharedRoster(id){

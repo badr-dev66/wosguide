@@ -14,6 +14,9 @@ This Worker uses only Web Standards and the Web Crypto API. It has no paid npm d
 | `session:<sessionId>` | Checkout session → Pass key with a 20-minute TTL. The first successful `GET /api/pass/from-session` claims the key; later reads return `410`. Missing records stay `404 pending` so the site can retry. |
 | `roster:<id>` | Rally roster only (name, rally type, leaders, marches, members and their joiner heroes), pass hash, edit-token hash. Foundry and Canyon sign-ups, plans and attendance are not stored |
 | `discord:<id>` | Discord webhook URL (never returned to the browser) |
+| `redeem:<passHash>` | Private member list for automatic gift codes: Player ID, State, name, selected or not |
+| `redeemlog:<passHash>` | What happened with each code for each member |
+| `redeem:index` | Which Passes have a list |
 
 Public `GET /api/rosters/:id` returns the roster, `updatedAt`, and `hasDiscordWebhook`. It never returns `editToken`, `passKeyHash`, or the Discord webhook URL.
 
@@ -120,6 +123,15 @@ npx wrangler deploy
 
 This repository change does not deploy the Worker.
 
+## 7. Automatic gift codes
+
+A cron trigger (every 5 minutes, in `wrangler.toml`) redeems the codes published on `https://wosguide.org/codes/` for the members on each private list.
+
+- **Who can use it:** only a Pass whose `pass:<sha256>` record contains `"redeem": true`. The owner adds that by hand in Workers KV. Other Passes get `403` and don't see the card on the Codes page.
+- **How it asks:** one request at a time, 2 seconds apart, at most 40 per run and one per member per run, to the same address the official Gift Code Center uses, signed the way that page signs them. It doesn't pretend to be a browser.
+- **When it stops:** a refusal (HTTP 4xx, a signature or session error) pauses the list until its owner taps "Try again". HTTP 429, or three failed connections in a row, end that run.
+- **Privacy:** Player IDs are only in KV, readable only with the Pass key. Deleting the list deletes the IDs and the results. Never put Player IDs in this repository.
+
 ## API summary
 
 | Method | Path | Auth |
@@ -135,6 +147,7 @@ This repository change does not deploy the Worker.
 | `PUT` | `/api/rosters/:id/discord` | Pass key + `X-Edit-Token` |
 | `DELETE` | `/api/rosters/:id/discord` | Pass key + `X-Edit-Token` |
 | `POST` | `/api/rosters/:id/discord/callup` | Pass key + `X-Edit-Token` |
+| `GET` / `PUT` / `DELETE` | `/api/redeem` | Pass key whose record has `"redeem": true` |
 
 Send the Pass key as `Authorization: Bearer WOS-PASS-...` or `X-Pass-Key`. JSON bodies must use `Content-Type: application/json`.
 

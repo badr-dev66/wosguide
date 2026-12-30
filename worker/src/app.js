@@ -2,6 +2,7 @@ import { corsHeaders, originAllowed, withCors } from "./cors.js";
 import { newEditToken, newPassKey, newRosterId, sha256Hex, timingSafeEqual } from "./crypto.js";
 import { maskWebhook, parseDiscordWebhook, postDiscord } from "./discord.js";
 import { kvGetJson, kvPutJson } from "./kv.js";
+import { deleteRedeem, getRedeem, putRedeem } from "./redeem.js";
 import { createCheckoutSession, verifyStripeSignature } from "./stripe.js";
 import {
   MAX_BODY,
@@ -178,7 +179,24 @@ export function createApp({ kv, env = {}, fetchImpl = fetch } = {}) {
       if (!validRosterId(id)) return json(400, { error: "bad_id" });
       return callup(req, id);
     }
+    if (path === "/api/redeem" && ["GET", "PUT", "DELETE"].includes(method)) return redeem(req, method);
     return json(404, { error: "not_found" });
+  }
+
+  // Only the holder of a Pass that the site owner has allowed ("redeem": true) can read or change a list.
+  async function redeem(req, method) {
+    const parsed = method === "PUT" ? await readJson(req) : { obj: {} };
+    if (parsed.error) return parsed.error;
+    const auth = await requirePass(kv, req, {});
+    if (auth.error) return auth.error;
+    if (auth.pass.rec.redeem !== true) return json(403, { error: "redeem_not_allowed" });
+    const { hash } = auth.pass;
+    if (method === "DELETE") {
+      await deleteRedeem(kv, hash);
+      return json(200, { deleted: true });
+    }
+    if (method === "PUT") await putRedeem(kv, hash, parsed.obj);
+    return json(200, await getRedeem(kv, hash));
   }
 
   async function checkout(req) {
@@ -254,7 +272,8 @@ export function createApp({ kv, env = {}, fetchImpl = fetch } = {}) {
       active: true,
       tier: pass.rec.tier || "founding",
       alliance: pass.rec.alliance || "",
-      issuedAt: pass.rec.issuedAt
+      issuedAt: pass.rec.issuedAt,
+      redeem: pass.rec.redeem === true
     });
   }
 
