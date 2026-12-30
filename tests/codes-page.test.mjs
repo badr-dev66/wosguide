@@ -32,7 +32,10 @@ test("the codes page warns after 48 hours", async () => {
 });
 
 test("the codes page hides a code after its last day", async () => {
-  const ends = [...(await read("codes/index.html")).matchAll(/<li data-end="([^"]+)"><code>([^<]+)/g)].map(m => [m[2], m[1]]);
+  const main = await read("index.html"), codes = JSON.parse(/const CODES=(\[[^\]]*\])/.exec(main)[1]);
+  const ends = [.../const CODES_END=\{([^}]*)\}/.exec(main)[1].matchAll(/"?(\w+)"?:"([^"]+)"/g)].map(m => [m[1], m[2]]).filter(([c]) => codes.includes(c));
+  const onPage = [...(await read("codes/index.html")).matchAll(/<li data-end="([^"]+)"><code>([^<]+)/g)].map(m => [m[2], m[1]]);
+  assert.deepEqual(onPage.sort(), [...ends].sort(), "same last days as CODES_END");
   const { server, base } = await startSite(), browser = await chromium.launch();
   try {
     for (const [code, day] of ends) for (const [at, shown] of [[-1000, true], [0, false]]) {
