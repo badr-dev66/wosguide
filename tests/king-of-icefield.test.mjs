@@ -80,7 +80,13 @@ test("each item in the points list is on the days that name it", async () => {
   assert.deepEqual(rows["Design Plan"], ["Sat, Sun", "1,440"]);
   assert.deepEqual(rows["Charm Guide or Design"], ["Mon, Wed, Thu", "2,800"]);
   assert.deepEqual(rows["Fire Crystal"], ["Mon, Tue, Fri, Sun", "2,000"]);
-  assert.match(await page.innerText("#koiPts"), /40,000 in older ones/);
+  assert.deepEqual(rows["T12 troop"], ["Thu, Sat", "61"]);
+  assert.deepEqual(rows["Expert skill speedup, 1 minute (not with gems)"], ["Mon, Tue, Wed, Fri, Sun", "30"]);
+  assert.match(await page.innerText("#koiPts"), /some still list 40,000/);
+  await page.evaluate(() => document.querySelectorAll("#koiDays details").forEach(d => { d.open = true; }));
+  const days = await page.locator("#koiDays details").allInnerTexts();
+  assert.match(days[1], /Expert Sigils[\s\S]*Fire Crystals and speedups again/);
+  assert.match(days[2], /Expert Sigils[\s\S]*only for Expert skills/);
 });
 
 test("Today, Spend smart and search lead to the guide", async () => {
