@@ -26,9 +26,6 @@ export function memoryKV() {
       if (opts && Number(opts.expirationTtl) > 0) expires.set(key, Date.now() + Number(opts.expirationTtl) * 1000);
       else expires.delete(key);
     },
-    async list({ prefix = "" } = {}) {
-      return { keys: [...store.keys()].filter(k => k.startsWith(prefix) && alive(k)).sort().map(name => ({ name })), list_complete: true };
-    },
     async delete(key) {
       store.delete(key);
       expires.delete(key);
