@@ -95,7 +95,7 @@ test("pets: costs, points and stats, and an advance is a step of its own", async
   // the source's own example: Cave Hyena 1 to 25 = 7,145 food, 45 manuals, +2.05% attack, +147,600 power, 75,000 SvS points
   await page.selectOption('[data-uc="pf"]', { label: "1" }); await page.selectOption('[data-uc="pt"]', { label: "25" });
   let t = await txt();
-  for (const x of [/Pet Food 7,145 /, /Taming Manuals 45 /, /points 75,000 /, /0\.05% → 2\.1%/, /≈ \+147,600/, /Furnace 18, state day 54/]) assert.match(t, x);
+  for (const x of [/Pet Food 7,145 /, /Taming Manuals 45 /, /points 75,000 /, /0\.05% → 2\.1%/, /≈ \+147,600/, /Furnace 18, about state day 25/]) assert.match(t, x);
   await page.selectOption('[data-uc="pi"]', { label: "Cave Lion" });
   await page.selectOption('[data-uc="pf"]', { label: "10" }); await page.selectOption('[data-uc="pt"]', { label: "10 · advanced" });
   t = await txt();
