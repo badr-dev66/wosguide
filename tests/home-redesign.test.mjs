@@ -116,6 +116,7 @@ test("What's new: every link opens its tool, in three languages", async () => {
   }
   await page.click('[data-lang="en"]');
   const opens = {
+    "King of Icefield": "#koiBox",
     "Only the Furnace": '#ucBox [data-ucm="2"][aria-pressed="true"]',
     "SvS battle plan": "#svsBattleCard",
     "Several buildings": '#ucBox [data-ucm="1"][aria-pressed="true"]',
@@ -142,7 +143,7 @@ test("What's new: an address opens its option in a new tab too, and Today is wid
   const { page } = await openPage("#hoy", { width: 320, now: "2026-12-30T12:00:00Z" });
   for (const l of ["en", "es", "tr"]) {
     await page.click(`[data-lang="${l}"]`);
-    assert.equal(await page.locator("#hoyNews .hnew a").count(), 6);
+    assert.equal(await page.locator("#hoyNews .hnew a").count(), 7);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), l);
   }
 });

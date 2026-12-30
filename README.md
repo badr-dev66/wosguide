@@ -35,6 +35,10 @@ In `index.html`, `TG_NEXT` holds the dates and groups of the next transfer and `
 
 In `index.html`, `NEWS` holds the "What's new" links on Home and Today. Add a new one at the top with the day it goes live; each one goes away by itself after 30 days.
 
+## The King of Icefield guide
+
+`#koi` in `index.html` has no menu entry: Today, Spend smart and search link to it. `KOID` holds the days and `KOIP` the points. Its dates come from `CYC.koi` and repeat every 28 days by themselves.
+
 ## Updating the search pages
 
 Don't edit the built pages by hand. After changing `data/` or the SvS point list in `index.html`, run this, or the tests fail:
