@@ -133,6 +133,44 @@ test("Transfer: damaged saved numbers do no harm", async () => {
   }
 });
 
+test("a typed power stays with its own state", async () => {
+  const { page, errors } = await openAt("2026-12-30T08:00:00Z", "#transfer", { state: { tgt: "1500", sh: { a: "1532", b: "1400", pa: "420", pb: "390" } } });
+  await page.click("#tgAns a");
+  await page.waitForFunction(() => /1532 vs State 1500/.test(document.getElementById("shBox").innerText));
+  assert.deepEqual(await page.$$eval("[data-shp]", i => i.map(x => x.value)), ["420", ""]);
+  await page.fill('[data-sh="a"]', "1600"); await page.locator('[data-sh="a"]').dispatchEvent("change");
+  await page.waitForFunction(() => /1600 vs State 1500/.test(document.getElementById("shBox").innerText));
+  assert.equal(await page.inputValue('[data-shp="pa"]'), "");
+  assert.deepEqual(errors, []);
+});
+
+test("calendar: SvS starts ticked only when the state is old enough", async () => {
+  for (const [open, want] of [["2024-07-30", true], ["2026-12-01", false]]) {
+    const { page } = await openAt("2026-12-30T08:00:00Z", "#hoy", { state: { open } });
+    await page.click("#calSum");
+    assert.equal(await page.locator("#calBox label", { hasText: "SvS" }).locator("input").isChecked(), want, open);
+  }
+});
+
+test("pages left open follow the clock, and the field in use stays", async () => {
+  const open = async (t, hash) => {
+    const ctx = await browser.newContext({ serviceWorkers: "block" }); const page = await ctx.newPage();
+    await page.addInitScript(() => localStorage.setItem("wosguia.v1", JSON.stringify({ estado: "1532", open: "2024-07-30", openSrc: "me", perfil: "f2p", stars: {} })));
+    await page.clock.install({ time: new Date(t) }); await page.goto(site.base + hash); return page;
+  };
+  const page = await open("2027-01-02T23:58:30Z", "#transfer");
+  await page.focus("#tgTo"); await page.keyboard.type("14");
+  assert.match(await page.locator("#tgWhen").innerText(), /Starts/);
+  await page.clock.runFor(150000);
+  assert.match(await page.locator("#tgWhen").innerText(), /On now/);
+  assert.match(await page.locator(".tph .on").innerText(), /Pre-Transfer/);
+  assert.equal(await page.inputValue("#tgTo"), "14");
+  const p2 = await open("2026-12-31T23:58:30Z", "#codigos"), before = await p2.locator("#codeList .code").count();
+  const dated = await p2.locator("#codeList .code", { hasText: "Ends today" }).count();
+  await p2.clock.runFor(150000);
+  assert.equal(await p2.locator("#codeList .code").count(), before - dated);
+});
+
 test("the changed pages fit a phone in every language, with nothing left in English", async () => {
   for (const lang of ["en", "es", "tr"]) for (const h of ["#hoy", "#transfer", "#linea"]) {
     const { page, errors, ctx } = await openAt("2026-12-30T08:00:00Z", h, { lang, state: { tgt: "1400" }, width: 320 });

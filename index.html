@@ -1976,7 +1976,8 @@ function rBig(){const l=bigDates();
 const calOn={};let calMin=15; // which events are ticked, and minutes of warning
 const calNext=e=>{const now=new Date(),t=new Date(e.t);if(isNaN(t))return null;return occ(e,now,new Date(Math.max(+t,now.getTime()+367*864e5)))[0]?.t||null};
 const calList=()=>{const seen={};return EV.map((e,i)=>{const k=(seen[e.n]=(seen[e.n]||0)+1);return {e,i,id:e.n+"#"+k,at:calNext(e)}}).filter(x=>x.at&&x.e.n.trim())};
-const calPick=x=>calOn[x.id]??!x.e.s;
+// SvS starts ticked, as its date is the same for everyone, but not in a state still too young for it
+const calPick=x=>calOn[x.id]??!(x.e.s||(x.e.n==="SvS"&&!S.ej&&day()<80&&x.e.t===toLocalInput(cycNext("svs",28))));
 const calHash=n=>/bear|oso|ay[ıi]/i.test(n)?"bear":/foundry/i.test(n)?"foundry":/canyon/i.test(n)?"canyon":/svs/i.test(n)?"svs":"hoy";
 const calUrl=n=>"https://wosguide.org/#"+calHash(n);
 const icsT=d=>d.toISOString().replace(/[-:]|\.\d{3}/g,"");
@@ -3309,15 +3310,16 @@ function tgCheck(){const n=tgMine(),to=tgNum(S.tgt);if(!n||!to)return "";
   const cmp=`<a href="#svshist" data-tgsh="${to}">${L(["Compare their SvS records","Comparar sus historiales de SvS","SvS geçmişlerini karşılaştır"])}</a>`;
   return a.i===b.i?`<p class="good"><b>${L(["Yes, same group.","Sí, mismo grupo.","Evet, aynı grup."])}</b> ${L([`States ${n} and ${to} are both in group ${a.i}.`,`Los estados ${n} y ${to} están en el grupo ${a.i}.`,`${n} ve ${to} numaralı eyaletler ${a.i}. grupta.`])}${soft} ${L(["You also need to meet their power cap.","También tienes que cumplir su límite de poder.","Ayrıca güç sınırına uyman gerekir."])}</p><p>${cmp}</p>`
    :`<p class="badv"><b>${L(["No, different groups.","No, grupos distintos.","Hayır, farklı gruplar."])}</b> ${L([`State ${n} is in group ${a.i} and state ${to} in group ${b.i}.`,`El estado ${n} está en el grupo ${a.i} y el ${to} en el ${b.i}.`,`${n} numaralı eyalet ${a.i}. grupta, ${to} numaralı eyalet ${b.i}. grupta.`])}${soft}</p>`}
+const tgTop=now=>{const s0=Date.parse(TG_NEXT.s+"T00:00Z"),end=s0+7*864e5,ph=tgPhase(now);return `<p class="${ph<0?"":"good"}" id="tgWhen" style="margin:8px 0 0"><b>${ph<0?L(["Starts","Empieza","Başlangıç"])+" "+cdTxt(s0-now):L(["On now, ends","En marcha, termina","Şu anda açık, bitiş"])+" "+cdTxt(end-now)}</b></p>
+  <div class="tph">${TPH.map(([a,len,name,txt],i)=>`<div class="${i===ph?"on":ph>i?"off":""}"><b>${L(name)}</b><span>${dUTC(s0+a*864e5)} – ${dUTC(s0+(a+len)*864e5-1)}</span><small>${L(txt)}</small></div>`).join("")}</div>`};
 function rTgroups(){const box=document.getElementById("tgBox");if(!box)return;
-  const n=tgMine(),now=Date.now(),s0=Date.parse(TG_NEXT.s+"T00:00Z"),end=s0+7*864e5,over=now>=end,ph=tgPhase(now);
+  const n=tgMine(),now=Date.now(),over=now>=Date.parse(TG_NEXT.s+"T00:00Z")+7*864e5;
   const card=(t,lab)=>{const r=n?tgFind(t,n):null;
     return `<div class="tgc"><span>${L(lab)} · ${L(t.d)}</span>${!n?`<b>–</b>`:r?`<b>${L(["Group","Grupo"])} ${r.i}</b><em>${L(["States","Estados"])} ${r.a}–${r.b} · ${r.b-r.a+1} ${L(["states","estados"])}</em>`:
      `<b>${L(["Not in a group","Sin grupo"])}</b><em>${n>t.g[t.g.length-1][1]?L(["Too new for transfers yet. Newer states join once they become eligible.","Aún demasiado nuevo. Los estados nuevos entran cuando son elegibles."]):L(["This state isn't listed in this event.","Este estado no aparece en este evento."])}</em>`}</div>`};
   const inp=(id,v,l)=>`<label><span>${l}</span><input id="${id}" type="number" min="1" inputmode="numeric" value="${esc(String(v))}"></label>`;
   box.innerHTML=`<h2>${L(["State Transfer","Traslado de estado","Eyalet transferi"])}</h2>
-  ${over?`<p class="note">${L(["The dates of the next transfer aren't out yet.","Aún no hay fechas para el próximo traslado.","Bir sonraki transferin tarihleri henüz açıklanmadı."])}</p>`:`<p class="${ph<0?"":"good"}" id="tgWhen" style="margin:8px 0 0"><b>${ph<0?L(["Starts","Empieza","Başlangıç"])+" "+cdTxt(s0-now):L(["On now, ends","En marcha, termina","Şu anda açık, bitiş"])+" "+cdTxt(end-now)}</b></p>
-  <div class="tph">${TPH.map(([a,len,name,txt],i)=>`<div class="${i===ph?"on":ph>i?"off":""}"><b>${L(name)}</b><span>${dUTC(s0+a*864e5)} – ${dUTC(s0+(a+len)*864e5-1)}</span><small>${L(txt)}</small></div>`).join("")}</div>`}
+  ${over?`<p class="note">${L(["The dates of the next transfer aren't out yet.","Aún no hay fechas para el próximo traslado.","Bir sonraki transferin tarihleri henüz açıklanmadı."])}</p>`:`<div id="tgTop">${tgTop(now)}</div>`}
   <h3>${L(["Where can you move?","¿A dónde puedes ir?","Nereye geçebilirsin?"])}</h3>
   <div class="g3">${inp("tgIn",n,L(["Your state number","Número de tu estado"]))}${over?"":inp("tgTo",tgNum(S.tgt),L(["State you want","Estado que quieres","İstediğin eyalet"]))}</div>
   <div id="tgAns" aria-live="polite">${over?"":tgCheck()}</div>
@@ -3397,6 +3399,8 @@ let SHI=null;const SHC={},SHP={};
 const SH0={a:"",b:"",pa:"",pb:"",n:{}};
 const shN=v=>String(v??"").trim()===""?"":ci(v,1,99999,"");
 const SHO=()=>{const o=Object.assign({},SH0,S.sh||{});o.a=shN(o.a);o.b=shN(o.b);o.pa=String(o.pa||"").slice(0,400);o.pb=String(o.pb||"").slice(0,400);if(!o.n||typeof o.n!=="object")o.n={};return o};
+// Changes the compared states. A typed power belongs to one state, so it goes when that state changes.
+const shSet=(a,b)=>{const o=SHO(),was=o.a||shN(+S.estado||"");if(a!==was)o.pa="";if(b!==o.b)o.pb="";o.a=a;o.b=b;S.sh=o;store()};
 const shGet=url=>SHP[url]||(SHP[url]=fetch(url).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete SHP[url];throw e}));
 async function shState(n){if(!SHI)SHI=await shGet("data/svs/index.json");if(!n||n>SHI.max)return null;
   const lo=Math.floor((n-1)/SHI.chunk)*SHI.chunk+1,name=String(lo).padStart(4,"0")+"-"+String(lo+SHI.chunk-1).padStart(4,"0")+".json";
@@ -3908,7 +3912,10 @@ document.getElementById("hoyCopy").addEventListener("click",async()=>{const t=to
 document.getElementById("evEd").addEventListener("change",e=>{const d=e.target.dataset;if(d.en!=null)EV[+d.en].n=e.target.value.slice(0,30);else if(d.et!=null)EV[+d.et].t=e.target.value;else if(d.ee!=null)EV[+d.ee].e=+e.target.value;else return;delete EV[+(d.en??d.et??d.ee)].s;evSave();rHoy()});
 document.getElementById("evEd").addEventListener("click",e=>{const b=e.target.closest("[data-ed]");if(!b)return;EV.splice(+b.dataset.ed,1);evSave();rHoy()});
 document.getElementById("evAdd").addEventListener("click",()=>{if(EV.length>=30)return;EV.push({n:lang==="es"?"Evento":lang==="tr"?"Etkinlik":"Event",t:toLocalInput(new Date(Date.now()+36e5)),e:7});evSave();rHoy()});
-setInterval(()=>{if(location.hash==="#hoy"&&!document.activeElement.closest?.("#evEd")&&!document.getElementById("calDet").open)rHoy()},60000);
+setInterval(()=>{if(location.hash==="#hoy"&&!document.activeElement.closest?.("#evEd")&&!document.getElementById("calDet").open)rHoy();
+  else if(location.hash==="#codigos"&&document.querySelectorAll("#codeList .code").length!==liveCodes().length)rCodes();
+  else if(location.hash==="#transfer"){const now=Date.now(),t=document.getElementById("tgTop"),over=now>=Date.parse(TG_NEXT.s+"T00:00Z")+7*864e5;
+    if(t&&!over)t.innerHTML=tgTop(now);else if(t&&!document.activeElement.closest?.("#tgBox"))rTgroups()}},60000);
 document.getElementById("calBox").addEventListener("change",e=>{if(e.target.id==="calMin")calMin=+e.target.value;
   else if(e.target.dataset.cal!=null){const x=calList().find(x=>x.i===+e.target.dataset.cal);if(x)calOn[x.id]=e.target.checked;rCalG()}});
 document.getElementById("calBox").addEventListener("click",async e=>{if(e.target.id!=="calGet")return;const m=document.getElementById("calMsg"),l=calList().filter(calPick);
@@ -3983,8 +3990,8 @@ for(const id of["fjBox","canyonBox"]){const b=document.getElementById(id);b.addE
 document.getElementById("bkBox").addEventListener("click",async e=>{const m=document.getElementById("bkMsg");
   if(e.target.id==="bkCopy"){const c=bkCode();try{await navigator.clipboard.writeText(c);m.textContent=T("copied")}catch(err){document.getElementById("bkIn").value=c;m.textContent=L(["Copy the code below.","Copia el código de abajo."])}return}
   if(e.target.id==="bkLoad"){let ok=false;try{ok=bkLoad(document.getElementById("bkIn").value)}catch(err){}if(ok)location.reload();else m.textContent=L(["That code didn't work.","Ese código no ha funcionado."])}});
-document.getElementById("shBox").addEventListener("change",e=>{const k=e.target.dataset.sh;if(!k)return;const o=SHO();o[k]=shN(e.target.value);S.sh=o;store();rSvsHist()});
-document.getElementById("shBox").addEventListener("click",e=>{if(e.target.id==="shImg"){const o=SHO();sharePng(`svs-${o.a||shN(S.estado)}-vs-${o.b}`,"SvS",shCard,"shImgMsg");return}const a=e.target.closest("[data-shb]");if(!a)return;e.preventDefault();const o=SHO();if(!o.a&&+S.estado)o.a=shN(S.estado);o.b=shN(a.dataset.shb);S.sh=o;store();rSvsHist().then(()=>{const t=document.querySelector("#shBox .tl:nth-of-type(2)");if(t)t.scrollIntoView({block:"start",behavior:"smooth"})})});
+document.getElementById("shBox").addEventListener("change",e=>{const k=e.target.dataset.sh;if(!k)return;const o=SHO(),v=shN(e.target.value);shSet(k==="a"?v:o.a||shN(+S.estado||""),k==="b"?v:o.b);rSvsHist()});
+document.getElementById("shBox").addEventListener("click",e=>{if(e.target.id==="shImg"){const o=SHO();sharePng(`svs-${o.a||shN(S.estado)}-vs-${o.b}`,"SvS",shCard,"shImgMsg");return}const a=e.target.closest("[data-shb]");if(!a)return;e.preventDefault();shSet(SHO().a||shN(+S.estado||""),shN(a.dataset.shb));rSvsHist().then(()=>{const t=document.querySelector("#shBox .tl:nth-of-type(2)");if(t)t.scrollIntoView({block:"start",behavior:"smooth"})})});
 document.getElementById("shBox").addEventListener("input",e=>{const k=e.target.dataset.shp,n=e.target.dataset.shn;if(!k&&n==null)return;const o=SHO();if(!o.a&&+S.estado)o.a=shN(S.estado);
   if(k)o[k]=e.target.value.slice(0,400);else{const v=e.target.value.slice(0,1000);if(v)o.n[n]=v;else delete o.n[n]}S.sh=o;store();if(k)shPowerBox(o)});
 document.getElementById("trBox").addEventListener("change",e=>{const k=e.target.dataset.tr;if(!k)return;const o=TRO();o[k]=k==="t"||k==="fc"?+e.target.value:e.target.value;if(k==="t"&&o.t!==12)o.m="t";S.trn=o;store();rTrain()});
@@ -4018,7 +4025,7 @@ document.getElementById("goalBox").addEventListener("click",e=>{const b=e.target
 document.getElementById("goalBox").addEventListener("change",e=>{const k=e.target.dataset.gi;if(!k)return;const g=GO();g[k]=e.target.tagName==="SELECT"&&k==="st"?e.target.value:Math.max(0,parseInt(e.target.value,10)||0);S.goal=g;store();rGoal()});
 document.getElementById("tgBox").addEventListener("change",e=>{const k={tgIn:"tgs",tgTo:"tgt"}[e.target.id];if(!k)return;S[k]=e.target.value.replace(/\D/g,"").slice(0,6);store();rTgroups()});
 document.getElementById("tgBox").addEventListener("click",e=>{const a=e.target.closest("[data-tgsh]");
-  if(a){const b=shN(a.dataset.tgsh),me=shN(tgMine());S.sh=Object.assign(SHO(),me===b?{a:me,b:""}:{a:me,b});store();return} // the link itself opens SvS history
+  if(a){const b=shN(a.dataset.tgsh),me=shN(tgMine());shSet(me,me===b?"":b);return} // the link itself opens SvS history
   if(e.target.id==="tgSee"){tgShown=tgShown?0:10;rTgroups();document.getElementById("tgSee").focus()}
   else if(e.target.id==="tgMore"){tgShown+=20;rTgStates()}});
 document.getElementById("sqBox").addEventListener("click",e=>{const b=e.target.closest("[data-sq]");if(b){S.sqm=b.dataset.sq;store();rSquad()}});
