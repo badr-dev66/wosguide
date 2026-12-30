@@ -112,28 +112,45 @@ test("What's new: every link opens its tool, in three languages", async () => {
   const { page, errors } = await openPage("#home", { now: "2026-12-30T12:00:00Z", saved: { estado: "2000", open: "2024-11-01", ej: false, perfil: "f2p", stars: {} } });
   for (const [l, title] of [["en", "What's new"], ["es", "Novedades"], ["tr", "Yenilikler"]]) {
     await page.click(`[data-lang="${l}"]`);
-    assert.equal(await page.innerText("#hnew-title"), title);
+    assert.equal(await page.innerText("#homeBox .hnew b"), title);
   }
   await page.click('[data-lang="en"]');
   const opens = {
+    "Only the Furnace": '#ucBox [data-ucm="2"][aria-pressed="true"]',
     "SvS battle plan": "#svsBattleCard",
     "Several buildings": '#ucBox [data-ucm="1"][aria-pressed="true"]',
     "Refined Crystals": "#rfBox",
     "Transfer": "#tgBox",
     "Pets": "#petBox",
   };
-  assert.deepEqual(await page.locator(".hnew a").allInnerTexts(), Object.keys(opens));
-  for (const [name, sel] of Object.entries(opens)) {
-    await page.evaluate(() => { location.hash = "#home"; });
-    await page.click(`.hnew a:text-is("${name}")`);
+  assert.deepEqual(await page.locator("#homeBox .hnew a").allInnerTexts(), Object.keys(opens));
+  for (const [view, box] of [["#home", "#homeBox"], ["#hoy", "#hoyNews"]]) for (const [name, sel] of Object.entries(opens)) {
+    await page.evaluate(v => { location.hash = v; }, view);
+    await page.click(`${box} .hnew a:text-is("${name}")`);
     await page.locator(sel).waitFor();
     await page.waitForFunction(s => { const r = document.querySelector(s).getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }, sel);
   }
   assert.deepEqual(errors, []);
 });
 
+test("What's new: an address opens its option in a new tab too, and Today is wide enough", async () => {
+  for (const [hash, k] of [["#costs-several", 1], ["#costs-furnace", 2]]) {
+    const { page, errors } = await openPage(hash);
+    await page.locator(`#ucBox [data-ucm="${k}"][aria-pressed="true"]`).waitFor();
+    assert.deepEqual(errors, []);
+  }
+  const { page } = await openPage("#hoy", { width: 320, now: "2026-12-30T12:00:00Z" });
+  for (const l of ["en", "es", "tr"]) {
+    await page.click(`[data-lang="${l}"]`);
+    assert.equal(await page.locator("#hoyNews .hnew a").count(), 6);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), l);
+  }
+});
+
 test("What's new goes away by itself after 30 days", async () => {
   const { page } = await openPage("#home", { now: "2027-01-30T12:00:00Z" });
   await page.locator(".hlaunch").waitFor();
+  await page.evaluate(() => { location.hash = "#hoy"; });
+  await page.locator("#hoyList").waitFor();
   assert.equal(await page.locator(".hnew").count(), 0);
 });

@@ -33,7 +33,7 @@ If a code has a published last day, add it to `CODES_END` in `index.html` (optio
 
 In `index.html`, `TG_NEXT` holds the dates and groups of the next transfer and `TG_CUR` the one before. When the game publishes its own list, copy it into `TG_NEXT`, change its text to "confirmed" and set `TG_OFFICIAL` to `true`.
 
-In `index.html`, `NEWS` holds the "What's new" links on Home. Add a new one at the top with the day it goes live; each one goes away by itself after 30 days.
+In `index.html`, `NEWS` holds the "What's new" links on Home and Today. Add a new one at the top with the day it goes live; each one goes away by itself after 30 days.
 
 ## Updating the search pages
 

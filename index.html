@@ -453,6 +453,7 @@ details.mrow>summary::after{content:"✎";color:var(--ice);flex:none}
   <p class="note" id="hoyNote"></p>
   <div id="hoyBig"></div>
   <div id="hoyCodes"></div>
+  <div id="hoyNews"></div>
   <div id="hoyList"></div>
   <div class="prow" style="margin:12px 0 16px"><button class="btn" type="button" id="hoyCopy" data-i="copyToday">Copy today's schedule for chat</button><span class="note" id="hoyMsg" aria-live="polite"></span></div>
   <div id="wkBox"></div>
@@ -1075,6 +1076,7 @@ html[data-view=home] main.wrap{max-width:1164px;padding:0 max(16px,2.5vw) 24px}
 #stForm input::placeholder{color:#4d6878;opacity:1}
 #stForm .btn{background:var(--deep);color:#f1f9fc;min-height:52px;padding:0 20px;font-size:17px}
 .hnew{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#hoyNews .hnew{margin:16px 0}
 .hnew b{font-size:18px;font-weight:700;margin-inline-end:4px}
 .hnew a{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border-radius:99px;background:var(--card);color:var(--ink);font-size:16px;line-height:1.25;text-decoration:none}
 .hnew a:hover{background:#1c5277}
@@ -1778,15 +1780,16 @@ function rTrack(){const left=Math.ceil((864e5-Date.now()%864e5)/6e4),lit=Math.ce
   document.querySelectorAll(".trk").forEach(e=>{e.innerHTML=Array.from({length:12},(_,i)=>`<i${i>=12-lit?' class="on"':""}></i>`).join("")});
   const b=document.getElementById("trkT");if(b)b.textContent=L([`${Math.floor(left/60)}h ${left%60}m`,`${Math.floor(left/60)} h ${left%60} min`,`${Math.floor(left/60)} sa ${left%60} dk`])}
 setInterval(rTrack,3e4);
-// "What's new" on Home: [day it went live, link, name]. Newest first. Each one goes away by itself after 30 days.
+// "What's new" on Home and Today: [day it went live, link, name]. Newest first. Each one goes away by itself after 30 days.
 const NEWS=[
+ ["2026-12-30","#costs-furnace",["Only the Furnace","Solo el Horno","Sadece Fırın"]],
  ["2026-12-30","#svs-battle",["SvS battle plan","Plan de batalla del SvS","SvS savaş planı"]],
- ["2026-12-30","#costs",["Several buildings","Varios edificios","Birkaç bina"],"many"],
+ ["2026-12-30","#costs-several",["Several buildings","Varios edificios","Birkaç bina"]],
  ["2026-12-30","#costs~h_rfc",["Refined Crystals","Cristales refinados","Rafine kristal"]],
  ["2026-12-30","#transfer",["Transfer","Traslado","Transfer"]],
  ["2026-12-30","#pets",["Pets","Mascotas","Evcil hayvanlar"]]];
 function newsHtml(){const l=NEWS.filter(([d])=>Date.now()-Date.parse(d)<30*864e5);
-  return l.length?`<nav class="hnew" aria-labelledby="hnew-title"><b id="hnew-title">${L(["What's new","Novedades","Yenilikler"])}</b>${l.map(([,h,n,k])=>`<a href="${h}"${k?` data-news="${k}"`:""}>${esc(L(n))}</a>`).join("")}</nav>`:""}
+  return l.length?`<nav class="hnew" aria-label="${L(["What's new","Novedades","Yenilikler"])}"><b>${L(["What's new","Novedades","Yenilikler"])}</b>${l.map(([,h,n])=>`<a href="${h}">${esc(L(n))}</a>`).join("")}</nav>`:""}
 function rHome(){
   placeSum("");
   const d=day(),g=gen(d),nx=g<LATEST?Math.max(0,genDay(g+1)-d):null,hasData=!!S.estado||!!S.open;
@@ -1827,7 +1830,6 @@ function rHome(){
   <div class="bleed hfaq"><div class="in"><h2>FAQ</h2><div class="faq">${[1,2,5].map(i=>`<details><summary>${T("q"+i)}</summary><p>${T("a"+i)}</p></details>`).join("")}</div></div></div>`;
   placeSum("home");rTrack();
 }
-document.getElementById("homeBox").addEventListener("click",e=>{if(!e.target.closest('[data-news="many"]'))return;const o=UCO();o.t="b";o.m.v=1;S.uc=o;store()}); // opens Upgrade costs on "Several buildings"
 // Home, step 1: the state number typed right there. Same rules as the field on My data.
 document.addEventListener("submit",e=>{if(e.target.id!=="stForm")return;e.preventDefault();
   const i=document.getElementById("hEstado"),n=i.value.replace(/\D/g,"").slice(0,5);if(!+n){i.focus();return}
@@ -1968,6 +1970,7 @@ const hm=d=>d.toLocaleTimeString(loc(),{hour:"2-digit",minute:"2-digit"});
 const utcHM=d=>String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0");
 function cdTxt(ms){if(ms<0)return T("live");const m=Math.round(ms/6e4),h=Math.floor(m/60);return h>=24?T("inD")(Math.floor(h/24),h%24):h?T("inH")(h,m%60):T("inM")(m)}
 function rHoy(){
+  document.getElementById("hoyNews").innerHTML=newsHtml();
   rWeekBox();
   const copy=L(["Copy code","Copiar código","Kodu kopyala"]);
   rBig();
@@ -3951,6 +3954,8 @@ function route(){
   if(location.hash==="#gasto~h_upg")history.replaceState(null,"","#costs~h_upg");
   if(location.hash==="#goal"){history.replaceState(null,"","#gear");gsub="goal"} // Goals now lives inside Gear
   if(location.hash==="#power")history.replaceState(null,"","#guia~tab_power"); // Upgrade tips now live in My plan
+  const ucm=({"#costs-several":1,"#costs-furnace":2})[location.hash]; // opens Buildings on "Several buildings" or "Only the Furnace"
+  if(ucm){const o=UCO();o.t="b";o.m.v=ucm;S.uc=o;store();history.replaceState(null,"","#costs")}
   const requested=location.hash.slice(1);
   if(location.hash==="#svs-budget")history.replaceState(null,"","#svs-points"); // the SvS Budget was merged into the points planner
   const svsPane=({"svs-points":"svsPointsCard","svs-checklist":"svsCheckCard","svs-battle":"svsBattleCard"})[location.hash.slice(1)];
