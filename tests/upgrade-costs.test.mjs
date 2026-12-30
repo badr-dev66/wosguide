@@ -51,6 +51,48 @@ test("changing the building resets the goal to its top level", async () => {
   assert.match(await result(page), /Barricade: .* → Level 10/);
 });
 
+test("several buildings: three camps and the Embassy from FC4 to FC7", async () => {
+  const { page, errors } = await openPage();
+  await page.click('[data-ucm="1"]');
+  const tot = () => page.locator("#ucTot").innerText().then(x => x.replace(/\s+/g, " "));
+  assert.match(await tot(), /^Fire Crystals 5,833 Refined Fire Crystals 218 /);
+  assert.match(await result(page), /Embassy 910 Fire Crystals \+ 32 Refined/);
+  assert.match(await result(page), /Lancer Camp 1,641 Fire Crystals \+ 62 Refined/);
+  assert.match(await result(page), /Furnace is not in this total/);
+  // adding the Furnace
+  await page.click('[data-ucon="0"]');
+  assert.match(await tot(), /^Fire Crystals 9,488 Refined Fire Crystals 368 /);
+  assert.doesNotMatch(await result(page), /Furnace is not in this total/);
+  await page.click('[data-ucon="0"]');
+  // one building already at FC 5
+  await page.selectOption('[data-ucx="f"][data-ucb="1"]', { label: "FC 5" });
+  assert.match(await tot(), /^Fire Crystals 5,418 Refined Fire Crystals 218 /);
+  // what the player already has, kept after a reload
+  await page.fill('[data-ucown="ucFc"]', "5000"); await page.press('[data-ucown="ucFc"]', "Tab");
+  assert.match(await page.locator("#ucFcMiss").innerText(), /418 FC and 218 Refined/);
+  await page.reload(); await page.waitForSelector("#ucFcMiss");
+  assert.match(await tot(), /^Fire Crystals 5,418 /);
+  // "All from" puts every building on the same level again
+  await page.selectOption('[data-uc="mf"]', { label: "FC 6" });
+  assert.match(await tot(), /^Fire Crystals 1,728 Refined Fire Crystals 130 /);
+  assert.deepEqual(errors, []);
+});
+
+test("several buildings: lower tops, War Academy and nothing picked", async () => {
+  const { page, errors } = await openPage();
+  await page.click('[data-ucm="1"]');
+  for (const i of [1, 4, 5, 6]) await page.click(`[data-ucon="${i}"]`);
+  assert.match(await result(page), /Pick at least one building/);
+  await page.click('[data-ucon="2"]');
+  assert.match(await result(page), /Research Center Already at its top level/);
+  await page.selectOption('[data-uc="mf"]', { label: "Level 30" });
+  await page.click('[data-ucon="7"]');
+  assert.match(await page.locator('[data-ucx="f"][data-ucb="7"] option:checked').innerText(), /Not built/);
+  await page.selectOption('[data-uc="mt"]', { label: "Level 10" });
+  assert.doesNotMatch(await result(page), /undefined|NaN/);
+  assert.deepEqual(errors, []);
+});
+
 test("chief gear: materials, SvS points and pieces", async () => {
   const { page } = await openPage();
   await page.click('[data-uct="g"]');
