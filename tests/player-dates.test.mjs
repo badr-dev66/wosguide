@@ -94,7 +94,8 @@ test("Transfer: can I move there?", async () => {
   const { page, errors } = await openAt("2026-12-30T08:00:00Z", "#transfer");
   assert.match(await page.locator("#tgWhen").innerText(), /Starts in 3d 16h/);
   const ask = async n => { await page.fill("#tgTo", n); await page.locator("#tgTo").dispatchEvent("change"); return page.locator("#tgAns").innerText(); };
-  assert.match(await ask("1400"), /Yes, same group\.[\s\S]*group 8\.[\s\S]*predicted groups/);
+  assert.match(await ask("1400"), /Yes, same group\.[\s\S]*group 8\./);
+  assert.doesNotMatch(await page.locator("#tgBox").innerText(), /predict/); // the official list is in
   assert.match(await ask("1700"), /No, different groups\. State 1532 is in group 8 and state 1700 in group 9/);
   assert.match(await ask("1310"), /Not in this transfer\. State 1310/);
   assert.match(await ask("1532"), /your own state/);

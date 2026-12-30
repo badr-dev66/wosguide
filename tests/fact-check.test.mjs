@@ -30,7 +30,7 @@ test("generations come on day 50, day 113 and then every 84 days", async () => {
 test("the timeline has the checked days, in order", async () => {
   const { page } = await openPage("#linea");
   const l = await lines(page), at = s => +/^Day (\d+)/.exec(l.find(x => x.includes(s)) || "")?.[1];
-  for (const [s, d] of [["Cave Hyena", 25], ["Fire Crystal Age", 70], ["Titan Roc", 50], ["Snow Leopard", 70], ["Cave Lion", 130], ["up to T4", 176], ["Iron Rhino", 197], ["War Academy", 225],
+  for (const [s, d] of [["Cave Hyena", 25], ["Fire Crystal Age", 70], ["Titan Roc", 50], ["Snow Leopard", 70], ["Cave Lion", 113], ["up to T4", 176], ["Iron Rhino", 197], ["War Academy", 225],
     ["Charms 12–16", 281], ["Frost Gorilla", 281], ["Fire Crystal 6–8", 323], ["Chameleon", 365], ["T5–T6", 365], ["Fire Crystal 9–10", 491], ["T12", 701]]) assert.equal(at(s), d, s);
   const n = l.map(x => +/^Day (\d+)/.exec(x)[1]);
   assert.deepEqual(n, [...n].sort((a, b) => a - b));
@@ -59,15 +59,15 @@ test("Walis Bokan in old saves, rosters and codes becomes Lumak Bokan", async ()
   assert.deepEqual(errors, []);
 });
 
-test("January transfer: official dates, predicted groups, newest states included", async () => {
+test("January transfer: official dates and groups, newest states included", async () => {
   const { page, errors } = await openPage("#transfer");
   const next = page.locator("#tgBox .tgc", { hasText: "3–9 Jan 2027" });
-  for (const [n, want] of [["4520", "4446–4520"], ["4521", "4521–4553"], ["4600", "4554–4630"]]) {
+  for (const [n, want] of [["4519", "4446–4519"], ["4520", "4520–4553"], ["4626", "4554–4626"]]) {
     await page.fill("#tgIn", n); await page.locator("#tgIn").dispatchEvent("change"); await page.waitForTimeout(100);
     const t = await next.textContent();
     assert.ok(t.includes(want) && t.includes("3–9 Jan 2027"), `${n}: ${t}`);
   }
-  assert.match(await next.textContent(), /dates official, groups predicted/);
+  assert.match(await next.textContent(), /confirmed/);
   assert.deepEqual(errors, []);
 });
 

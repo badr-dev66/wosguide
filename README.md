@@ -27,7 +27,7 @@ Change both lists and both dates, or the tests fail:
 - `CODES` and `CODES_CHECKED` in `index.html`
 - the list between `<!--CODES-->` and the date between `<!--CHECKED-->` in `codes/index.html`
 
-If a code has a published last day, add it to `CODES_END` in `index.html` (optional): the site then shows the day and hides the code after it.
+If a code has a published last day, add it to `CODES_END` in `index.html` (optional): the site then shows the day and hides the code after it. In `codes/index.html`, add the same day as `data-end` on its `<li>`.
 
 ## Updating the State Transfer
 
