@@ -33,6 +33,11 @@ test("Today: SvS, State Transfer and King of Icefield on their real dates", asyn
   b = await at("2027-01-19T10:00:00Z"); assert.match(b.join(), /King of Icefield[\s\S]*Mon,? 8 Feb/);
 });
 
+test("Today: the SvS day is the player's own day, not the UTC one", async () => {
+  const { page } = await openAt("2026-12-30T08:00:00Z", "#hoy", { tz: "Pacific/Auckland" });
+  assert.match((await big(page))[0], /Sun,? 3 Jan, 01:00 \(12:00 UTC\)/);
+});
+
 test("Today: a state too young for these events doesn't get them", async () => {
   const { page, errors } = await openAt("2026-12-30T08:00:00Z", "#hoy", { state: { estado: "4900", open: "2026-12-01" } });
   assert.equal(await page.locator("#hoyBig a").count(), 0);
@@ -52,6 +57,12 @@ test("example schedule uses the game's days, also for samples saved by an earlie
   const old = [{ n: "Bear Trap 1", t: "2026-12-29T20:30", e: 2 }, { n: "SvS", t: "2027-01-04T13:00", e: 28, s: 1 }, { n: "Foundry Battle", t: "2027-01-03T18:00", e: 14 }];
   const { page: p2 } = await openAt("2026-12-30T08:00:00Z", "#hoy", { extra: { "wosguia.events": JSON.stringify(old) } });
   assert.deepEqual(await days(p2), { "Bear Trap 10": "2026-12-29T19:30", "SvS1": "2027-01-02T12:00", "Foundry Battle2": "2027-01-03T17:00" }, "only the untouched sample moves");
+  // the Thursday Crazy Joe stays on Thursday when the Tuesday one was set by the player, or deleted
+  const thu = { n: "Crazy Joe", t: "2026-12-31T20:00", e: 14, s: 1 }, tue = { n: "Crazy Joe", t: "2027-01-05T21:00", e: 14 };
+  for (const l of [[tue, thu], [thu]]) {
+    const { page: p3 } = await openAt("2026-12-30T08:00:00Z", "#hoy", { extra: { "wosguia.events": JSON.stringify(l) } });
+    assert.equal(Object.values(await days(p3)).at(-1), "2026-12-31T19:00 s");
+  }
 });
 
 test("gift codes show their last day and go away after it", async () => {

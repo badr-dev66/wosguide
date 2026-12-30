@@ -1930,7 +1930,7 @@ const evDef=()=>[["Bear Trap 1",atUTC(0,13,0),2],["Bear Trap 2",atUTC(0,19,0),2]
 let EV=null;try{EV=JSON.parse(localStorage.getItem(EVK))}catch(e){}
 if(Array.isArray(EV))EV=EV.filter(isObj).slice(0,30).map(e=>({n:String(e.n??"").slice(0,30),t:String(e.t??""),e:num(e.e,0,366,0),...(e.s?{s:1}:{})}));
 else{EV=evDef();EV.ej=true} // s: still a sample time, not set by the player
-if(!EV.ej){const def=evDef(),seen={};EV=EV.map(e=>{if(!e.s)return e;const k=seen[e.n]=(seen[e.n]||0)+1,d=def.filter(x=>x.n===e.n)[k-1];return d?{...d}:e})} // samples saved by an earlier version had other dates
+if(!EV.ej){const def=evDef(),wd=t=>new Date(t).getUTCDay();EV=EV.map(e=>{if(!e.s)return e;const l=def.filter(x=>x.n===e.n),d=l.find(x=>wd(x.t)===wd(e.t))||l[0];return d?{...d}:e})} // samples saved by an earlier version had other dates
 const evSample=()=>!localStorage.getItem(EVK);
 const evSave=()=>{try{localStorage.setItem(EVK,JSON.stringify(EV))}catch(e){}};
 function occ(ev,from,to){const out=[];let t=new Date(ev.t);if(isNaN(t))return out;const step=(+ev.e||0)*864e5;
@@ -1960,7 +1960,7 @@ const dUTC=t=>new Date(t).toLocaleDateString(loc(),{weekday:"short",day:"numeric
 function bigDates(){const now=Date.now(),D1=864e5,out=[],old=S.ej||day()>=80;
   if(old){
     const c=+cycNext("svs",28,10*36e5),open=c-2*36e5,prep=c-5.5*D1; // Monday 00:00 to Saturday 10:00 UTC, castle at 12:00
-    const n=Math.min(5,Math.floor((now-prep)/D1)+1),at=dUTC(c)+", "+hm(new Date(c))+" ("+utcHM(new Date(c))+" UTC)";
+    const n=Math.min(5,Math.floor((now-prep)/D1)+1),at=new Date(c).toLocaleDateString(loc(),{weekday:"short",day:"numeric",month:"short"})+", "+hm(new Date(c))+" ("+utcHM(new Date(c))+" UTC)";
     out.push({at:c,h:now<open?"#svs-checklist":"#svs",n:L(["SvS castle battle","Batalla del castillo (SvS)","SvS kale savaşı"]),c:cdTxt(c-now),
      d:at,x:now<prep?L(["Preparation starts","La preparación empieza el","Hazırlık başlangıcı:"])+" "+dUTC(prep):now<open?L(["Preparation today","Preparación de hoy","Bugünkü hazırlık"])+": "+T("svs"+n):L(["The portals are open: keep your shield up if you're not fighting.","Los portales están abiertos: mantén el escudo si no luchas.","Portallar açık: savaşmıyorsan kalkanını açık tut."])})}
   const s=Date.parse(TG_NEXT.s+"T00:00Z"),e=s+7*D1,st=+S.estado||0;
