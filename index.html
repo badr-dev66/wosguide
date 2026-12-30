@@ -3660,6 +3660,8 @@ function ccMove(){if(S.ccT==null)return;
   if(!(f===3&&to===8&&n===18)&&row(to)>=0&&JSON.stringify(o.c)===JSON.stringify(UC0.c)){o.c={f:f?row(f):-1,to:row(to),n};S.uc=o}
   delete S.ccF;delete S.ccT;delete S.ccN;store()}
 function rCosts(){const box=document.getElementById("ucBox");if(!box)return;
+  // The planners below (Refined, Furnace, speedups) are about buildings, so the other tabs don't show them.
+  document.querySelectorAll('section[data-v="costs"]>.tl').forEach(x=>{x.hidden=UCO().t!=="b"});
   if(!UD){if(!udLoading){udLoading=true;fetch("data/upgrades.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{UD=d},()=>{udLoading=false;box.innerHTML=`<p class="note">${L(["Couldn't load the upgrade data. Check your connection and open this page again.","No se pudieron cargar los datos. Revisa tu conexión y vuelve a abrir esta página.","Veriler yüklenemedi. Bağlantını kontrol edip bu sayfayı yeniden aç."])}</p>`}).then(()=>{if(UD)rCosts()})}
     box.innerHTML=`<p class="note ld">${L(["Loading upgrade data…","Cargando datos…","Veriler yükleniyor…"])}</p>`;return}
   ccMove();
@@ -3899,6 +3901,7 @@ function route(){
   const v=secV||(svsPane?"svs":VIEWS.includes(requested)?requested:(!requested&&S.estado&&!S.ej&&!VIEWST?"hoy":"home"));
   const navView=v;
   document.documentElement.dataset.view=v; // Home lays out its header and account line differently
+  if(secV==="costs"&&UCO().t!=="b"){S.uc={...UCO(),t:"b"};store()} // a link to a planner opens Buildings, where the planners are
   placeSum(v);
   document.querySelectorAll("section[data-v]").forEach(s=>s.classList.toggle("on",s.dataset.v===v));
   document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.v===navView)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
@@ -4082,7 +4085,7 @@ document.getElementById("rfBox").addEventListener("change",e=>{if(e.target.id===
 document.getElementById("ucBox").addEventListener("click",e=>{const u=e.target.closest("[data-rfuse]");
   if(u){S.rfN=ci(u.dataset.rfuse,0,99999,0);store();rRefine();document.querySelector('[data-i="h_rfc"]').scrollIntoView({block:"start"});document.getElementById("rfN").focus({preventScroll:true});return}
   const b=e.target.closest("[data-uct],[data-ucm],[data-ucon]");if(!b)return;const o=UCO(),d=b.dataset;let k="uct";
-  if(d.uct)o.t=d.uct;else if(d.ucm){k="ucm";o.m.v=+d.ucm}
+  if(d.uct){o.t=d.uct;if(location.hash!=="#costs")history.replaceState(null,"","#costs")}else if(d.ucm){k="ucm";o.m.v=+d.ucm}
   else{k="ucon";const i=+d.ucon;if(o.m.on.includes(i)){o.m.on=o.m.on.filter(x=>x!==i);delete o.m.x[i]}else o.m.on.push(i)}
   S.uc=o;store();rCosts();document.querySelector(`#ucBox [data-${k}="${d[k]}"]`)?.focus({preventScroll:true})});
 document.getElementById("ucBox").addEventListener("change",e=>{const own=e.target.dataset.ucown;if(own){S[own]=Math.max(0,Math.floor(+e.target.value)||0);store();rCosts();return}const xk=e.target.dataset.ucx;
