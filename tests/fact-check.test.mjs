@@ -1,6 +1,7 @@
 // Facts checked on 26 Dec 2026: generation days, Gen 20, the Lumak Bokan rename and the January transfer.
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { startSite, chromium } from "./helpers.mjs";
 
 const site = await startSite(), browser = await chromium.launch();
@@ -77,4 +78,15 @@ test("each generation has one Hall of Heroes, one Lucky Wheel and one event hero
   for (let g = 2; g <= 19; g++) assert.deepEqual(H.filter(m => +m[2] === g).map(m => m[3]).sort(), ["eventos", "rueda", "salon"], `Gen ${g}`);
   assert.equal(H.find(m => m[1] === "Freya")[3], "salon");
   assert.equal(H.find(m => m[1] === "Gregory")[3], "eventos");
+});
+
+test("Sonya, Gisela and Bertha are described by what their Expedition skills do", async () => {
+  const main = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.doesNotMatch(main, /her buffs are lancer-only|procs that raise enemy damage taken\. Garrison|debilita a los lanceros enemigos/);
+  assert.match(main, /Sonya:\["pvp","Damage and Attack for all troops/);
+  for (const n of ["Sonya", "Gisela", "Bertha"]) { // the squad builder and the hero card use two Turkish lists
+    const en = new RegExp(`\\n${n}:\\["[^"]*","([^"]*)"`).exec(main)[1], card = new RegExp(`"${n}": "([^"]*)"`).exec(main)[1];
+    assert.ok(main.includes(`"${en}": "${card}"`), `${n}: same Turkish text in both lists`);
+  }
+  assert.match(main, /Gisela:\["gar def","Infantry Defense, plus a chance of more Defense and less damage taken/);
 });
