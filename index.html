@@ -4038,6 +4038,7 @@ document.getElementById("rsBox").addEventListener("change",e=>{const k=e.target.
   else if(k==="to")o.to=v;
   S.rs=o;store();rResearch()});
 document.getElementById("rfBox").addEventListener("input",e=>{if(e.target.id!=="rfN")return;S.rfN=ci(e.target.value,0,99999,0);store();rfRows()});
+document.getElementById("rfBox").addEventListener("change",e=>{if(e.target.id==="rfN")e.target.value=S.rfN});
 document.getElementById("ucBox").addEventListener("click",e=>{const u=e.target.closest("[data-rfuse]");
   if(u){S.rfN=ci(u.dataset.rfuse,0,99999,0);store();rRefine();document.querySelector('[data-i="h_rfc"]').scrollIntoView({block:"start"});document.getElementById("rfN").focus({preventScroll:true});return}
   const b=e.target.closest("[data-uct],[data-ucm],[data-ucon]");if(!b)return;const o=UCO(),d=b.dataset;let k="uct";

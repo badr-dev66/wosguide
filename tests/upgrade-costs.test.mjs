@@ -109,6 +109,8 @@ test("Refined Crystals planner: weeks and cost at each pace", async () => {
   assert.equal(await page.inputValue("#rfN"), "218");
   for (const v of ["1", "-5", "99999999", ""]) { await page.fill("#rfN", v); assert.doesNotMatch(await page.locator("#rfOut").innerText(), /NaN|undefined|Infinity/); }
   assert.match(await page.locator("#rfOut").innerText(), /Type how many/);
+  await page.fill("#rfN", "99999999"); await page.press("#rfN", "Tab");
+  assert.equal(await page.inputValue("#rfN"), "99999");
   for (const l of ["es", "tr"]) { await page.click(`.lang button[data-lang="${l}"]`); assert.doesNotMatch(await page.locator("#rfBox").innerText(), /NaN|undefined|Super Refinement works/); }
   assert.deepEqual(errors, []);
 });
