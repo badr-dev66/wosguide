@@ -84,5 +84,9 @@ test("Sonya, Gisela and Bertha are described by what their Expedition skills do"
   const main = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.doesNotMatch(main, /her buffs are lancer-only|procs that raise enemy damage taken\. Garrison|debilita a los lanceros enemigos/);
   assert.match(main, /Sonya:\["pvp","Damage and Attack for all troops/);
+  for (const n of ["Sonya", "Gisela", "Bertha"]) { // the squad builder and the hero card use two Turkish lists
+    const en = new RegExp(`\\n${n}:\\["[^"]*","([^"]*)"`).exec(main)[1], card = new RegExp(`"${n}": "([^"]*)"`).exec(main)[1];
+    assert.ok(main.includes(`"${en}": "${card}"`), `${n}: same Turkish text in both lists`);
+  }
   assert.match(main, /Gisela:\["gar def","Infantry Defense, plus a chance of more Defense and less damage taken/);
 });
