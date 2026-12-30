@@ -11,7 +11,6 @@ const KOFI = "https://ko-fi.com/wosguide";
 const COPY = { en: "Support WOS Guide", es: "Apoyar WOS Guide", tr: "WOS Guide'ı destekle" };
 const STATIC = [
   "codes/index.html",
-  "r4-handoff.html",
   ...build().map(([f]) => f),
 ];
 
@@ -69,7 +68,7 @@ async function picture(rows) {
 }
 
 test("static footers show the Ko-fi link on a phone without sideways scroll", async () => {
-  for (const path of ["codes/", "svs-calculator/", "es/bear-hunt/", "tr/", "r4-handoff.html"]) {
+  for (const path of ["codes/", "svs-calculator/", "es/bear-hunt/", "tr/"]) {
     const { page, ctx } = await open(path);
     const link = page.locator(`footer a[href="${KOFI}"]`);
     await link.scrollIntoViewIfNeeded();

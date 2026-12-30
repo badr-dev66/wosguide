@@ -10,7 +10,7 @@ The website [wosguide.org](https://wosguide.org), a fan-made Whiteout Survival p
 | --- | --- |
 | `index.html` | The whole main site: styles, texts in three languages and all tools |
 | `codes/index.html` | The gift codes page for search engines |
-| `r4-handoff.html` | The R4 shift handoff tool |
+| `r4-handoff.html` | Sends old links to the R4 Handoff (removed) to Home |
 | `build/pages.mjs` | Builds the pages for search engines: `svs-calculator/`, `svs-history/`, `hero-calculator/`, `upgrade-costs/`, `bear-hunt/`, `foundry-planner/`, and all of `es/` and `tr/` |
 | `gift-codes/index.html` | Alias that points search engines and visitors to `/codes/` |
 | `og.jpg` | The picture shown when someone shares a link |
