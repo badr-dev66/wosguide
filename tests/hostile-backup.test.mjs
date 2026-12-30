@@ -15,7 +15,7 @@ const roster = v => ({ cur: 0, list: [{ name: v, mode: v, leaders: v, march: v, 
 const state = v => ({ estado: v, open: "2024-07-28", ej: false, perfil: v, lang: "en", openSrc: v, stars: { Molly: v, [String(v)]: v }, furn: v, gsub: "charms", glens: v, sqm: v, tgs: v,
   gq: [v, v, v, v, v, v], ccF: v, ccT: v, ccN: v, ccG: v, ccD: v, ccS: v,
   bear: { i: v, l: v, m: v, cap: v, ms: v, n: v, ri: v, rl: v, cyc: v, nx: v, nx2: v }, tr: { need: v, have: v, wk: v, cur: v, pw: v, cap: v },
-  trn: { y: v, t: v, n: v, fc: v, m: v }, uc: { t: v, b: { i: v, f: v, to: v }, g: v }, hc: { h: v, st: v, tr: v, w: v, sh: v, g: [v, v, v, v] },
+  trn: { y: v, t: v, n: v, fc: v, m: v }, uc: { t: v, b: { i: v, f: v, to: v }, g: v, m: { v: 1, on: [0, v], f: v, to: v, x: { 0: [v, v], 1: v } } }, hc: { h: v, st: v, tr: v, w: v, sh: v, g: [v, v, v, v] },
   rs: { c: v, n: v, f: v, to: v }, goal: { k: v, st: v, lv: v, ms: v, sp: v, mi: v, lo: v, hi: v, am: v }, sh: { a: v, b: v, pa: v, pb: v, n: { 1: v } }, wa: { troop: v, inf: { [String(v)]: v }, fcs: v } });
 const backup = v => ({ "wosguia.v1": state(v), "wosguia.rosters": roster(v), "wosguia.events": [{ n: v, t: v, e: v }, { n: v, t: "2026-12-27T14:00", e: v }, v],
   "wosguia.pack": { price: v, rows: [["fc", v], [v, v], v], pre: v }, "wosguia.svsinv": { cs: v, fc: v }, "wosguia.svs": { "0-0": v }, "wosguia.me": { n: v, h: v },

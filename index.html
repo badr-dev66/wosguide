@@ -554,6 +554,9 @@ details.fj[open]{border-color:var(--fire)}
 .fold>summary::before{content:"▸";color:var(--ice);font-size:15px;transition:transform .15s}.fold[open]>summary::before{transform:rotate(90deg)}.fold[open]>summary{margin-bottom:8px}
 #goalBox label,#tgBox label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .tgg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ucp button{padding:8px 12px;font-size:14px}
+.ucr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;border-top:1px solid var(--line);padding:10px 0;margin-top:8px}
+.ucr>b,.ucr>.note{grid-column:1/-1;margin:0}.ucr label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .tgc,.gnext{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:2px}
 .tgc span,.gnext span{font-size:13px;color:var(--mute)}
 .tgc b,.gnext b{font-family:"Barlow Condensed",BarlowCondFB,sans-serif;font-size:24px;line-height:1.15}
@@ -1790,7 +1793,7 @@ const SEARCH=[
  {v:"svshist",k:"svs history record state vs state results won lost castle preparation opponent head to head compare whale power prediction historial estado resultados ganado perdido castillo preparacion rival comparar ballena poder prediccion gecmis eyalet sonuc kazandi kaybetti kale hazirlik rakip karsilastir balina guc tahmin",d:["SvS record of any state, head to head","Historial de SvS de cualquier estado, cara a cara","Herhangi bir eyaletin SvS geçmişi, karşılıklı"]},
  {v:"training",k:"troop training train troops tier t10 t11 t12 promote promotion infantry lancer marksman camp power meat wood coal iron entrenar entrenamiento tropas ascender infanteria lancero tirador campamento poder birlik egitim egitmek terfi piyade mizrakci nisanci kamp guc",d:["Resources, time and power to train troops","Recursos, tiempo y poder para entrenar tropas","Birlik eğitimi için kaynak, süre ve güç"]},
  {v:"research",k:"research tech technology tree battle growth economy lethality attack defense health deployment capacity rally research center steel t11 t12 helios exalted investigacion tecnologia arbol batalla crecimiento economia letalidad ataque defensa salud acero arastirma teknoloji savas gelisim ekonomi saldiri savunma can celik",d:["Research cost, time and bonus","Coste, tiempo y bonus de investigación","Araştırma maliyeti, süresi ve bonusu"]},
- {v:"costs",k:"pet pets mascota mascotas evcil hayvan food taming manual potion serum upgrade cost costs materials resources furnace building fire crystal fc chief gear charm alloy polishing design plans lunar amber charm guide design secrets enhancement xp essence stones mithril svs points coste costes materiales recursos horno edificio cristal equipo jefe amuleto aleacion maliyet malzeme kaynak firin bina kristal sef ekipman tilsim alasim puan",d:["What each upgrade costs, and its SvS points","Lo que cuesta cada mejora y sus puntos de SvS","Her geliştirmenin maliyeti ve SvS puanı"]},
+ {v:"costs",k:"embassy infantry lancer marksman camp camps all buildings total embajada campamento campamentos edificios elcilik kampi binalar toplam pet pets mascota mascotas evcil hayvan food taming manual potion serum upgrade cost costs materials resources furnace building fire crystal fc chief gear charm alloy polishing design plans lunar amber charm guide design secrets enhancement xp essence stones mithril svs points coste costes materiales recursos horno edificio cristal equipo jefe amuleto aleacion maliyet malzeme kaynak firin bina kristal sef ekipman tilsim alasim puan",d:["What each upgrade costs, and its SvS points","Lo que cuesta cada mejora y sus puntos de SvS","Her geliştirmenin maliyeti ve SvS puanı"]},
  {v:"herocalc",k:"shards hero stars fragmentos estrellas parca yildiz mythic calculator hero calculator stats stars star widget exclusive gear goggles gloves belt boots mastery calculadora heroe estrellas estadisticas equipo exclusivo kahraman hesaplayici yildiz istatistik ekipman lethality letalidad",d:["Hero stats by stars, widget and gear","Estadísticas del héroe según estrellas, widget y equipo","Yıldız, widget ve ekipmana göre kahraman istatistikleri"]},
  {v:"heroes",k:"heroes hero skills generation heroe habilidades kahraman yetenek nesil tier list best mejores kahramanlar beceriler",d:["What each hero is for, and the generation calendar","Para qué sirve cada héroe y calendario de generaciones","Her kahramanın görevi ve nesil takvimi"]},
  {v:"gear",k:"gear chief charms hero equipo jefe amuletos ekipman sef tilsim charm diseno pulimento ekipmani",d:["Hero gear, chief gear and charms: what to upgrade","Equipo de héroe, de jefe y amuletos: qué mejorar","Kahraman ekipmanı, şef ekipmanı ve tılsımlar"]},
@@ -3454,8 +3457,14 @@ function rResearch(){const box=document.getElementById("rsBox");if(!box)return;
 /* ---------- Upgrade costs: buildings, chief gear, charms, hero gear ---------- */
 // Data: data/upgrades.json (whiteout-survival-data by Christopher Pezza, MIT License).
 let UD=null,udLoading=false;
-const UC0={t:"b",b:{i:0,f:24,to:29},g:{f:-1,to:19,n:1},c:{f:-1,to:9,n:1},h:{n:1,ef:0,et:100,mf:0,mt:0,pf:0,pt:0},p:{i:0,f:0,to:54}};
-const UCO=()=>{const o=JSON.parse(JSON.stringify(UC0)),v=S.uc||{};o.t=["b","g","c","h","p"].includes(v.t)?v.t:o.t;for(const k of["b","g","c","h","p"])Object.assign(o[k],v[k]&&typeof v[k]==="object"?v[k]:{});return o};
+const UC0={t:"b",b:{i:0,f:24,to:29},g:{f:-1,to:19,n:1},c:{f:-1,to:9,n:1},h:{n:1,ef:0,et:100,mf:0,mt:0,pf:0,pt:0},p:{i:0,f:0,to:54},m:{v:0,on:[1,4,5,6],f:49,to:64,x:{}}};
+const UCO=()=>{const o=JSON.parse(JSON.stringify(UC0)),v=S.uc||{};o.t=["b","g","c","h","p"].includes(v.t)?v.t:o.t;for(const k of["b","g","c","h","p","m"])Object.assign(o[k],v[k]&&typeof v[k]==="object"?v[k]:{});
+  if(!Array.isArray(o.m.on))o.m.on=[...UC0.m.on];if(!isObj(o.m.x))o.m.x={};return o};
+// Several buildings at once. m.f and m.to are rows of the Furnace, which has every level; m.x holds the buildings with levels of their own.
+const ucAt=(R,k)=>k<0?-1:R.filter(r=>UD.buildings[0].r.findIndex(q=>q[0]===r[0])<=k).length-1;
+const ucMany=m=>{const N=UD.buildings[0].r.length-1,f=ci(m.f,-1,N,-1),to=Math.max(ci(m.to,0,N,N),f);
+  return {f,to,rows:UD.buildings.map((b,i)=>{if(!m.on.includes(i))return null;const R=b.r,x=Array.isArray(m.x[i])?m.x[i]:[ucAt(R,f),ucAt(R,to)],a=ci(x[0],-1,R.length-1,-1),z=Math.max(ci(x[1],-1,R.length-1,a),a);
+    const c=[0,0,0,0,0,0];let time=0;for(let j=a+1;j<=z;j++){R[j][1].forEach((v,k)=>c[k]+=v);time+=R[j][2]}return {i,b,R,a,z,c,time}}).filter(Boolean)}};
 const MAT={wood:["Wood","Madera","Odun"],coal:["Coal","Carbón","Kömür"],iron:["Iron","Hierro","Demir"],meat:["Meat","Carne","Et"],"fire-crystal":["Fire Crystals","Cristales de fuego","Ateş Kristali"],"refined-fire-crystal":["Refined Fire Crystals","Cristales de fuego refinados","Rafine Ateş Kristali"],
  "hardened-alloy":["Hardened Alloy","Aleación endurecida","Sertleştirilmiş Alaşım"],"polishing-solution":["Polishing Solution","Solución de pulido","Cilalama Solüsyonu"],"design-plans":["Design Plans","Planos de diseño","Tasarım Planı"],"lunar-amber":["Lunar Amber","Ámbar lunar","Ay Kehribarı"],
  "charm-guide":["Charm Guide","Guía de amuleto","Tılsım Rehberi"],"charm-design":["Charm Design","Diseño de amuleto","Tılsım Tasarımı"],"charm-secrets":["Charm Secrets","Secretos de amuleto","Tılsım Sırları"],
@@ -3493,10 +3502,27 @@ function rCosts(){const box=document.getElementById("ucBox");if(!box)return;
     return `<div class="g3" style="margin-top:12px">${K.map((k,i)=>`<label><span>${T(k)}</span><input data-ucown="${k}" type="number" min="0" inputmode="numeric" value="${h[i]}"></label>`).join("")}</div>
      ${h.some(x=>x)?`<div class="res${m.some(x=>x)?" bad":""}" id="ucMiss">${m.some(x=>x)?T("ccMiss")(...m.map(ucN)):T("ccOk")}</div>`:""}`};
   let body="";
-  if(t==="b"){const b=UD.buildings[ci(o.b.i,0,UD.buildings.length-1,0)],R=b.r,f=ci(o.b.f,-1,R.length-1,-1),to=Math.max(ci(o.b.to,0,R.length-1,R.length-1),f);
+  const many=t==="b"&&o.m.v===1,bLab=n=>n.replace(/^(\d+)$/,L(["Level","Nivel","Seviye"])+" $1"),NB=L(["Not built","Sin construir","Kurulmadı"]);
+  const bMode=`<div class="seg" style="margin-bottom:12px">${[[0,["One building","Un edificio","Tek bina"]],[1,["Several buildings","Varios edificios","Birkaç bina"]]].map(([k,l])=>`<button type="button" data-ucm="${k}" aria-pressed="${many===!!k}">${L(l)}</button>`).join("")}</div>`;
+  if(many){const {f,to,rows}=ucMany(o.m),F=UD.buildings[0].r,main=F.map((x,i)=>[i,bLab(x[0])]).filter(([i])=>!F[i][0].includes("-"));
+    const c=rows.reduce((a,x)=>a.map((v,k)=>v+x.c[k]),[0,0,0,0,0,0]),time=rows.reduce((a,x)=>a+x.time,0),own=["ucFc","ucRfc"].map(k=>Math.max(0,+S[k]||0)),miss=own.map((v,k)=>Math.max(0,c[4+k]-v));
+    const FCN=L(["Fire Crystals","Cristales de fuego","Ateş Kristali"]),RFN=L(["Refined","Refinados","Rafine"]),two=(a,b)=>`${ucN(a)} ${FCN}${b?` + ${ucN(b)} ${RFN}`:""}`;
+    const pick=(k,i,label,opts,cur)=>`<label><span>${label}</span><select data-ucx="${k}" data-ucb="${i}">${opts.map(([v,l])=>opt(v,l,cur)).join("")}</select></label>`;
+    body=bMode+`<p style="margin:0 0 6px"><b>${L(["Tap the buildings you want","Toca los edificios que quieres","İstediğin binalara dokun"])}</b></p>
+     <div class="seg ucp">${UD.buildings.map((b,i)=>`<button type="button" data-ucon="${i}" aria-pressed="${o.m.on.includes(i)}">${esc(b.n)}</button>`).join("")}</div>
+     <div class="g3" style="margin-top:12px">${sel("mf",L(["All from","Todos desde","Hepsi şuradan"]),[[-1,NB],...main],f)}${sel("mt",L(["All to","Todos hasta","Hepsi şuraya"]),main,to)}</div>
+     ${rows.length?`<h3 style="margin:14px 0 6px">${L(["Total","Total","Toplam"])}: ${rows.length===1?L(["1 building","1 edificio","1 bina"]):rows.length+" "+L(["buildings","edificios","bina"])}</h3><div id="ucTot">${list([...UD.res.slice(4),...UD.res.slice(0,4)],[...c.slice(4),...c.slice(0,4)])}</div>
+     ${c[4]||c[5]?`<div class="g3" style="margin-top:12px">${[["ucFc",T("l_fcHave")],["ucRfc",T("l_rfcHave")]].map(([k,l],j)=>`<label><span>${l}</span><input data-ucown="${k}" type="number" min="0" inputmode="numeric" value="${own[j]}"></label>`).join("")}</div>
+     ${own.some(x=>x)?`<div class="res${miss.some(x=>x)?" bad":""}" id="ucFcMiss" style="margin-top:8px">${miss.some(x=>x)?T("upNeed")(ucN(miss[0]),ucN(miss[1])):T("upReady")}</div>`:""}`:""}
+     ${time?`<p style="margin:10px 0 0">${L(["Build time, one after another","Tiempo de construcción, uno tras otro","Arka arkaya inşa süresi"])}: <b>${ucDur(time)}</b></p><p class="note" style="margin:2px 0 0">${L(["Before your build-speed bonuses and helps, so yours will be shorter.","Antes de tus bonus de velocidad y ayudas, así que el tuyo será más corto.","Hız bonusların ve yardımlardan önce, yani seninki daha kısa olur."])}</p>`:""}
+     ${o.m.on.includes(0)?"":`<p class="note" style="margin:6px 0 0">${L(["The Furnace is not in this total. Tap it above if yours has to go up too.","El Horno no está en este total. Tócalo arriba si también tienes que subirlo.","Fırın bu toplamda yok. Onu da yükseltmen gerekiyorsa yukarıdan dokun."])}</p>`}
+     <h3 style="margin:16px 0 0">${L(["Each building","Cada edificio","Her bina"])}</h3><p class="note" style="margin:2px 0 0">${L(["Is one at another level? Change it here.","¿Alguno está en otro nivel? Cámbialo aquí.","Biri başka seviyede mi? Buradan değiştir."])}</p>
+     ${rows.map(x=>{const ops=x.R.map((r,j)=>[j,bLab(r[0])]);return `<div class="ucr"><b>${esc(x.b.n)}</b><span class="note">${x.a===x.z?(x.z===x.R.length-1?L(["Already at its top level","Ya está en su nivel máximo","Zaten en son seviyesinde"]):L(["Nothing to pay","Nada que pagar","Ödenecek bir şey yok"])):x.c[4]||x.c[5]?two(x.c[4],x.c[5]):L(["No Fire Crystals","Sin cristales de fuego","Ateş Kristali gerekmez"])}</span>${pick("f",x.i,FROM,[[-1,NB],...ops],x.a)}${pick("t",x.i,TO,x.z<0?[[-1,NB],...ops]:ops,x.z)}</div>`}).join("")}`
+     :`<p class="note">${L(["Pick at least one building.","Elige al menos un edificio.","En az bir bina seç."])}</p>`}`}
+  else if(t==="b"){const b=UD.buildings[ci(o.b.i,0,UD.buildings.length-1,0)],R=b.r,f=ci(o.b.f,-1,R.length-1,-1),to=Math.max(ci(o.b.to,0,R.length-1,R.length-1),f);
     const lab=i=>i<0?L(["Not built","Sin construir","Kurulmadı"]):R[i][0].replace(/^(\d+)$/,L(["Level","Nivel","Seviye"])+" $1");
     const c=sum(R,f,to,r=>r[1]),time=sum(R,f,to,r=>[r[2]])[0]||0;
-    body=`<div class="g3">${sel("bi",L(["Building","Edificio","Bina"]),UD.buildings.map((x,i)=>[i,x.n]),UD.buildings.indexOf(b))}
+    body=bMode+`<div class="g3">${sel("bi",L(["Building","Edificio","Bina"]),UD.buildings.map((x,i)=>[i,x.n]),UD.buildings.indexOf(b))}
      ${sel("bf",FROM,[[-1,lab(-1)],...R.map((r,i)=>[i,lab(i)])],f)}${sel("bt",TO,R.map((r,i)=>[i,lab(i)]),to)}</div>
      <h3 style="margin:14px 0 6px">${esc(b.n)}: ${esc(lab(f))} → ${esc(lab(to))}</h3>${list(UD.res,c)}
      ${time?`<p style="margin:10px 0 0">${L(["Build time","Tiempo de construcción","İnşa süresi"])}: <b>${ucDur(time)}</b></p><p class="note" style="margin:2px 0 0">${L(["Before your build-speed bonuses and helps, so yours will be shorter.","Antes de tus bonus de velocidad y ayudas, así que el tuyo será más corto.","Hız bonusların ve yardımlardan önce, yani seninki daha kısa olur."])}</p>`:""}
@@ -3842,8 +3868,14 @@ document.getElementById("rsBox").addEventListener("change",e=>{const k=e.target.
   else if(k==="f"){o.f=v;if(o.to>=0&&o.to<v)o.to=v}
   else if(k==="to")o.to=v;
   S.rs=o;store();rResearch()});
-document.getElementById("ucBox").addEventListener("click",e=>{const b=e.target.closest("[data-uct]");if(!b)return;const o=UCO();o.t=b.dataset.uct;S.uc=o;store();rCosts()});
-document.getElementById("ucBox").addEventListener("change",e=>{const own=e.target.dataset.ucown;if(own){S[own]=Math.max(0,Math.floor(+e.target.value)||0);store();rCosts();return}const k=e.target.dataset.uc;if(!k)return;const o=UCO(),v=+e.target.value;
+document.getElementById("ucBox").addEventListener("click",e=>{const b=e.target.closest("[data-uct],[data-ucm],[data-ucon]");if(!b)return;const o=UCO(),d=b.dataset;let k="uct";
+  if(d.uct)o.t=d.uct;else if(d.ucm){k="ucm";o.m.v=+d.ucm}
+  else{k="ucon";const i=+d.ucon;if(o.m.on.includes(i)){o.m.on=o.m.on.filter(x=>x!==i);delete o.m.x[i]}else o.m.on.push(i)}
+  S.uc=o;store();rCosts();document.querySelector(`#ucBox [data-${k}="${d[k]}"]`)?.focus({preventScroll:true})});
+document.getElementById("ucBox").addEventListener("change",e=>{const own=e.target.dataset.ucown;if(own){S[own]=Math.max(0,Math.floor(+e.target.value)||0);store();rCosts();return}const xk=e.target.dataset.ucx;
+  if(xk){const o=UCO(),i=+e.target.dataset.ucb,x=ucMany(o.m).rows.find(q=>q.i===i),v=+e.target.value;o.m.x[i]=xk==="f"?[v,Math.max(v,x.z)]:[Math.min(v,x.a),v];S.uc=o;store();rCosts();return}
+  const k=e.target.dataset.uc;if(!k)return;const o=UCO(),v=+e.target.value;
+  if(k==="mf"||k==="mt"){const m=ucMany(o.m);o.m.f=k==="mf"?v:Math.min(v,m.f);o.m.to=k==="mt"?v:Math.max(v,m.to);o.m.x={};S.uc=o;store();rCosts();return}
   const M={bi:["b","i"],bf:["b","f"],bt:["b","to"],gf:["g","f"],gt:["g","to"],gn:["g","n"],cf:["c","f"],ct:["c","to"],cn:["c","n"],hn:["h","n"],hef:["h","ef"],het:["h","et"],hmf:["h","mf"],hmt:["h","mt"],hpf:["h","pf"],hpt:["h","pt"],pi:["p","i"],pf:["p","f"],pt:["p","to"]}[k];if(!M)return;
   o[M[0]][M[1]]=v;if(k==="bi"){const R=UD.buildings[v].r;o.b.f=Math.min(o.b.f,R.length-2);o.b.to=R.length-1}
   if(k==="pi"){const n=petSteps(UD.petLv[UD.pets[v][2]]).length;o.p.to=n-1;o.p.f=Math.min(ci(o.p.f,0,999,0),n-2)}
