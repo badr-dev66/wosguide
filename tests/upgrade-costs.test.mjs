@@ -93,6 +93,38 @@ test("several buildings: lower tops, War Academy and nothing picked", async () =
   assert.deepEqual(errors, []);
 });
 
+test("Refined Crystals planner: weeks and cost at each pace", async () => {
+  const { page, errors } = await openPage();
+  const row = m => page.locator(`[data-rfp="${m}"]`).innerText().then(x => x.replace(/\s+/g, " "));
+  await page.fill("#rfN", "218");
+  // 26 a week: 19 x 20 + 10, then 6 half-price at 25 = 540 for 20 x 1.45 + 6 x 2.15 = 41.9
+  assert.match(await row(20), /540 Fire Crystals for about 42 Refined Time with average luck 5 weeks \+ 1 day Fire Crystals spent 2,810/);
+  assert.match(await row(1), /70 Fire Crystals for about 10 Refined/);
+  assert.match(await row(14), /330 Fire Crystals for about 29 Refined/);
+  assert.match(await row(40), /1,690 Fire Crystals for about 91 Refined/);
+  assert.match(await row(60), /3,780 Fire Crystals for about 156 Refined/);
+  assert.match(await row(94), /8,710 Fire Crystals for about 279 Refined Time with average luck 1 day /);
+  // kept after a reload; zero and silly numbers don't break it
+  await page.reload(); await page.waitForSelector("#rfN");
+  assert.equal(await page.inputValue("#rfN"), "218");
+  for (const v of ["1", "-5", "99999999", ""]) { await page.fill("#rfN", v); assert.doesNotMatch(await page.locator("#rfOut").innerText(), /NaN|undefined|Infinity/); }
+  assert.match(await page.locator("#rfOut").innerText(), /Type how many/);
+  await page.fill("#rfN", "99999999"); await page.press("#rfN", "Tab");
+  assert.equal(await page.inputValue("#rfN"), "99999");
+  for (const l of ["es", "tr"]) { await page.click(`.lang button[data-lang="${l}"]`); assert.doesNotMatch(await page.locator("#rfBox").innerText(), /NaN|undefined|Super Refinement works/); }
+  assert.deepEqual(errors, []);
+});
+
+test("the building calculator sends its missing Refined to the planner", async () => {
+  const { page } = await openPage();
+  assert.equal(await page.locator("[data-rfuse]").count(), 0);
+  await page.click('[data-ucm="1"]');
+  await page.fill('[data-ucown="ucRfc"]', "18"); await page.press('[data-ucown="ucRfc"]', "Tab");
+  await page.click("[data-rfuse]");
+  assert.equal(await page.inputValue("#rfN"), "200");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "rfN");
+});
+
 test("chief gear: materials, SvS points and pieces", async () => {
   const { page } = await openPage();
   await page.click('[data-uct="g"]');
