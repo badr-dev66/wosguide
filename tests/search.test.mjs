@@ -195,7 +195,7 @@ test('"fc" puts the Upgrade planner first', async () => {
   const { page } = await openPage();
   await page.fill("#q", "fc");
   assert.equal(await firstName(page), "Upgrade planner");
-  for (const q of ["refined crystals", "super refinement"]) {
+  for (const q of ["refined crystals", "super refinement", "superrefinamiento"]) {
     await page.fill("#q", q);
     assert.equal(await firstName(page), "Refined Crystals planner", q);
   }
