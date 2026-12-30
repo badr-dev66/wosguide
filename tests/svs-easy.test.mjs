@@ -6,13 +6,16 @@ import { startSite, chromium } from "./helpers.mjs";
 
 const site = await startSite(), browser = await chromium.launch();
 after(async () => { await browser.close(); site.server.close(); });
-const SVDEF = { cs: 6000, rs: 4000, gs: 8000, fc: 300, rfc: 5, fcs: 400, sig: 2, bok: 500, pt: 6, bst: 20, mit: 3, t10: 3000 };
+const SVDEF = { cs: 6000, rs: 4000, gs: 8000, fc: 300, rfc: 5, fcs: 400, sig: 2, bok: 500, pt: 6, bst: 20, mit: 3, t10: 3000, spin: 0, myt: 0, awm: 0, wid: 0, ess: 0 };
 const HOURS = new Set(["cs", "rs", "gs"]);
 
-async function openPage(hash = "#svs", inv) {
+// Fixed to a week without SvS, as the page follows the preparation day
+async function openPage(hash = "#svs", inv, time = "2027-01-13T09:00:00Z", store) {
   const ctx = await browser.newContext({ serviceWorkers: "block" });
   if (inv) await ctx.addInitScript(v => localStorage.setItem("wosguia.svsinv", v), JSON.stringify(inv));
+  if (store) await ctx.addInitScript(o => { for (const [k, v] of Object.entries(o)) if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, store);
   const page = await ctx.newPage(), errors = [];
+  await page.clock.setFixedTime(new Date(time));
   page.on("pageerror", e => errors.push(String(e)));
   await page.goto(site.base + hash);
   await page.waitForSelector("#svOut .res");
@@ -78,10 +81,10 @@ test("old Budget links open the points planner", async () => {
   assert.deepEqual(errors, []);
 });
 
-test("jump order: points, checklist", async () => {
+test("jump order: points, checklist, battle day", async () => {
   const { page } = await openPage();
   const order = await page.$$eval(".svs-jumps a", as => as.map(a => a.dataset.svsJump));
-  assert.deepEqual(order, ["points", "check"]);
+  assert.deepEqual(order, ["points", "check", "battle"]);
 });
 
 test("SvS in three languages", async () => {
@@ -102,3 +105,54 @@ test("folds show an open/closed arrow", async () => {
   }
 });
 
+test("charms are never on Day 5, the only day chief gear scores", async () => {
+  const { page } = await openPage();
+  const days = await page.$$eval("#svsList details", ds => ds.map(d => d.textContent));
+  assert.match(days[4], /Chief gear \(the only day it scores\)/);
+  assert.doesNotMatch(days[4], /charm/i);
+  for (const d of [0, 2, 3]) assert.match(days[d], /Chief charms/, `day ${d + 1}`);
+});
+
+test("preparation day 3: today is open and items move to a day that still scores", async () => {
+  const { page, errors } = await openPage("#svs", undefined, "2026-12-30T09:00:00Z");
+  assert.match(await page.locator("#svNow").innerText(), /Today: Day 3/);
+  assert.deepEqual(await page.$$eval("#svsList details", ds => ds.map(d => d.open)), [false, false, true, false, false]);
+  assert.match(await page.locator("#svsList details").nth(2).locator("summary").innerText(), /Today/);
+  const rows = await page.$$eval("#svOut .dayrow", r => r.map(x => x.innerText.replace(/\s+/g, " ")));
+  assert.equal(rows.length, 3);
+  assert.match(rows[2], /Day 5.*Construction speedups.*Fire Crystals/);
+  assert.match(rows[0], /Expert Sigils/);
+  assert.match(await page.locator("#svOut .res").textContent(), /2,724,000 points from today on/);
+  assert.deepEqual(errors, []);
+});
+
+test("day 4: what can't score any more is named and left out", async () => {
+  const { page } = await openPage("#svs", undefined, "2026-12-31T00:00:00Z");
+  assert.match(await page.locator("#svOut").innerText(), /No longer scores this week: Expert Sigils, Books of Knowledge, Polar Terror rallies you start, Beast kills/);
+  assert.deepEqual(await page.$$eval("#svPush option", o => o.map(x => x.value)), ["5"]);
+});
+
+test("the days change at the right minute, and Saturday 10:00 UTC is battle day", async () => {
+  for (const [t, re] of [["2026-12-27T23:59:00Z", /Preparation starts/], ["2026-12-28T00:00:00Z", /Day 1/], ["2027-01-02T09:59:00Z", /Day 5/], ["2027-01-02T10:00:00Z", /Battle day/], ["2027-01-02T21:59:00Z", /Battle day/], ["2027-01-02T22:01:00Z", /Preparation starts/]]) {
+    const { page } = await openPage("#svs", undefined, t);
+    assert.match(await page.locator("#svNow").innerText(), re, t);
+  }
+});
+
+test("battle day card opens from its link with the four times", async () => {
+  const { page, errors } = await openPage("#svs-battle", undefined, "2026-12-30T09:00:00Z");
+  const t = await page.locator("#svsBattleCard").innerText();
+  for (const h of ["10:00 UTC", "12:00 UTC", "17:00 UTC", "22:00 UTC"]) assert.ok(t.includes(h), h);
+  assert.match(t, /Saturday 2 January/);
+  assert.deepEqual(errors, []);
+});
+
+test("ticks stay during one SvS and clear for the next", async () => {
+  const old = { "wosguia.svs": JSON.stringify({ "0-1": true }) };
+  const { page } = await openPage("#svs", undefined, "2026-12-30T09:00:00Z", old);
+  const on = () => page.locator('[data-sv="0-1"]').isChecked();
+  assert.equal(await on(), true, "ticks from before this change are kept");
+  await page.reload(); assert.equal(await on(), true);
+  await page.clock.setFixedTime(new Date("2027-01-03T09:00:00Z"));
+  await page.reload(); assert.equal(await on(), false);
+});
