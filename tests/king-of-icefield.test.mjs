@@ -51,12 +51,14 @@ test("a young state is told it comes later; without a state no hero is named", a
   assert.match(await page.innerText("#koiBox"), /shards of the event's hero/);
 });
 
-test("the event hero stays the same all day", async () => {
-  for (const time of ["2027-01-11T08:00:00Z", "2027-01-11T16:00:00Z"]) {
-    // state day 869 on 11 January 2027, right at a change of generation
-    const { page } = await openAt(time, { state: { open: "2024-08-25" } });
-    assert.match(await page.innerText("#koiBox"), /shards of Ligeia/, time);
-  }
+test("the event hero depends on the event's date, not on the hour or the time zone", async () => {
+  // opened 25 August 2024: state day 869 on 11 January 2027, the first day of generation 12; a day later it is still 11
+  for (const tz of ["Europe/Madrid", "Pacific/Auckland", "America/Los_Angeles"]) for (const time of ["2027-01-11T08:00:00Z", "2027-01-11T16:00:00Z"])
+    for (const [open, hero] of [["2024-08-25", "Ligeia"], ["2024-08-26", "Lloyd"]]) {
+      const { page } = await openAt(time, { tz, state: { open } });
+      assert.ok((await page.innerText("#koiBox")).includes("shards of " + hero), [tz, time, open].join());
+      await page.context().close();
+    }
 });
 
 test("an open page follows the time: next event, and a state that gets old enough", async () => {
