@@ -56,14 +56,17 @@ test("Google links carry the event, and follow the ticks", async () => {
 test("sample times are never added unless the player ticks them", async () => {
   const { page, ctx } = await openPage("#hoy");
   await page.click("#calSum");
-  assert.equal(await page.locator("#calBox [data-cal]:checked").count(), 0);
+  // SvS has the same date for everyone, so it isn't a sample and starts ticked
+  const svs = page.locator("#calBox label", { hasText: "SvS" }).locator("input");
+  assert.equal(await page.locator("#calBox [data-cal]:checked").count(), 1); assert.ok(await svs.isChecked());
+  await svs.uncheck();
   await page.click("#calGet");
   assert.match(await page.textContent("#calMsg"), /Tick at least one event/);
   // setting one real time ticks that event only, and that survives a reload
   await page.evaluate(() => { document.getElementById("evEd").closest("details").open = true; });
   await page.fill('#evEd [data-et="0"]', "2027-01-03T20:00"); await page.press('#evEd [data-et="0"]', "Tab");
   await page.reload(); await page.click("#calSum");
-  assert.deepEqual(await page.locator("#calBox [data-cal]:checked").evaluateAll(a => a.map(x => x.dataset.cal)), ["0"]);
+  assert.deepEqual(await page.locator("#calBox [data-cal]:checked").evaluateAll(a => a.map(x => x.dataset.cal)), ["0", "6"]);
   await ctx.close();
 });
 
