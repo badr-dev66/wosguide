@@ -1,6 +1,6 @@
 # WOS Guide Founding Alliance Pass Worker
 
-Cloudflare Worker + KV backend for the €15 Founding Alliance Pass: Stripe Checkout, pass verification, cloud-saved alliance rosters, and server-side Discord call-ups.
+Cloudflare Worker + KV backend for the €15 Founding Alliance Pass: Stripe Checkout, pass verification, cloud-saved Rally rosters, and server-side Discord call-ups.
 
 This Worker uses only Web Standards and the Web Crypto API. It has no paid npm dependencies and is meant to run on the Cloudflare Workers free tier.
 
@@ -12,7 +12,7 @@ This Worker uses only Web Standards and the Web Crypto API. It has no paid npm d
 | --- | --- |
 | `pass:<sha256>` | Hashed pass metadata: tier, alliance, issuedAt |
 | `session:<sessionId>` | Checkout session → Pass key with a 20-minute TTL. The first successful `GET /api/pass/from-session` claims the key; later reads return `410`. Missing records stay `404 pending` so the site can retry. |
-| `roster:<id>` | Sanitized roster JSON, pass hash, edit-token hash |
+| `roster:<id>` | Rally roster only (name, rally type, leaders, marches, members and their joiner heroes), pass hash, edit-token hash. Foundry and Canyon sign-ups, plans and attendance are not stored |
 | `discord:<id>` | Discord webhook URL (never returned to the browser) |
 
 Public `GET /api/rosters/:id` returns the roster, `updatedAt`, and `hasDiscordWebhook`. It never returns `editToken`, `passKeyHash`, or the Discord webhook URL.
