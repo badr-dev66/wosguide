@@ -22,9 +22,9 @@ const onView = (page, v) => page.waitForFunction(v => document.querySelector(`se
 
 const ORDER = {
   start: "home hoy guia linea codigos datos",
-  ally: "svs svshist foundry canyon bear rally stats chat-templates handoff",
+  ally: "svs svshist foundry canyon bear rally stats chat-templates",
   hero: "heroes herocalc gear pets tropas training academy",
-  grow: "power costs research",
+  grow: "costs research",
   spend: "gasto tiendas transfer",
 };
 
@@ -143,18 +143,16 @@ test("phone: quick access is one wide tile, two side by side, one wide, all read
   await ctx.close();
 });
 
-test("upgrade tips: the goal planner comes first, tips fold away", async () => {
-  const { page } = await openPage("#power");
-  await page.waitForSelector("#goalBox h2");
-  const order = await page.evaluate(() => {
-    const g = document.getElementById("goalBox"), t = document.getElementById("powerTips");
-    return !!(g.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING);
-  });
-  assert.ok(order, "goal planner above the tips");
+test("upgrade tips fold away inside My plan, and old #power links open them", async () => {
+  const { page, errors } = await openPage("#power");
+  await onView(page, "guia");
   assert.equal(await page.locator("#powerTips details.fold").count(), 3);
   assert.equal(await page.locator("#powerTips details[open]").count(), 0, "tips start closed");
+  await page.waitForTimeout(200);
+  assert.ok(await page.evaluate(() => { const r = document.querySelector('[data-i="tab_power"]').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), "the tips are in view");
   await page.locator("#powerTips details.fold summary").first().click();
   assert.equal(await page.locator("#powerTips ol.pwr li").first().isVisible(), true);
+  assert.deepEqual(errors, []);
 });
 
 test("spend smart: top 5 packs, the rest behind Show all", async () => {
@@ -171,7 +169,7 @@ test("spend smart: top 5 packs, the rest behind Show all", async () => {
 
 test("one heading style: page titles have no emoji in front", async () => {
   const { page } = await openPage("#power");
-  for (const v of ["stats", "power", "transfer", "heroes", "datos"]) {
+  for (const v of ["stats", "guia", "transfer", "heroes", "datos"]) {
     await page.evaluate(v => { location.hash = "#" + v; }, v);
     await page.waitForTimeout(400);
     for (const lang of ["en"]) {
@@ -181,11 +179,78 @@ test("one heading style: page titles have no emoji in front", async () => {
   }
 });
 
-test("chat art lives with the templates", async () => {
+test("removed parts are gone, and the old R4 Handoff link goes Home", async () => {
   const { page } = await openPage("#chat-templates");
-  assert.equal(await page.locator('section[data-v="chat-templates"] #artBox').count(), 1);
-  assert.equal(await page.locator('section[data-v="tools"] #artBox').count(), 0);
-  assert.ok((await page.locator("#artBox").textContent()).trim().length > 0, "art is drawn");
+  assert.equal(await page.locator("#artBox, [data-art]").count(), 0);
+  assert.equal(await page.locator('.tabs a[href*="handoff"]').count(), 0);
+  await page.goto(base + "r4-handoff.html");
+  await page.waitForURL(base);
+});
+
+test("R4 Handoff: a draft saved on the device can still be read and copied, and is not erased", async () => {
+  const { page, errors } = await openPage("#home");
+  const task = (o) => ({ taskName: "", priority: "1", owner: "", backup: "", date: "", time: "", notes: "", ...o });
+  const saved = (lang, tasks) => page.evaluate(v => localStorage.setItem("wosguia.r4Handoff.v1", v), JSON.stringify({ lang, tasks }));
+  await saved("es", [task({ taskName: "Abrir la trampa <b>", owner: "Oficial Uno", backup: "Oficial Dos", date: "2027-01-02", time: "19:00", notes: "Avisar antes", priority: "2" }), task({}), task({ notes: "Solo nota", date: "2027-01-03" })]);
+  await page.goto(base + "r4-handoff.html");
+  const text = await page.locator("#out").inputValue();
+  for (const t of ["1. [Urgente] Abrir la trampa <b>", "Oficial Uno", "Oficial Dos", "2027-01-02 19:00 UTC", "Avisar antes", "Solo nota", "2027-01-03"]) assert.ok(text.includes(t), t);
+  assert.ok(await page.evaluate(() => localStorage.getItem("wosguia.r4Handoff.v1")));
+  await saved("en", [task({}), task({}), task({})]);
+  await page.goto(base + "r4-handoff.html");
+  await page.waitForURL(base);
+  assert.deepEqual(errors, []);
+});
+
+test("charms: levels saved in the old Gear calculator move to Upgrade costs once", async () => {
+  const { page } = await openPage("#home");
+  const key = "wosguia.v1";
+  const open = async (o) => {
+    await page.evaluate(([k, o]) => { const s = JSON.parse(localStorage.getItem(k) || '{"open":"2026-08-01"}'); delete s.uc; localStorage.setItem(k, JSON.stringify(Object.assign(s, o))); }, [key, o]);
+    await page.goto(base + "?m" + JSON.stringify(o).length + "#gear");
+    await page.click('[data-gs="charms"]');
+    await page.click("[data-charmcost]");
+    await page.waitForSelector('[data-uc="cf"]');
+    const lab = k => page.$eval(`[data-uc="${k}"]`, e => e.selectedOptions[0].textContent.trim());
+    return [await lab("cf"), await lab("ct"), await lab("cn")];
+  };
+  assert.deepEqual(await open({ ccF: 5, ccT: 12, ccN: 6, ccS: 7 }), ["Level 5", "Level 12", "6"]);
+  assert.equal(await page.locator('[data-ucown="ccS"]').inputValue(), "7");
+  assert.equal(await page.evaluate(k => "ccT" in JSON.parse(localStorage.getItem(k)), key), false);
+  assert.deepEqual(await open({ ccF: 0, ccT: 18, ccN: 1 }), ["Nothing yet", "Level 18", "1"]);
+  assert.equal((await open({ ccF: 3, ccT: 8, ccN: 18 }))[0], "Nothing yet", "the old starting values are not a choice");
+});
+
+test("heroes: the generation calendar starts folded and opens", async () => {
+  const { page } = await openPage("#heroes");
+  assert.equal(await page.locator("#hBody").isVisible(), false);
+  await page.click("#hCal summary");
+  assert.equal(await page.locator("#hBody tr").first().isVisible(), true);
+});
+
+test("charms: Gear sends to Upgrade costs, which counts what the player already has", async () => {
+  const { page, errors } = await openPage("#gear");
+  await page.click('[data-gs="charms"]');
+  assert.equal(await page.locator("#ccFrom").count(), 0);
+  await page.click("[data-charmcost]");
+  await onView(page, "costs");
+  await page.waitForSelector('[data-ucown="ccG"]');
+  await page.selectOption('[data-uc="cf"]', "2");
+  const to = await page.$$eval('[data-uc="ct"] option', os => os.find(o => o.textContent.trim() === "Level 8").value);
+  await page.selectOption('[data-uc="ct"]', to);
+  await page.selectOption('[data-uc="cn"]', "18");
+  assert.equal(await page.locator("#ucMiss").count(), 0, "nothing typed, nothing extra shown");
+  await page.fill('[data-ucown="ccG"]', "1520"); await page.press('[data-ucown="ccG"]', "Tab");
+  assert.match(await page.locator("#ucMiss").innerText(), /10,000 Guides, 25,200 Designs/);
+  await page.fill('[data-ucown="ccG"]', "11520"); await page.press('[data-ucown="ccG"]', "Tab");
+  await page.fill('[data-ucown="ccD"]', "25200"); await page.press('[data-ucown="ccD"]', "Tab");
+  assert.match(await page.locator("#ucMiss").innerText(), /enough/);
+  assert.deepEqual(errors, []);
+});
+
+test("foundry: the Discord setup is hidden without the Pass", async () => {
+  const { page } = await openPage("#foundry");
+  assert.equal(await page.locator("#discordBox").isVisible(), false);
 });
 
 test("no text sends players to Tools for the SvS checklist", async () => {

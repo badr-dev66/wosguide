@@ -27,7 +27,7 @@ test("built pages are up to date (run: node build/pages.mjs)", () => {
 });
 
 test("every page has its own title, description, canonical, and one h1", () => {
-  assert.equal(new Set(urls).size, 23);
+  assert.equal(new Set(urls).size, 22);
   const titles = new Set(), descs = new Set();
   for (const u of urls) {
     const s = read(fileOf(u)), title = /<title>([^<]+)</.exec(s)[1], desc = /name="description" content="([^"]+)"/.exec(s)?.[1];

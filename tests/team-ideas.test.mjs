@@ -58,7 +58,7 @@ test("clearer names in three languages", async () => {
   const want = { en: ["My plan", "Upgrade tips"], es: ["Mi plan", "Consejos de mejora"], tr: ["Planım", "Geliştirme ipuçları"] };
   for (const [l, names] of Object.entries(want)) {
     await page.click(`.lang button[data-lang="${l}"]`);
-    const got = await page.$$eval('.tabs a[data-v="guia"], .tabs a[data-v="power"]', as => as.map(a => a.textContent.trim()));
+    const got = await page.$$eval('.tabs a[data-v="guia"], section[data-v="guia"] [data-i="tab_power"]', as => as.map(a => a.textContent.trim()));
     assert.deepEqual(got, names, l);
   }
 });
@@ -85,18 +85,20 @@ test("floating search button appears after scrolling and brings the search back"
   assert.equal(await page.evaluate(() => document.activeElement.id), "q");
 });
 
-test("Goals lives inside Upgrade tips, and old #goal links still work", async () => {
-  const { page } = await openPage("#power");
-  assert.ok(await page.locator('section[data-v="power"] #goalBox').isVisible());
+test("Goals lives inside Gear, and old #goal links still work", async () => {
+  const { page } = await openPage("#gear");
+  assert.equal(await page.locator("#goalBox").isVisible(), false);
+  await page.click('[data-gs="goal"]');
+  assert.ok(await page.locator('section[data-v="gear"] #goalBox').isVisible());
   assert.equal(await page.locator('.tabs a[data-v="goal"]').count(), 0);
   const { page: p2 } = await openPage("#goal");
-  await p2.waitForFunction(() => location.hash === "#power");
+  await p2.waitForFunction(() => location.hash === "#gear");
   assert.ok(await p2.locator("#goalBox").isVisible());
   await p2.goto(site.base + "#hoy"); await p2.waitForTimeout(200);
   await p2.click("#qBtn"); await p2.fill("#q", "mastery");
   assert.match(await p2.locator("#qList li").first().textContent(), /^Goals/);
   await p2.press("#q", "Enter");
-  await p2.waitForFunction(() => location.hash === "#power");
+  await p2.waitForFunction(() => location.hash === "#gear");
   assert.ok(await p2.locator("#goalBox").isVisible());
 });
 
