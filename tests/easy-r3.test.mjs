@@ -23,9 +23,9 @@ test("next foundry fills UTC date and time", async () => {
   await page.click("#fdNext");
   const day = await page.inputValue("#fdCallDay"), time = await page.inputValue("#fdCallTime");
   const want = await page.evaluate(() => {
-    // sample schedule: Foundry Battle on Sunday 14:00 UTC
-    const d = new Date(); d.setUTCHours(14, 0, 0, 0); d.setUTCDate(d.getUTCDate() + ((0 - d.getUTCDay() + 7) % 7));
-    if (d < new Date()) d.setUTCDate(d.getUTCDate() + 14);
+    // sample schedule: Foundry Battle every second Sunday, counted from 10 January 2027, 14:00 UTC
+    const d = new Date("2027-01-10T14:00Z"); while (d - 14 * 864e5 > Date.now()) d.setUTCDate(d.getUTCDate() - 14);
+    while (d < new Date()) d.setUTCDate(d.getUTCDate() + 14);
     return { day: d.toISOString().slice(0, 10) };
   });
   assert.equal(time, "14:00");

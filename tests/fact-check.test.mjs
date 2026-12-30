@@ -61,7 +61,7 @@ test("Walis Bokan in old saves, rosters and codes becomes Lumak Bokan", async ()
 
 test("January transfer: official dates, predicted groups, newest states included", async () => {
   const { page, errors } = await openPage("#transfer");
-  const next = page.locator("#tgBox .tgc").nth(1);
+  const next = page.locator("#tgBox .tgc", { hasText: "3–9 Jan 2027" });
   for (const [n, want] of [["4520", "4446–4520"], ["4521", "4521–4553"], ["4600", "4554–4630"]]) {
     await page.fill("#tgIn", n); await page.locator("#tgIn").dispatchEvent("change"); await page.waitForTimeout(100);
     const t = await next.textContent();
