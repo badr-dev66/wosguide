@@ -98,12 +98,12 @@ test("Refined Crystals planner: weeks and cost at each pace", async () => {
   const row = m => page.locator(`[data-rfp="${m}"]`).innerText().then(x => x.replace(/\s+/g, " "));
   await page.fill("#rfN", "218");
   // 26 a week: 19 x 20 + 10, then 6 half-price at 25 = 540 for 20 x 1.45 + 6 x 2.15 = 41.9
-  assert.match(await row(20), /540 Fire Crystals for about 42 Refined Time ≈ 5 weeks Fire Crystals in total ≈ 2,810/);
+  assert.match(await row(20), /540 Fire Crystals for about 42 Refined Time with average luck 5 weeks \+ 1 day Fire Crystals spent by then 2,810/);
   assert.match(await row(1), /70 Fire Crystals for about 10 Refined/);
   assert.match(await row(14), /330 Fire Crystals for about 29 Refined/);
   assert.match(await row(40), /1,690 Fire Crystals for about 91 Refined/);
   assert.match(await row(60), /3,780 Fire Crystals for about 156 Refined/);
-  assert.match(await row(94), /8,710 Fire Crystals for about 279 Refined Time ≈ 1 day /);
+  assert.match(await row(94), /8,710 Fire Crystals for about 279 Refined Time with average luck 1 day /);
   // kept after a reload; zero and silly numbers don't break it
   await page.reload(); await page.waitForSelector("#rfN");
   assert.equal(await page.inputValue("#rfN"), "218");
