@@ -195,6 +195,10 @@ test('"fc" puts the Upgrade planner first', async () => {
   const { page } = await openPage();
   await page.fill("#q", "fc");
   assert.equal(await firstName(page), "Upgrade planner");
+  for (const q of ["refined crystals", "super refinement"]) {
+    await page.fill("#q", q);
+    assert.equal(await firstName(page), "Refined Crystals planner", q);
+  }
 });
 
 test("several words match when each one matches", async () => {
