@@ -237,20 +237,20 @@ test("chief gear: materials, SvS points and pieces", async () => {
   let t = await result(page);
   assert.match(t, /Nothing yet → Mythic T1 1★/);
   assert.match(t, /Hardened Alloy 239,500 Polishing Solution 2,400 Design Plans 900/);
-  assert.match(t, /points 3,114,000/);
+  assert.match(t, /points 2,676,960/); // 239,500 / 50 x 144 + 2,400 x 288 + 900 x 1,440
   await page.selectOption('[data-uc="gn"]', "6");
   t = await result(page);
   assert.match(t, /Hardened Alloy 1,437,000/);
-  assert.match(t, /points 18,684,000/);
+  assert.match(t, /points 16,061,760/);
   assert.match(t, /\+8% Defense with 3 pieces/);
 });
 
-test("charms count 70 points per score point", async () => {
+test("charms score by the materials spent", async () => {
   const { page } = await openPage();
   await page.click('[data-uct="c"]');
   const t = await result(page);
   assert.match(t, /Charm Guide 345 Charm Design 510/);
-  assert.match(t, /points 2,187,500/);
+  assert.match(t, /points 2,394,000/); // (345 + 510) x 2,800
 });
 
 test("hero gear: enhancement, mastery and empowerment", async () => {

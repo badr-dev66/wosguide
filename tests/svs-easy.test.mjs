@@ -6,7 +6,7 @@ import { startSite, chromium } from "./helpers.mjs";
 
 const site = await startSite(), browser = await chromium.launch();
 after(async () => { await browser.close(); site.server.close(); });
-const SVDEF = { cs: 6000, rs: 4000, gs: 8000, fc: 300, rfc: 5, fcs: 400, sig: 2, bok: 500, pt: 6, bst: 20, mit: 3, t10: 3000, spin: 0, myt: 0, awm: 0, wid: 0, ess: 0 };
+const SVDEF = { cs: 6000, rs: 4000, gs: 8000, fc: 300, rfc: 5, fcs: 400, sig: 2, bok: 500, pt: 6, bst: 20, mit: 3, t10: 3000, spin: 0, myt: 0, awm: 0, wid: 0, ess: 0, chg: 0, chd: 0, chs: 0, dpl: 0, pol: 0, aly: 0, amb: 0 };
 const HOURS = new Set(["cs", "rs", "gs"]);
 
 // Fixed to a week without SvS, as the page follows the preparation day
@@ -171,4 +171,23 @@ test("no text on the site sends charms to Day 5", async () => {
   const html = await page.content();
   assert.doesNotMatch(html, /charm (materials|upgrades)[^".:]*(for|on) SvS Day 5/i);
   assert.match(html, /Save charm materials for SvS Day 1, 3 or 4/);
+});
+
+test("charm and chief gear materials score on their own days", async () => {
+  const zero = Object.fromEntries(Object.keys(SVDEF).map(k => [k, 0]));
+  const inv = { ...zero, chg: 100, chd: 10, chs: 2, dpl: 10, pol: 100, aly: 5000, amb: 3 };
+  const rows = async time => { const { page, errors } = await openPage("#svs", inv, time); assert.deepEqual(errors, []);
+    return { r: await page.$$eval("#svOut .dayrow", r => r.map(x => x.innerText.replace(/\s+/g, " "))), t: await page.locator("#svOut").innerText() }; };
+  const charms = /488,000/, gear = /100,800/; // 110 x 2,800 + 2 x 90,000; 14,400 + 28,800 + 14,400 + 43,200
+  let x = await rows();
+  assert.match(x.r[0], charms); assert.match(x.r[4], gear);
+  x = await rows("2026-12-31T09:00:00Z"); // day 4: the last day for charms
+  assert.match(x.r[0], charms); assert.match(x.r[1], gear);
+  x = await rows("2027-01-01T09:00:00Z"); // day 5: charms are over
+  assert.match(x.r[0], gear); assert.match(x.t, /No longer scores this week: Charm Guides, Charm Designs, Charm Secrets/);
+});
+
+test("the page warns that cancelling takes points back", async () => {
+  const { page } = await openPage();
+  assert.match(await page.locator("#svCancel").innerText(), /Don't cancel during preparation/);
 });

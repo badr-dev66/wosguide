@@ -153,7 +153,7 @@ function svsCalc(lang) {
   const rows = SVI.map(([k, n, pts, d, hours]) => ({ k, n: hours ? pick(n, lang).replace(/ \(.*\)/, "") : pick(n, lang), pts: hours ? pts * 60 : pts, d, hours, also: d ? SVDAYS[k].filter(x => x !== d).join(", ") : "" }));
   const body = `<p>${t.intro}</p>
 <div class="card"><div class="t"><table><thead><tr><th>${t.item}</th><th>${t.day}</th><th>${t.each}</th><th>${t.have}</th></tr></thead><tbody>
-${rows.map(r => `<tr><td>${esc(r.n)}</td><td>${r.d || t.any}${r.also ? `<br><span class="note">${t.also} ${r.also}</span>` : ""}</td><td>${num(r.pts, lang)}${r.hours ? `<br><span class="note">${t.hour}</span>` : ""}</td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="${r.pts}" data-d="${r.d}" aria-label="${esc(r.n)}" placeholder="0"></td></tr>`).join("\n")}
+${rows.map(r => `<tr><td>${esc(r.n)}</td><td>${r.d || t.any}${r.also ? `<br><span class="note">${t.also} ${r.also}</span>` : ""}</td><td>${r.pts % 1 ? r.pts.toLocaleString(lang) : num(r.pts, lang)}${r.hours ? `<br><span class="note">${t.hour}</span>` : ""}</td><td><input type="number" min="0" step="any" inputmode="decimal" data-p="${r.pts}" data-d="${r.d}" aria-label="${esc(r.n)}" placeholder="0"></td></tr>`).join("\n")}
 </tbody></table></div>
 <div class="out" aria-live="polite" style="margin-top:12px"><p>${W[lang].total}</p><b id="tot">0</b><p class="note" id="days">&nbsp;</p></div>
 <p class="note" style="margin:10px 0 0">${t.gen} ${t.src}</p></div>
