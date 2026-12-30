@@ -261,3 +261,10 @@ test("no text sends players to Tools for the SvS checklist", async () => {
     "Araçlar › SvS listesi", "Araçlar'daki SvS", "Araçlar sekmesinde gün gün liste"])
     assert.ok(!html.includes(s), s);
 });
+
+test("Arena gear chest: every week in every language, never once per season", async () => {
+  const { readFileSync } = await import("node:fs");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  for (const s of ["Gear Chest (12,000, one per week)", "12.000, uno por semana", "12.000, haftada bir", "Arena gear chest every week", "de la Arena cada semana", "sandığını her hafta al"]) assert.ok(html.includes(s), s);
+  for (const s of ["12,000, one per season", "12.000, uno por temporada", "12.000, sezonda bir", "gear chest every season", "sandığını her sezon al"]) assert.ok(!html.includes(s), s);
+});
