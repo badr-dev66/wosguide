@@ -1082,6 +1082,37 @@ html[data-view=home] main.wrap{max-width:1164px;padding:0 max(16px,2.5vw) 24px}
  .hstart li{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:20px}
  .hshare .in,.hfaq .in{padding-block:64px}
 }
+/* tidy-up: one look for fields and folded cards, even spacing, readable colours */
+:where(textarea,select,input:not([type=checkbox],[type=radio],[type=range],[type=file])){min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+select{text-overflow:ellipsis}
+section[data-v]>h2,section[data-v]>div>h2:first-child{margin-bottom:14px}
+:where(.tl)>:where(p,ul,ol){margin:0}:where(.tl)>:where(ul,ol){padding-left:22px}
+#passMsg:empty,#cloudMsg:empty,#discordMsg:empty{min-height:0}
+:where(main details)>summary{min-height:44px;align-content:center;cursor:pointer}
+details.tl:not([open]){padding-block:6px;gap:0}
+details.tl>summary{align-content:center}
+.fj>summary::before{content:"▸";color:var(--ice);margin-inline-end:8px}.fj[open]>summary::before{content:"▾"}
+.g3>label,.g3>.lbl{align-content:space-between}
+.g3 small{font-size:12.5px}
+.svs label{min-height:40px;align-items:center}.svs input{min-height:0;margin:0}
+.slot .cls,.sqc .cls{align-self:start;justify-self:start;font-size:12.5px;padding:1px 8px;border-radius:99px}
+.sqc,.arrive .tag{background:var(--bg)}
+.fgm>div>span,.mrow>summary b{overflow-wrap:anywhere}
+.stt .sth{font-size:inherit}.stt .sth span{font-size:13px}
+#pgLine{display:flex;flex-wrap:wrap;gap:0 18px}
+/* snow falls behind the words; on Home it stays in front of the picture only */
+.top{background:none}
+#snow{z-index:-1}
+html[data-view=home] #snow{z-index:1}
+html[data-view=home] .top{position:relative;z-index:44}
+html[data-view=home] :is(.hfire .in,.hreset,.hbody,.hshare,.hfaq,main>p){position:relative;z-index:2}
+@media(min-width:900px){html:not([data-view=home]) main.wrap{max-width:800px;padding-inline:20px}}
+@media(max-width:600px){
+ .pkr{grid-template-columns:7em minmax(0,1fr) 44px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+ .pkr select{grid-column:1/-1}
+ .pkr .v,.pkr .v:empty{display:block;grid-column:auto;order:0;text-align:left}
+}
+@media(max-width:350px){.g3:has(.stepw,.wastep){grid-template-columns:minmax(0,1fr)}#stForm input{padding:0 10px;font-size:16px}}
 </style>
 <section data-v="research">
   <h2 data-i="h_research">Research calculator</h2>
@@ -1125,7 +1156,7 @@ html[data-view=home] main.wrap{max-width:1164px;padding:0 max(16px,2.5vw) 24px}
   <p class="note" data-i="foot">Fan-made tool, not official. Dates are approximate: a new generation comes about every 84 days, and your state can get it up to 2 weeks earlier. Some older guides still count 80 days. Hero data up to Gen 19; its roles are early ratings. Gen 20 (Beira, Howie and Zephyra) is announced, around day 1541.</p>
   <div class="tbl"><table class="stack"><thead><tr><th>Gen</th><th data-i="th_day">Day</th><th data-i="th_date">Approx. date</th><th data-i="c_inf">Infantry</th><th data-i="c_lan">Lancers</th><th data-i="c_tir">Marksmen</th></tr></thead><tbody id="hBody"></tbody></table></div></details>
 </section>
-<p class="note" id="pgLine" style="margin-top:20px"><a href="/codes/">Gift codes</a> · <a href="/svs-calculator/">SvS calculator</a> · <a href="/svs-history/">SvS history</a> · <a href="/hero-calculator/">Hero shard calculator</a> · <a href="/upgrade-costs/">Furnace costs</a> · <a href="/bear-hunt/">Bear Hunt calculator</a> · <a href="/foundry-planner/">Foundry Battle planner</a> · <a href="/es/" hreflang="es" lang="es">Español</a> · <a href="/tr/" hreflang="tr" lang="tr">Türkçe</a></p>
+<p class="note" id="pgLine" style="margin-top:20px"><a href="/codes/">Gift codes</a> <a href="/svs-calculator/">SvS calculator</a> <a href="/svs-history/">SvS history</a> <a href="/hero-calculator/">Hero shard calculator</a> <a href="/upgrade-costs/">Furnace costs</a> <a href="/bear-hunt/">Bear Hunt calculator</a> <a href="/foundry-planner/">Foundry Battle planner</a> <a href="/es/" hreflang="es" lang="es">Español</a> <a href="/tr/" hreflang="tr" lang="tr">Türkçe</a></p>
 <p class="note" id="supLine" style="margin-top:8px"></p>
 <p class="note" style="margin-top:8px" data-i="foot2">Made by Badr. © 2026 Badr, all rights reserved. Fan-made tool, not affiliated with Century Games.</p>
 </main>
@@ -1925,7 +1956,7 @@ const FB=[[1,"Prototype Site I","6,000 · 1,200/min"],[1,"Prototype Site II","6,
 /* ---------- Foundry battle plan: 4 groups, map, key buildings ---------- */
 const FJA=[["Whole hour","Toda la hora"],["First 30 min","Primeros 30 min"],["Last 30 min","Últimos 30 min"],["Not sure yet","Aún no sé"]];
 const FGG=[["Prototype I","Prototipo I","#1d6aad","p1"],["Prototype II","Prototipo II","#e07a1f","p2"],["Boiler Room","Sala de calderas","#7a3aa8","bo"],["Transit Station","Estación de tránsito","#2e8b57","tr"]];
-const FREP=[["Repair · left, by our safe zone","Reparación · izquierda, junto a nuestra zona","rw"],["Repair · top, by Boiler","Reparación · arriba, junto a calderas","rne"],["Repair · right, by enemy safe zone","Reparación · derecha, junto a la zona enemiga","re"],["Repair · bottom, by Transit","Reparación · abajo, junto a tránsito","rsw"]];
+const FREP=[["Repair · left, by our safe zone","Reparación · izquierda, nuestra zona","rw"],["Repair · top, by Boiler","Reparación · arriba, junto a calderas","rne"],["Repair · right, by enemy safe zone","Reparación · derecha, zona enemiga","re"],["Repair · bottom, by Transit","Reparación · abajo, junto a tránsito","rsw"]];
 const FGDEF=[0,2,1,3];
 const FPOS={fo:[172,206],me:[170,106],mu:[176,296],p1:[88,156],p2:[268,246],bo:[118,48],tr:[234,346],rw:[64,226],rne:[232,48],re:[290,176],rsw:[112,340]};
 const FWS=[[100,100],[246,112],[92,270],[244,298]];
@@ -1970,7 +2001,7 @@ function rFg(){const box=document.getElementById("fgBox"),g=FG(),gs=fgGroups(),p
   <div><b>15:00</b><span><textarea id="fgM15" maxlength="220" rows="3" aria-label="${L(["Plan at minute 15","Plan en el minuto 15"])}">${esc(g.m15)}</textarea></span></div>
   <div><b>${L(["All game","Siempre"])}</b><span>${L(["🔩 Each time your group takes a building, its collector grabs the bolts that appear next to it.","🔩 Cada vez que tu grupo toma un edificio, su recolector coge los tornillos que aparecen al lado."])}</span></div><div><b>~30:00</b><span>${L(["Weapon Workshops appear in two waves: collectors gather them.","Aparecen los talleres de armas en dos oleadas: los recolectores los recogen."])}</span></div></div>
   <div class="prow" style="margin-top:10px"><button class="btn sec" type="button" id="fgAuto">${L(["Split members into 4 groups","Repartir miembros en 4 grupos"])}</button><span class="note" id="fgMsg" aria-live="polite">${ps.length?"":L(["Add sign-ups or roster members first.","Añade primero inscritos o miembros de la lista."])}</span></div>
-  <div class="fgg">${FGG.map(([en,es,c],i)=>`<div class="fgc" style="border-top:4px solid ${c}"><h4 style="color:color-mix(in srgb,${c} 60%,var(--ink))">${L([en,es])} · ${gs[i].length}</h4>
+  <div class="fgg">${FGG.map(([en,es,c],i)=>`<div class="fgc" style="border-top:4px solid ${c}"><h4 style="color:color-mix(in srgb,${c} 35%,var(--ink))">${L([en,es])} · ${gs[i].length}</h4>
    <label><span>${L(["Second marches to","Segundas marchas a"])}</span><select data-fgr="${i}">${FREP.map((r,k)=>`<option value="${k}"${g.rep[i]===k?" selected":""}>${L(r)}</option>`).join("")}</select></label>
    <div class="fgm">${gs[i].map((x,k)=>`<div><span>${k===0?"👑 ":k===gs[i].length-1&&gs[i].length>=3?"🔩 ":""}${esc(x.n)}${x.c?" ⭐":""}<small>${x.p?fN(x.p)+"M · ":""}${L(FJA[x.a]||FJA[3])}</small></span><select data-fga="${esc(x.n)}" aria-label="${L(["Group of","Grupo de"])} ${esc(x.n)}">${FGG.map((gg,j)=>`<option value="${j}"${j===i?" selected":""}>${L([["Proto I","Proto II","Boiler","Transit"][j],["Proto I","Proto II","Calderas","Tránsito"][j]])}</option>`).join("")}</select></div>`).join("")||`<p class="note">–</p>`}</div>
    <p class="cap" style="margin:4px 0 0">${L(["Total","Total"])}: ${fN(gs[i].reduce((a,x)=>a+x.p,0))}M</p></div>`).join("")}</div>
@@ -2149,7 +2180,7 @@ function rCanyon(){const c=CCG(),gs=ccGroups(),ps=ccPeople(),opts=sel=>`<option 
   <label><span>${L(["⛽ Fuel manager 1","⛽ Gestor de combustible 1"])}</span><select data-cc="f0">${opts(c.fuel[0])}</select></label>
   <label><span>${L(["⛽ Fuel manager 2","⛽ Gestor de combustible 2"])}</span><select data-cc="f1">${opts(c.fuel[1])}</select></label></div>
   <div class="prow"><button class="btn sec" type="button" id="ccAuto">${L(["Split into Attack, Defend, Support","Repartir en Ataque, Defensa y Apoyo"])}</button><span class="note" id="ccMsg" aria-live="polite">${ps.length?"":L(["Collect sign-ups above first, or add members in Rallies.","Recoge primero inscripciones arriba o añade miembros en Rallies."])}</span></div>
-  <div class="fgg">${CCR.map(([en,es,col,ic],i)=>`<div class="fgc" style="border-top:4px solid ${col}"><h4 style="color:color-mix(in srgb,${col} 60%,var(--ink))">${ic} ${L([en,es])} · ${gs[i].length}</h4><p class="cap" style="margin:0 0 6px">${esc(L(CCJOB[i]))}</p><div class="fgm">${gs[i].map((x,k)=>`<div><span>${k===0?"👑 ":""}${esc(x.n)}${x.c?" ⭐":""}<small>${x.p?fN(x.p)+"M · ":""}${L(FJA[x.a]||FJA[3])}</small></span><select data-cca="${esc(x.n)}" aria-label="${L(["Group of","Grupo de"])} ${esc(x.n)}">${CCR.map((r,j)=>`<option value="${j}"${j===i?" selected":""}>${L([r[0],r[1]])}</option>`).join("")}</select></div>`).join("")||`<p class="note">–</p>`}</div><p class="cap" style="margin:4px 0 0">${L(["Total","Total"])}: ${fN(gs[i].reduce((a,x)=>a+x.p,0))}M</p></div>`).join("")}</div>
+  <div class="fgg">${CCR.map(([en,es,col,ic],i)=>`<div class="fgc" style="border-top:4px solid ${col}"><h4 style="color:color-mix(in srgb,${col} 35%,var(--ink))">${ic} ${L([en,es])} · ${gs[i].length}</h4><p class="cap" style="margin:0 0 6px">${esc(L(CCJOB[i]))}</p><div class="fgm">${gs[i].map((x,k)=>`<div><span>${k===0?"👑 ":""}${esc(x.n)}${x.c?" ⭐":""}<small>${x.p?fN(x.p)+"M · ":""}${L(FJA[x.a]||FJA[3])}</small></span><select data-cca="${esc(x.n)}" aria-label="${L(["Group of","Grupo de"])} ${esc(x.n)}">${CCR.map((r,j)=>`<option value="${j}"${j===i?" selected":""}>${L([r[0],r[1]])}</option>`).join("")}</select></div>`).join("")||`<p class="note">–</p>`}</div><p class="cap" style="margin:4px 0 0">${L(["Total","Total"])}: ${fN(gs[i].reduce((a,x)=>a+x.p,0))}M</p></div>`).join("")}</div>
   <p class="cap">${L(["Split: strongest 35% to Attack, next 35% to Defend, the rest to Support. 👑 = group lead.","Reparto: el 35% más fuerte a Ataque, el siguiente 35% a Defensa y el resto a Apoyo. 👑 = jefe de grupo."])}</p>
   <div class="prow"><button class="btn" type="button" id="ccCopy">${T("copy")}</button><button class="btn sec" type="button" id="ccImg">🖼️ ${L(["Save as image","Guardar como imagen"])}</button><span class="note" id="ccMsg2" aria-live="polite"></span></div></div>
   <div class="tl"><h3>${L(["⏱ The 4 phases","⏱ Las 4 fases"])}</h3><div class="fgt">${CCPH.map(([t,h,d])=>`<div><b>${t}</b><span><b>${L(h)}.</b> ${esc(L(d))}</span></div>`).join("")}</div></div>
@@ -3180,7 +3211,7 @@ function rStatic(){
   document.documentElement.lang=lang;
   // The pages search engines read, in the player's language (built by build/pages.mjs; gift codes is one page for all three)
   const lp=lang==="en"?"/":"/"+lang+"/";
-  document.getElementById("pgLine").innerHTML=[["/codes/",["Gift codes","Códigos de regalo","Hediye kodları"]],[lp+"svs-calculator/",["SvS calculator","Calculadora de SvS","SvS hesaplayıcı"]],[lp+"svs-history/",["SvS history","Historial de SvS","SvS geçmişi"]],[lp+"hero-calculator/",["Hero shard calculator","Calculadora de fragmentos","Kahraman parçası hesaplayıcı"]],[lp+"upgrade-costs/",["Furnace costs","Costes del Horno","Fırın maliyetleri"]],[lp+"bear-hunt/",["Bear Hunt calculator","Calculadora del oso","Ayı avı hesaplayıcı"]],[lp+"foundry-planner/",["Foundry Battle planner","Planificador de Foundry","Foundry planlayıcısı"]]].map(([h,n])=>`<a href="${h}">${L(n)}</a>`).join(" · ");
+  document.getElementById("pgLine").innerHTML=[["/codes/",["Gift codes","Códigos de regalo","Hediye kodları"]],[lp+"svs-calculator/",["SvS calculator","Calculadora de SvS","SvS hesaplayıcı"]],[lp+"svs-history/",["SvS history","Historial de SvS","SvS geçmişi"]],[lp+"hero-calculator/",["Hero shard calculator","Calculadora de fragmentos","Kahraman parçası hesaplayıcı"]],[lp+"upgrade-costs/",["Furnace costs","Costes del Horno","Fırın maliyetleri"]],[lp+"bear-hunt/",["Bear Hunt calculator","Calculadora del oso","Ayı avı hesaplayıcı"]],[lp+"foundry-planner/",["Foundry Battle planner","Planificador de Foundry","Foundry planlayıcısı"]]].map(([h,n])=>`<a href="${h}">${L(n)}</a>`).join(" ");
   document.querySelectorAll("[data-i]").forEach(el=>{el.textContent=T(el.dataset.i)});
   document.querySelectorAll("[data-ih]").forEach(el=>{el.innerHTML=T(el.dataset.ih)});
   const jumps={
@@ -4171,9 +4202,9 @@ window.addEventListener("load",()=>{let n=0;const t=setInterval(()=>{if(window.g
   function size(){const r=devicePixelRatio||1;w=innerWidth;h=innerHeight;c.width=w*r;c.height=h*r;x.setTransform(r,0,0,r,0,0);
     flakes=Array.from({length:Math.round(Math.min(90,w/8))},()=>mk(Math.random()*h))}
   const top=document.querySelector("header.top");
-  function frame(){x.clearRect(0,0,w,h);const hb=top?top.getBoundingClientRect().bottom:0; // a little softer below the header, so text stays easy to read
+  function frame(){x.clearRect(0,0,w,h);const hb=top?top.getBoundingClientRect().bottom:0;const home=document.documentElement.dataset.view==="home"; // soft behind text, brighter over the picture on Home
     for(const f of flakes){f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.4;if(f.y>h+5)Object.assign(f,mk(-5));
-      x.fillStyle=f.y<hb?"rgba(255,255,255,.9)":"rgba(225,241,250,.6)";x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill()}
+      x.fillStyle=f.y<hb||!home?"rgba(225,241,250,.4)":"rgba(255,255,255,.7)";x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill()}
     raf=requestAnimationFrame(frame)}
   function set(v){c.style.display=v?"block":"none";b.setAttribute("aria-pressed",String(v));cancelAnimationFrame(raf);raf=0;
     if(v){size();if(!document.hidden)frame()}else x.clearRect(0,0,w,h)}
