@@ -81,6 +81,98 @@ test("several buildings: three camps and the Embassy from FC4 to FC7", async () 
   assert.deepEqual(errors, []);
 });
 
+const pathRows = page => page.$$eval("#ucNeed .ucn", x => x.map(r => [r.querySelector("b").textContent, r.querySelector(".note").textContent.replace(/\s+/g, " ").trim()]));
+test("only the Furnace: what else each level needs, with the cost", async () => {
+  const { page, errors } = await openPage();
+  await page.click('[data-ucm="2"]');
+  assert.deepEqual(await pathRows(page), [["Embassy", "Raise to FC 4 · 350 Fire Crystals"], ["Lancer Camp", "Raise to FC 4 · 1,520 Fire Crystals"]]);
+  const tot = () => page.locator("#ucTot").innerText().then(x => x.replace(/\s+/g, " "));
+  assert.match(await tot(), /^Fire Crystals 3,545 /); // Furnace 1,675 + Embassy 5 x 70 + camp 5 x (71 + 107 + 126)
+  assert.match(await page.innerText("#ucSplit"), /Furnace: 1,675 Fire Crystals\. Other buildings: 1,870 Fire Crystals\./);
+  // the player's own level, kept after a reload
+  await page.selectOption('[data-ucn="Lancer Camp"]', { label: "FC 4" });
+  await page.reload(); await page.waitForSelector("#ucNeed");
+  assert.deepEqual((await pathRows(page))[1], ["Lancer Camp", "Raise to FC 4 · ✅ ready"]);
+  assert.match(await tot(), /^Fire Crystals 2,025 /);
+  // a longer way: every level with its buildings
+  await page.selectOption('[data-uc="nt"]', { label: "FC 7" });
+  assert.deepEqual(await page.$$eval(".ucl tbody tr", r => r.map(x => [...x.querySelectorAll("th,td span")].map(y => y.textContent).join(" | "))),
+    ["FC 5 | Embassy FC 4 | ✅ Lancer Camp FC 4", "FC 6 | Embassy FC 5 | Infantry Camp FC 5", "FC 7 | Embassy FC 6 | Marksman Camp FC 6"]);
+  // already on the way to FC 5: its buildings are done
+  await page.selectOption('[data-uc="nf"]', { label: "FC 4-2" });
+  await page.selectOption('[data-uc="nt"]', { label: "FC 5" });
+  assert.match(await result(page), /Nothing else: your buildings are ready/);
+  assert.deepEqual(errors, []);
+});
+
+test("only the Furnace: the needs of every level from 2 to FC 10", async () => {
+  const { page } = await openPage();
+  await page.click('[data-ucm="2"]');
+  await page.selectOption('[data-uc="nf"]', "0");
+  await page.selectOption('[data-uc="nt"]', { label: "FC 10" });
+  const got = await page.$$eval(".ucl tbody tr", r => r.map(x => x.querySelector("th").textContent.replace("Level ", "") + ": " + [...x.querySelectorAll("td span")].map(y => y.textContent.replace("Level ", "")).join(", ")));
+  // as printed on whiteoutsurvival.wiki, whiteoutdata.com and game-kitchen.com, 30 Dec 2026
+  assert.deepEqual(got, `2: Sawmill 1
+3: Shelter 1 2
+4: Coal Mine 3
+5: Hero Hall 1, Shelter 3 3
+6: Iron Mine 5
+7: Hunter's Hut 6
+8: Infantry Camp 7
+9: Embassy 8, Infirmary 1
+10: Marksman Camp 9, Research Center 1
+11: Embassy 10, Lancer Camp 10
+12: Embassy 11, Command Center 1
+13: Embassy 12, Infantry Camp 12
+14: Embassy 13, Marksman Camp 13
+15: Embassy 14, Lancer Camp 14
+16: Embassy 15, Research Center 15
+17: Embassy 16, Infantry Camp 16
+18: Embassy 17, Marksman Camp 17
+19: Embassy 18, Lancer Camp 18
+20: Embassy 19, Research Center 19
+21: Embassy 20, Infantry Camp 20
+22: Embassy 21, Marksman Camp 21
+23: Embassy 22, Lancer Camp 22
+24: Embassy 23, Research Center 23
+25: Embassy 24, Infantry Camp 24
+26: Embassy 25, Marksman Camp 25
+27: Embassy 26, Lancer Camp 26
+28: Embassy 27, Research Center 27
+29: Embassy 28, Infantry Camp 28
+30: Embassy 29, Marksman Camp 29
+FC 1: Embassy 30, Research Center 30
+FC 2: Embassy FC 1, Lancer Camp FC 1
+FC 3: Embassy FC 2, Infantry Camp FC 2
+FC 4: Embassy FC 3, Marksman Camp FC 3
+FC 5: Embassy FC 4, Lancer Camp FC 4
+FC 6: Embassy FC 5, Infantry Camp FC 5
+FC 7: Embassy FC 6, Marksman Camp FC 6
+FC 8: Embassy FC 7, Lancer Camp FC 7
+FC 9: Embassy FC 8, Infantry Camp FC 8
+FC 10: Embassy FC 9, Marksman Camp FC 9`.split("\n"));
+  // the total is the sum of the rows of the data file, two Shelters counted apart, Hero Hall left out
+  const upTo = (n, l) => { const R = DATA.buildings.find(b => b.n === n).r; return R.slice(0, R.findIndex(r => r[0] === l) + 1) };
+  const all = [DATA.buildings[0].r.slice(1), upTo("Sawmill", "1"), upTo("Shelter", "2"), upTo("Shelter", "3"), upTo("Coal Mine", "3"), upTo("Iron Mine", "5"), upTo("Hunter's Hut", "6"), upTo("Infirmary", "1"), upTo("Command Center", "1"),
+    upTo("Embassy", "FC 9"), upTo("Research Center", "30"), upTo("Lancer Camp", "FC 7"), upTo("Infantry Camp", "FC 8"), upTo("Marksman Camp", "FC 9")].flat();
+  const n = k => all.reduce((a, r) => a + r[1][k], 0).toLocaleString("en");
+  const tot = (await page.locator("#ucTot").innerText()).replace(/\s+/g, " ");
+  assert.ok(tot.startsWith(`Fire Crystals ${n(4)} Refined Fire Crystals ${n(5)} Wood ${n(0)}`), tot);
+  for (const width of [360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    assert.deepEqual(await page.$$eval("#ucTot b", b => b.filter(x => x.scrollWidth > x.clientWidth).map(x => x.textContent)), [], String(width));
+  }
+});
+
+test("the single Furnace calculator leads to what else it needs", async () => {
+  const { page } = await openPage();
+  await page.click("[data-ucgo]");
+  assert.equal(await page.getAttribute('.seg [data-ucm="2"]', "aria-pressed"), "true");
+  assert.equal(await page.$eval('[data-uc="nf"]', x => x.selectedOptions[0].text), "Level 25");
+  assert.equal(await page.$eval('[data-uc="nt"]', x => x.selectedOptions[0].text), "Level 30");
+});
+
 test("several buildings: lower tops, War Academy and nothing picked", async () => {
   const { page, errors } = await openPage();
   await page.click('[data-ucm="1"]');

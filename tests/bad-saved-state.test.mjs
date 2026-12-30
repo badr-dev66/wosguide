@@ -30,6 +30,8 @@ const CASES = [
   ["#costs", { uc: { b: { f: "x" } } }, "#ucBox [data-uct]"],
   ["#costs", { uc: { t: "g", g: { f: -2 } } }, "#ucBox [data-uct]"],
   ["#costs", { uc: { m: { v: 1, on: "x", f: "y", to: -9, x: 3 } } }, '#ucBox [data-ucm="1"][aria-pressed="true"]'],
+  ["#costs", { uc: { m: { v: 2 }, n: { f: "y", to: {}, x: 3 } } }, '#ucBox [data-ucm="2"][aria-pressed="true"]'],
+  ["#costs", { uc: { m: { v: 2 }, n: { f: 900, to: -9, x: { Embassy: ["a"], Furnace: -5 } } } }, '#ucBox [data-ucm="2"][aria-pressed="true"]'],
   ["#costs", { uc: { m: { v: 1, on: [0, 99, null], f: 900, to: {}, x: { 0: ["a", -5] } } } }, '#ucBox [data-ucm="1"][aria-pressed="true"]'],
   ["#costs", { uc: { t: "zz" } }, '#ucBox [data-uct="b"][aria-pressed="true"]'],
   ["#costs", { uc: { t: "h", h: { ef: 2.5, et: "x" } } }, "#ucBox [data-uct]"],
