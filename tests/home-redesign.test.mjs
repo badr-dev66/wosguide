@@ -107,3 +107,33 @@ test("phones: the button leaves the furnace in the picture uncovered", async () 
     }
   }
 });
+
+test("What's new: every link opens its tool, in three languages", async () => {
+  const { page, errors } = await openPage("#home", { now: "2026-12-30T12:00:00Z", saved: { estado: "2000", open: "2024-11-01", ej: false, perfil: "f2p", stars: {} } });
+  for (const [l, title] of [["en", "What's new"], ["es", "Novedades"], ["tr", "Yenilikler"]]) {
+    await page.click(`[data-lang="${l}"]`);
+    assert.equal(await page.innerText("#hnew-title"), title);
+  }
+  await page.click('[data-lang="en"]');
+  const opens = {
+    "SvS battle plan": "#svsBattleCard",
+    "Several buildings": '#ucBox [data-ucm="1"][aria-pressed="true"]',
+    "Refined Crystals": "#rfBox",
+    "Transfer": "#tgBox",
+    "Pets": "#petBox",
+  };
+  assert.deepEqual(await page.locator(".hnew a").allInnerTexts(), Object.keys(opens));
+  for (const [name, sel] of Object.entries(opens)) {
+    await page.evaluate(() => { location.hash = "#home"; });
+    await page.click(`.hnew a:text-is("${name}")`);
+    await page.locator(sel).waitFor();
+    await page.waitForFunction(s => { const r = document.querySelector(s).getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }, sel);
+  }
+  assert.deepEqual(errors, []);
+});
+
+test("What's new goes away by itself after 30 days", async () => {
+  const { page } = await openPage("#home", { now: "2027-01-30T12:00:00Z" });
+  await page.locator(".hlaunch").waitFor();
+  assert.equal(await page.locator(".hnew").count(), 0);
+});

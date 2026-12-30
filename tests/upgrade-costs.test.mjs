@@ -198,7 +198,9 @@ test("Refined Crystals planner: weeks and cost at each pace", async () => {
   const seen = () => page.$$eval("[data-rfp]", r => r.filter(x => x.checkVisibility()).map(x => x.dataset.rfp));
   assert.deepEqual(await seen(), ["20"]);
   await page.click("#rfOut summary");
-  await page.fill("#rfN", "21"); await page.fill("#rfN", "218");
+  await page.fill("#rfN", ""); await page.fill("#rfN", "218");
+  assert.equal((await seen()).length, 6, "still open after emptying the field");
+  await page.click('.lang button[data-lang="es"]'); await page.click('.lang button[data-lang="en"]');
   assert.deepEqual(await seen(), ["20", "1", "14", "40", "60", "94"]);
   // 26 a week: 19 x 20 + 10, then 6 half-price at 25 = 540 for 20 x 1.45 + 6 x 2.15 = 41.9
   assert.match(await row(20), /540 Fire Crystals for about 42 Refined Time with average luck 5 weeks \+ 1 day Fire Crystals spent 2,810/);
