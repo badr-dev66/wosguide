@@ -182,3 +182,35 @@ test("search finds upgrade costs", async () => {
   await page.waitForSelector("#qList li");
   assert.match(await page.locator("#qList").textContent(), /Upgrade costs/);
 });
+
+test("the building planners show only under Buildings", async () => {
+  const { page, errors } = await openPage();
+  const shown = () => page.evaluate(() => ["h_rfc", "h_upg", "h_speed"].filter(k => document.querySelector(`[data-i="${k}"]`).offsetParent));
+  const all = ["h_rfc", "h_upg", "h_speed"];
+  assert.deepEqual(await shown(), all);
+  for (const t of ["g", "c", "h", "p"]) { await page.click(`[data-uct="${t}"]`); assert.deepEqual(await shown(), [], t); }
+  await page.reload(); await page.waitForSelector("#ucBox [data-uct]");
+  assert.deepEqual(await shown(), [], "Pets after a reload");
+  await page.click('[data-uct="b"]');
+  assert.deepEqual(await shown(), all);
+  // from the Pets page
+  await page.goto(site.base + "#pets");
+  await page.locator("#petBox details:has([data-petc]) > summary").first().click();
+  await page.locator("[data-petc]").first().click();
+  await page.waitForSelector('[data-uct="p"][aria-pressed="true"]');
+  assert.deepEqual(await shown(), []);
+  assert.deepEqual(errors, []);
+});
+
+test("a link to a planner opens it when another tab was saved", async () => {
+  const { page } = await openPage();
+  for (const k of ["h_rfc", "h_upg", "h_speed"]) {
+    await page.click('[data-uct="p"]');
+    await page.evaluate(k => { location.hash = "#costs~" + k; }, k);
+    await page.waitForFunction(k => { const e = document.querySelector(`[data-i="${k}"]`); if (!e.offsetParent) return false; const r = e.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }, k);
+  }
+  // choosing Pets afterwards sticks, also when the page is drawn again
+  await page.click('[data-uct="p"]');
+  await page.click('.lang button[data-lang="es"]');
+  assert.equal(await page.getAttribute('[data-uct="p"]', "aria-pressed"), "true");
+});
