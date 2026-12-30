@@ -59,15 +59,15 @@ test("Walis Bokan in old saves, rosters and codes becomes Lumak Bokan", async ()
   assert.deepEqual(errors, []);
 });
 
-test("January transfer: official dates, predicted groups, newest states included", async () => {
+test("January transfer: official dates and groups, newest states included", async () => {
   const { page, errors } = await openPage("#transfer");
   const next = page.locator("#tgBox .tgc", { hasText: "3–9 Jan 2027" });
-  for (const [n, want] of [["4520", "4446–4520"], ["4521", "4521–4553"], ["4600", "4554–4630"]]) {
+  for (const [n, want] of [["4519", "4446–4519"], ["4520", "4520–4553"], ["4626", "4554–4626"]]) {
     await page.fill("#tgIn", n); await page.locator("#tgIn").dispatchEvent("change"); await page.waitForTimeout(100);
     const t = await next.textContent();
     assert.ok(t.includes(want) && t.includes("3–9 Jan 2027"), `${n}: ${t}`);
   }
-  assert.match(await next.textContent(), /dates official, groups predicted/);
+  assert.match(await next.textContent(), /confirmed/);
   assert.deepEqual(errors, []);
 });
 
