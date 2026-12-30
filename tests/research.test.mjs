@@ -30,7 +30,7 @@ test("the data file has every research line and level", () => {
 test("one research from nothing to level 3, then from level 1", async () => {
   const { page, errors } = await openPage();
   let t = await result(page);
-  assert.match(t, /Assaut Techniques I: Not started → Level 3/);
+  assert.match(t, /Assault Techniques I: Not started → Level 3/);
   assert.match(t, /Meat 46,700 Wood 46,700 Coal 9,300 Iron 2,340 Steel 2,740/);
   assert.match(t, /Research time 19m/);
   assert.match(t, /Research Center needed Level 7/);
