@@ -10,7 +10,7 @@ import { md5Hex } from "./md5.js";
 import { clip } from "./validate.js";
 
 const API = "https://wos-giftcode-api.centurygame.com/api/gift_code";
-// Public value that the official form uses to sign what it sends. It is not a password.
+// Signs the request. The value comes from the public wos-giftcode script; the official page hides its own code, so it could not be confirmed there.
 const SIGN = "tB87#kPtkxqOS2";
 export const MAX_MEMBERS = 100;
 const PER_RUN = 40;          // requests per timer run; the free Workers plan allows 50

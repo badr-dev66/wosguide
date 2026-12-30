@@ -128,7 +128,7 @@ This repository change does not deploy the Worker.
 A cron trigger (every 5 minutes, in `wrangler.toml`) redeems the codes published on `https://wosguide.org/codes/` for the members on each private list.
 
 - **Who can use it:** only a Pass whose `pass:<sha256>` record contains `"redeem": true`. The owner adds that by hand in Workers KV. Other Passes get `403` and don't see the card on the Codes page.
-- **How it asks:** one request at a time, 2 seconds apart, at most 40 per run and one per member per run, to the same address the official Gift Code Center uses, signed the way that page signs them. It doesn't pretend to be a browser.
+- **How it asks:** one request at a time, 2 seconds apart, at most 40 per run and one per member per run, to the same address the official Gift Code Center uses, signed with the value that public redeeming scripts use (the official page hides its own code). The game can change this at any time. It doesn't pretend to be a browser.
 - **When it stops:** a refusal (HTTP 4xx, a signature or session error) pauses the list until its owner taps "Try again". HTTP 429, or three failed connections in a row, end that run.
 - **Privacy:** Player IDs are only in KV, readable only with the Pass key. Deleting the list deletes the IDs and the results. Never put Player IDs in this repository.
 
