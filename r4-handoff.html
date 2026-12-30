@@ -6,10 +6,30 @@
 <title>WOS Guide</title>
 <link rel="canonical" href="https://wosguide.org/">
 <meta name="robots" content="noindex, follow">
-<meta http-equiv="refresh" content="0; url=/">
-<script>location.replace("/")</script>
+<noscript><meta http-equiv="refresh" content="0; url=/"></noscript>
+<style>body{margin:0;background:#0b3550;color:#f1f9fc;font:1rem/1.5 system-ui,sans-serif}main{max-width:40rem;margin:auto;padding:2rem 1rem}textarea{box-sizing:border-box;width:100%;min-height:16rem;background:#0a2a40;color:inherit;border:1px solid #35698c;border-radius:.5rem;padding:.7rem;font:inherit}button{min-height:44px;padding:.45rem 1rem;border:0;border-radius:.5rem;background:#ff7a2f;color:#0a2436;font:inherit;font-weight:700;cursor:pointer}a{color:#9ad8f7;display:inline-block;padding:.6rem 0}</style>
 </head>
 <body>
-<p><a href="/">Go to WOS Guide</a></p>
+<main id="old" hidden><h1></h1><p></p><textarea id="out" readonly></textarea><p><button type="button"></button> <span role="status"></span></p></main>
+<p style="text-align:center"><a href="/">WOS Guide</a></p>
+<script>
+// R4 Handoff was retired. A draft saved on this device can still be read and copied here; everyone else goes Home.
+(()=>{
+const X={
+en:["Your saved R4 Handoff","This tool is closed. Here is the draft saved on this device, so you can copy it.","Copy","Copied.","Select the text and copy it.","Task",["Low","Normal","Urgent"],"Owner","Backup","Deadline"],
+es:["Tu Relevo R4 guardado","Esta herramienta está cerrada. Este es el borrador guardado en este dispositivo, para que puedas copiarlo.","Copiar","Copiado.","Selecciona el texto y cópialo.","Tarea",["Baja","Normal","Urgente"],"Responsable","Suplente","Plazo"],
+tr:["Kayıtlı R4 Devir notun","Bu araç kapatıldı. Bu cihazda kayıtlı taslağın burada, kopyalayabilirsin.","Kopyala","Kopyalandı.","Metni seçip kopyala.","Görev",["Düşük","Normal","Acil"],"Sorumlu","Yedek","Son tarih"]};
+let d=null;try{d=JSON.parse(localStorage.getItem("wosguia.r4Handoff.v1"))}catch{}
+const lang=d&&Object.hasOwn(X,d.lang)?d.lang:"en",x=X[lang],v=(t,k)=>typeof t?.[k]==="string"?t[k].trim():"";
+const tasks=(Array.isArray(d?.tasks)?d.tasks:[]).filter(t=>["taskName","owner","backup","date","time","notes"].some(k=>v(t,k)));
+if(!tasks.length){location.replace("/");return}
+const line=(l,s)=>s?l+": "+s:"";
+const when=t=>v(t,"date")||v(t,"time")?[v(t,"date"),v(t,"time"),"UTC"].filter(Boolean).join(" "):"";
+const text=tasks.map((t,i)=>[`${i+1}. [${x[6][v(t,"priority")]||x[6][1]}] ${v(t,"taskName")||x[5]}`,line(x[7],v(t,"owner")),line(x[8],v(t,"backup")),line(x[9],when(t)),v(t,"notes")].filter(Boolean).join("\n")).join("\n\n");
+const m=document.getElementById("old"),out=document.getElementById("out"),q=s=>m.querySelector(s);
+document.documentElement.lang=lang;q("h1").textContent=x[0];q("p").textContent=x[1];q("button").textContent=x[2];out.value=text;out.setAttribute("aria-label",x[0]);m.hidden=false;
+q("button").onclick=async()=>{try{await navigator.clipboard.writeText(text);q("span").textContent=x[3]}catch{out.focus();out.select();q("span").textContent=x[4]}};
+})();
+</script>
 </body>
 </html>

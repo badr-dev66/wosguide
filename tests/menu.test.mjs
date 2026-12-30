@@ -187,6 +187,40 @@ test("removed parts are gone, and the old R4 Handoff link goes Home", async () =
   await page.waitForURL(base);
 });
 
+test("R4 Handoff: a draft saved on the device can still be read and copied, and is not erased", async () => {
+  const { page, errors } = await openPage("#home");
+  const task = (o) => ({ taskName: "", priority: "1", owner: "", backup: "", date: "", time: "", notes: "", ...o });
+  const saved = (lang, tasks) => page.evaluate(v => localStorage.setItem("wosguia.r4Handoff.v1", v), JSON.stringify({ lang, tasks }));
+  await saved("es", [task({ taskName: "Abrir la trampa <b>", owner: "Oficial Uno", backup: "Oficial Dos", date: "2027-01-02", time: "19:00", notes: "Avisar antes", priority: "2" }), task({}), task({ notes: "Solo nota", date: "2027-01-03" })]);
+  await page.goto(base + "r4-handoff.html");
+  const text = await page.locator("#out").inputValue();
+  for (const t of ["1. [Urgente] Abrir la trampa <b>", "Oficial Uno", "Oficial Dos", "2027-01-02 19:00 UTC", "Avisar antes", "Solo nota", "2027-01-03"]) assert.ok(text.includes(t), t);
+  assert.ok(await page.evaluate(() => localStorage.getItem("wosguia.r4Handoff.v1")));
+  await saved("en", [task({}), task({}), task({})]);
+  await page.goto(base + "r4-handoff.html");
+  await page.waitForURL(base);
+  assert.deepEqual(errors, []);
+});
+
+test("charms: levels saved in the old Gear calculator move to Upgrade costs once", async () => {
+  const { page } = await openPage("#home");
+  const key = "wosguia.v1";
+  const open = async (o) => {
+    await page.evaluate(([k, o]) => { const s = JSON.parse(localStorage.getItem(k) || '{"open":"2026-08-01"}'); delete s.uc; localStorage.setItem(k, JSON.stringify(Object.assign(s, o))); }, [key, o]);
+    await page.goto(base + "?m" + JSON.stringify(o).length + "#gear");
+    await page.click('[data-gs="charms"]');
+    await page.click("[data-charmcost]");
+    await page.waitForSelector('[data-uc="cf"]');
+    const lab = k => page.$eval(`[data-uc="${k}"]`, e => e.selectedOptions[0].textContent.trim());
+    return [await lab("cf"), await lab("ct"), await lab("cn")];
+  };
+  assert.deepEqual(await open({ ccF: 5, ccT: 12, ccN: 6, ccS: 7 }), ["Level 5", "Level 12", "6"]);
+  assert.equal(await page.locator('[data-ucown="ccS"]').inputValue(), "7");
+  assert.equal(await page.evaluate(k => "ccT" in JSON.parse(localStorage.getItem(k)), key), false);
+  assert.deepEqual(await open({ ccF: 0, ccT: 18, ccN: 1 }), ["Nothing yet", "Level 18", "1"]);
+  assert.equal((await open({ ccF: 3, ccT: 8, ccN: 18 }))[0], "Nothing yet", "the old starting values are not a choice");
+});
+
 test("heroes: the generation calendar starts folded and opens", async () => {
   const { page } = await openPage("#heroes");
   assert.equal(await page.locator("#hBody").isVisible(), false);
