@@ -50,6 +50,13 @@ test("it follows the player's state day, and asks for the state when there is no
   await ctx.close();
 });
 
+test("a state opened from a shared link is named", async () => {
+  const { page, errors, ctx } = await openPage(`#st=1532.${ago(150)}`, { open: ago(900), openSrc: "me", estado: "100", stars: {} });
+  await page.click('#lineBox a[href="#pets"]');
+  assert.match(await page.textContent("#petBox .weak"), /viewing State 1532 from a shared link.*State day 150: 9 of 14/);
+  assert.deepEqual(errors, []); await ctx.close();
+});
+
 test("the cost button opens that pet with the right goal", async () => {
   const { page, errors, ctx } = await openPage("#pets");
   for (const [name, goal] of [["Cave Hyena", "10 · advanced"], ["Giant Tapir", "15"], ["Cave Lion", "30"], ["Frostscale Chameleon", "10 · advanced"]]) {
