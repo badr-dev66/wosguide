@@ -5,15 +5,15 @@ import { startSite, chromium } from "./helpers.mjs";
 
 const site = await startSite(), browser = await chromium.launch();
 after(async () => { await browser.close(); site.server.close(); });
-async function openAt(time, { hash = "#koi", state = {}, lang = "en", width = 360, tz = "Europe/Madrid" } = {}) {
+async function openAt(time, { hash = "#koi", state = {}, lang = "en", width = 360, tz = "Europe/Madrid", ticks = false } = {}) {
   const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width, height: 780 }, timezoneId: tz });
   await ctx.route(u => !u.href.startsWith(site.base), r => r.abort());
   await ctx.addInitScript(o => { for (const k in o) localStorage.setItem(k, o[k]); },
     { "wosguia.snow": "0", "wosguia.v1": JSON.stringify({ estado: "1532", open: "2024-07-30", openSrc: "me", perfil: "f2p", stars: {}, lang, ...state }) });
   const page = await ctx.newPage(), errors = [];
   page.on("pageerror", e => errors.push(e.message));
-  await page.clock.setFixedTime(new Date(time));
-  await page.goto(site.base + hash); await page.waitForTimeout(200);
+  await (ticks ? page.clock.install({ time: new Date(time) }) : page.clock.setFixedTime(new Date(time)));
+  await page.goto(site.base + hash); await (ticks ? page.locator("#koiDays").waitFor() : page.waitForTimeout(200));
   return { page, errors };
 }
 const openDay = page => page.locator("#koiDays details[open] summary").allInnerTexts();
@@ -49,6 +49,24 @@ test("a young state is told it comes later; without a state no hero is named", a
   assert.match(await page.innerText("#koiBox"), /too young[\s\S]*day 80/);
   ({ page } = await openAt("2026-12-30T08:00:00Z", { state: { estado: "", open: "", ej: true } }));
   assert.match(await page.innerText("#koiBox"), /shards of the event's hero/);
+});
+
+test("the event hero stays the same all day", async () => {
+  for (const time of ["2027-01-11T08:00:00Z", "2027-01-11T16:00:00Z"]) {
+    // state day 869 on 11 January 2027, right at a change of generation
+    const { page } = await openAt(time, { state: { open: "2024-08-25" } });
+    assert.match(await page.innerText("#koiBox"), /shards of Ligeia/, time);
+  }
+});
+
+test("an open page follows the time: next event, and a state that gets old enough", async () => {
+  let { page } = await openAt("2026-12-30T08:00:00Z", { ticks: true });
+  await page.clock.fastForward(20 * 864e5); // 19 January, after the event
+  assert.match(await page.innerText("#koiBox"), /Starts: Mon,? 8 Feb/);
+  ({ page } = await openAt("2026-12-31T12:00:00Z", { ticks: true, state: { estado: "4900", open: "2026-10-13" } }));
+  assert.match(await page.innerText("#koiBox"), /too young/);
+  await page.clock.fastForward(864e5);
+  assert.match(await page.innerText("#koiBox"), /Starts: Mon,? 11 Jan/);
 });
 
 test("each item in the points list is on the days that name it", async () => {
