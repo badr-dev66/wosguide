@@ -17,6 +17,7 @@ async function openPage() {
   await page.waitForSelector("#ucBox [data-uct]");
   return { page, errors };
 }
+const unfold = (p, inside) => p.evaluate(sel => { for (let d = document.querySelector(sel).closest("details"); d; d = d.parentElement.closest("details")) d.open = true; }, inside);
 // The results without the dropdown option lists.
 const result = p => p.evaluate(() => { const c = document.querySelector("#ucBox .tl").cloneNode(true); c.querySelectorAll("label").forEach(x => x.remove()); const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), out = []; while (w.nextNode()) out.push(w.currentNode.data); return out.join(" ").replace(/\s+/g, " "); });
 
@@ -65,6 +66,7 @@ test("several buildings: three camps and the Embassy from FC4 to FC7", async () 
   assert.doesNotMatch(await result(page), /Furnace is not in this total/);
   await page.click('[data-ucon="0"]');
   // one building already at FC 5
+  await page.click("#ucEach > summary");
   await page.selectOption('[data-ucx="f"][data-ucb="1"]', { label: "FC 5" });
   assert.match(await tot(), /^Fire Crystals 5,418 Refined Fire Crystals 218 /);
   // what the player already has, kept after a reload
@@ -72,6 +74,7 @@ test("several buildings: three camps and the Embassy from FC4 to FC7", async () 
   assert.match(await page.locator("#ucFcMiss").innerText(), /418 FC and 218 Refined/);
   await page.reload(); await page.waitForSelector("#ucFcMiss");
   assert.match(await tot(), /^Fire Crystals 5,418 /);
+  assert.ok(await page.locator('[data-ucx="f"][data-ucb="1"]').isVisible(), "a building at its own level is not hidden");
   // "All from" puts every building on the same level again
   await page.selectOption('[data-uc="mf"]', { label: "FC 6" });
   assert.match(await tot(), /^Fire Crystals 1,728 Refined Fire Crystals 130 /);
@@ -85,6 +88,7 @@ test("several buildings: lower tops, War Academy and nothing picked", async () =
   assert.match(await result(page), /Pick at least one building/);
   await page.click('[data-ucon="2"]');
   assert.match(await result(page), /Research Center Already at its top level/);
+  await page.click("#ucEach > summary");
   await page.selectOption('[data-uc="mf"]', { label: "Level 30" });
   await page.click('[data-ucon="7"]');
   assert.match(await page.locator('[data-ucx="f"][data-ucb="7"] option:checked').innerText(), /Not built/);
@@ -96,7 +100,14 @@ test("several buildings: lower tops, War Academy and nothing picked", async () =
 test("Refined Crystals planner: weeks and cost at each pace", async () => {
   const { page, errors } = await openPage();
   const row = m => page.locator(`[data-rfp="${m}"]`).innerText().then(x => x.replace(/\s+/g, " "));
+  await unfold(page, "#rfN");
   await page.fill("#rfN", "218");
+  // one speed shows, the others are folded and stay open while typing
+  const seen = () => page.$$eval("[data-rfp]", r => r.filter(x => x.checkVisibility()).map(x => x.dataset.rfp));
+  assert.deepEqual(await seen(), ["20"]);
+  await page.click("#rfOut summary");
+  await page.fill("#rfN", "21"); await page.fill("#rfN", "218");
+  assert.deepEqual(await seen(), ["20", "1", "14", "40", "60", "94"]);
   // 26 a week: 19 x 20 + 10, then 6 half-price at 25 = 540 for 20 x 1.45 + 6 x 2.15 = 41.9
   assert.match(await row(20), /540 Fire Crystals for about 42 Refined Time with average luck 5 weeks \+ 1 day Fire Crystals spent 2,810/);
   assert.match(await row(1), /70 Fire Crystals for about 10 Refined/);
@@ -105,7 +116,8 @@ test("Refined Crystals planner: weeks and cost at each pace", async () => {
   assert.match(await row(60), /3,780 Fire Crystals for about 156 Refined/);
   assert.match(await row(94), /8,710 Fire Crystals for about 279 Refined Time with average luck 1 day /);
   // kept after a reload; zero and silly numbers don't break it
-  await page.reload(); await page.waitForSelector("#rfN");
+  await page.reload(); await page.waitForSelector("#rfN", { state: "attached" });
+  await unfold(page, "#rfN");
   assert.equal(await page.inputValue("#rfN"), "218");
   for (const v of ["1", "-5", "99999999", ""]) { await page.fill("#rfN", v); assert.doesNotMatch(await page.locator("#rfOut").innerText(), /NaN|undefined|Infinity/); }
   assert.match(await page.locator("#rfOut").innerText(), /Type how many/);
@@ -206,11 +218,26 @@ test("a link to a planner opens it when another tab was saved", async () => {
   const { page } = await openPage();
   for (const k of ["h_rfc", "h_upg", "h_speed"]) {
     await page.click('[data-uct="p"]');
+    assert.equal(await page.locator(`details:has(> summary [data-i="${k}"])`).getAttribute("open"), null, k + " starts folded");
     await page.evaluate(k => { location.hash = "#costs~" + k; }, k);
-    await page.waitForFunction(k => { const e = document.querySelector(`[data-i="${k}"]`); if (!e.offsetParent) return false; const r = e.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }, k);
+    await page.waitForFunction(k => { const e = document.querySelector(`[data-i="${k}"]`); if (!e.offsetParent) return false; const r = e.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight && e.closest("details").open; }, k);
   }
   // choosing Pets afterwards sticks, also when the page is drawn again
   await page.click('[data-uct="p"]');
   await page.click('.lang button[data-lang="es"]');
   assert.equal(await page.getAttribute('[data-uct="p"]', "aria-pressed"), "true");
+});
+
+test("the page is short on a phone and the biggest totals fit their boxes", async () => {
+  const { page } = await openPage();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollHeight) < 2000);
+  await page.click('[data-ucm="1"]');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollHeight) < 2600);
+  for (const i of DATA.buildings.keys()) if (await page.getAttribute(`[data-ucon="${i}"]`, "aria-pressed") !== "true") await page.click(`[data-ucon="${i}"]`);
+  await page.selectOption('[data-uc="mf"]', "-1");
+  await page.selectOption('[data-uc="mt"]', { label: "FC 10" });
+  for (const width of [360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.deepEqual(await page.$$eval("#ucTot b", b => b.filter(x => x.scrollWidth > x.clientWidth).map(x => x.textContent)), [], String(width));
+  }
 });

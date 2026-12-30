@@ -13,6 +13,7 @@ async function openPage(hash, ctx) {
   page.on("pageerror", e => errors.push(String(e)));
   await page.goto(site.base + hash);
   await page.waitForTimeout(250);
+  await page.$$eval('section[data-v="costs"] details', d => d.forEach(x => { x.open = true; })); // the planners on Upgrade costs start folded
   return { page, errors, ctx };
 }
 const before = (page, a, b) => page.evaluate(([a, b]) =>
