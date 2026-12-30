@@ -16,7 +16,6 @@ This Worker uses only Web Standards and the Web Crypto API. It has no paid npm d
 | `discord:<id>` | Discord webhook URL (never returned to the browser) |
 | `redeem:<passHash>` | Private member list for automatic gift codes: Player ID, State, name, selected or not |
 | `redeemlog:<passHash>` | What happened with each code for each member |
-| `redeem:index` | Which Passes have a list |
 
 Public `GET /api/rosters/:id` returns the roster, `updatedAt`, and `hasDiscordWebhook`. It never returns `editToken`, `passKeyHash`, or the Discord webhook URL.
 
@@ -130,7 +129,7 @@ A cron trigger (every 5 minutes, in `wrangler.toml`) redeems the codes published
 - **Who can use it:** only a Pass whose `pass:<sha256>` record contains `"redeem": true`. The owner adds that by hand in Workers KV. Other Passes get `403` and don't see the card on the Codes page.
 - **How it asks:** one request at a time, 2 seconds apart, at most 40 per run and one per member per run, to the same address the official Gift Code Center uses, signed with the value that public redeeming scripts use (the official page hides its own code). The game can change this at any time. It doesn't pretend to be a browser.
 - **When it stops:** a refusal (HTTP 4xx, a signature or session error) pauses the list until its owner taps "Try again". HTTP 429, or three failed connections in a row, end that run.
-- **Privacy:** Player IDs are only in KV, readable only with the Pass key. Deleting the list deletes the IDs and the results. Never put Player IDs in this repository.
+- **Privacy:** Player IDs are only in KV, readable only with the Pass key. Deleting the list deletes the IDs and the results; if a run was in progress, whatever it left is removed at the next run, 5 minutes later. Never put Player IDs in this repository.
 
 ## API summary
 

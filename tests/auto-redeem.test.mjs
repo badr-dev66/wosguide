@@ -29,7 +29,7 @@ async function setup({ codes = ["NEWCODE"], answer = () => ({ msg: "SUCCESS", er
     assert.equal(url, GAME);
     const f = Object.fromEntries(new URLSearchParams(opt.body));
     sent.push({ ...f, headers: opt.headers });
-    const a = w.answer(f, sent.length);
+    const a = await w.answer(f, sent.length);
     if (a instanceof Error) throw a;
     return a instanceof Response ? a : Response.json(a);
   };
@@ -164,6 +164,26 @@ test("deleting the list removes every Player ID from the server", async () => {
   assert.equal(JSON.stringify([...s.kv.store]).includes(ANA.id), false);
   await s.run();
   assert.equal(s.sent.length, 1);
+});
+
+test("a list deleted during a run gets no more requests and leaves nothing behind", async () => {
+  const s = await setup();
+  await s.call("PUT", { on: true, members: [ANA, OMAR] });
+  s.w.answer = async () => { await s.call("DELETE"); return { msg: "SUCCESS", err_code: 20000 } };
+  await s.run();
+  assert.equal(s.sent.length, 1);
+  assert.equal(/10000000\d/.test(JSON.stringify([...s.kv.store])), false);
+  await s.kv.put("redeemlog:orphan", JSON.stringify({ done: { [ANA.id]: "got" } }));
+  await s.run();
+  assert.equal(await s.kv.get("redeemlog:orphan"), null);
+});
+
+test("two Passes that save their first list at the same moment are both served", async () => {
+  const s = await setup(), other = "WOS-PASS-madeUpOtherKey_00000003";
+  await s.kv.put("pass:" + await sha256Hex(other), JSON.stringify({ active: true, redeem: true }));
+  await Promise.all([s.call("PUT", { on: true, members: [ANA] }), s.call("PUT", { on: true, members: [OMAR] }, other)]);
+  await s.run();
+  assert.deepEqual(s.sent.map(x => x.fid).sort(), [ANA.id, OMAR.id]);
 });
 
 let browser, site;

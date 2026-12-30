@@ -2,7 +2,6 @@
 // It never pretends to be a browser and never works around a refusal: if the service blocks it, the list pauses.
 //
 // KV:
-//   redeem:index      hashes of the Passes that have a list
 //   redeem:<hash>     the list, written only by its owner: { on, resumedAt, members: [{ id, state, name, on }] }
 //   redeemlog:<hash>  the results, written only by the timer: { checkedAt, codes, dead, done, tries, paused }
 import { kvGetJson, kvPutJson } from "./kv.js";
@@ -113,19 +112,19 @@ export async function putRedeem(kv, hash, input, now = Date.now()) {
   // Only the owner lifts a pause: by turning it on again or with "resume".
   rec.resumedAt = rec.on && (!old?.on || input.resume === true) ? new Date(now).toISOString() : old?.resumedAt || "";
   await kvPutJson(kv, "redeem:" + hash, rec);
-  const index = (await kvGetJson(kv, "redeem:index")) || [];
-  if (!index.includes(hash)) await kvPutJson(kv, "redeem:index", [...index, hash]);
 }
 
 export async function deleteRedeem(kv, hash) {
   await kv.delete("redeem:" + hash);
   await kv.delete("redeemlog:" + hash);
-  const index = (await kvGetJson(kv, "redeem:index")) || [];
-  if (index.includes(hash)) await kvPutJson(kv, "redeem:index", index.filter(h => h !== hash));
 }
 
 export async function runRedeem({ kv, env = {}, fetchImpl = fetch, now = Date.now, sleep = ms => new Promise(r => setTimeout(r, ms)) }) {
-  const index = (await kvGetJson(kv, "redeem:index")) || [];
+  // One list call finds every member list. The free Workers KV plan allows 1,000 a day and the timer makes 288.
+  const names = (await kv.list({ prefix: "redeem" })).keys.map(k => k.name);
+  const index = names.filter(k => k.startsWith("redeem:")).map(k => k.slice(7));
+  // Results left behind by a list deleted during a run.
+  for (const k of names) if (k.startsWith("redeemlog:") && !index.includes(k.slice(10))) await kv.delete(k);
   if (!index.length) return;
   const started = now();
   // Each run starts with another list, so one long list can't hold up the rest.
@@ -158,6 +157,10 @@ export async function runRedeem({ kv, env = {}, fetchImpl = fetch, now = Date.no
       const code = codes.find(c => !log.dead[c] && !log.done[slot(m, c)]);
       if (!code) continue;
       if (sent++) await sleep(GAP_MS);
+      // The owner may have deleted the list, switched it off or changed this member since the run began.
+      const cur = await kvGetJson(kv, "redeem:" + hash);
+      if (!cur?.on) break;
+      if (!cur.members.some(x => x.on && x.id === m.id && x.state === m.state)) continue;
       left--;
       const k = slot(m, code), r = await redeemOnce(fetchImpl, m, code, now());
       offline = r.retry === "offline" ? offline + 1 : 0;
@@ -176,6 +179,7 @@ export async function runRedeem({ kv, env = {}, fetchImpl = fetch, now = Date.no
     }
     // checkedAt alone is not worth a write every 5 minutes: once an hour is enough.
     const changed = JSON.stringify(log) !== before;
+    if (!(await kvGetJson(kv, "redeem:" + hash))) continue; // deleted meanwhile: keep nothing
     if (changed || !(started - Date.parse(log.checkedAt) < 36e5)) {
       log.checkedAt = new Date(now()).toISOString();
       await kvPutJson(kv, "redeemlog:" + hash, log);
