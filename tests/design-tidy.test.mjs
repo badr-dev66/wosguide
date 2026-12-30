@@ -39,6 +39,7 @@ test("long player names wrap in the Foundry and Canyon groups", async () => {
 test("pack items show their whole name on a phone", async () => {
   for (const lang of ["en", "es", "tr"]) {
     const page = await openPage("#gasto", { lang });
+    assert.equal(await page.locator(".pkr select").count(), 4, lang);
     const cut = await page.locator(".pkr select").evaluateAll(l => l.filter(s => { const c = getComputedStyle(s), x = document.createElement("canvas").getContext("2d"); x.font = c.font; return x.measureText(s.selectedOptions[0].text).width > s.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - 4; }).map(s => s.selectedOptions[0].text));
     assert.deepEqual(cut, [], lang);
   }
@@ -57,6 +58,8 @@ test("snow is behind the text, and in front of the picture only on Home", async 
   const home = await openPage("#home");
   const s = await z(home), t = await home.locator(".hfire .in").evaluate(e => +getComputedStyle(e).zIndex);
   assert.ok(s > 0 && t > s);
+  const foot = await home.locator("main>p:visible").evaluateAll(l => l.map(e => +getComputedStyle(e).zIndex || 0));
+  assert.ok(foot.length && foot.every(f => f > s), "footer text is above the snow: " + foot);
   // the menu bar at the bottom still takes taps on Home, over the page
   const hit = await home.evaluate(() => { scrollTo(0, 900); return !!document.elementFromPoint(innerWidth / 2, innerHeight - 25).closest("#grps"); });
   assert.ok(hit);
