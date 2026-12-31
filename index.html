@@ -472,6 +472,7 @@ details.mrow>summary::after{content:"✎";color:var(--ice);flex:none}
   <p class="note" id="codeMsg" aria-live="polite"></p>
   <p style="margin-top:12px"><a class="btn" href="https://wos-giftcode.centurygame.com/" target="_blank" rel="noopener noreferrer" data-i="openCenter">Open the official Gift Code Center</a></p>
   <p class="note" id="giftHow">Copy a code, then enter your Player ID and State on the official site.</p>
+  <div class="tl" id="wrBox" style="margin-top:22px;max-width:760px"></div>
 </section>
 <style>
 .brow{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -1960,8 +1961,20 @@ const CODES_END={JESSIE1230:"2027-01-01",WOS2027:"2026-12-31",HappyXmas26:"2026-
 const codeEnd=c=>CODES_END[c]?Date.parse(CODES_END[c]+"T00:00:00Z")+864e5:Infinity;
 const liveCodes=()=>CODES.filter(c=>Date.now()<codeEnd(c));
 const codeEndTxt=c=>{const t=codeEnd(c);return t===Infinity?"":t-Date.now()<=864e5?L(["Ends today","Termina hoy","Bugün bitiyor"]):L(["Ends","Termina el","Bitiş:"])+" "+new Date(t-1).toLocaleDateString(loc(),{day:"numeric",month:"short",timeZone:"UTC"})};
+// WOS Redeem is somebody else's service: this card only links to it. It offers no public way to connect (checked 30 Dec 2026), so nothing is sent there.
+function rWosRedeem(){
+  const u="https://wosredeem.com/"+L(["","es/","tr/"]),a=(h,c,t)=>`<a class="btn${c}" href="${h}" target="_blank" rel="nofollow noopener noreferrer">${t}</a>`;
+  document.getElementById("wrBox").innerHTML=`<h3 style="margin-top:0">${L(["Codes for the whole alliance","Códigos para toda la alianza","Tüm ittifak için kodlar"])}</h3>
+<p>${L(["WOS Redeem is another website that redeems codes for many players at once. It needs their Player IDs and State.","WOS Redeem es otra web que canjea códigos para muchos jugadores a la vez. Necesita sus ID de jugador y su estado.","WOS Redeem, kodları birçok oyuncu için aynı anda kullanan başka bir sitedir. Oyuncu kimliklerini ve eyaletlerini ister."])}</p>
+<ul style="margin:0 0 12px;padding-left:20px">
+<li>${L(["<b>Quick Claim:</b> one code for up to 100 players, free and without an account.","<b>Quick Claim:</b> un código para hasta 100 jugadores, gratis y sin cuenta.","<b>Quick Claim:</b> 100 oyuncuya kadar tek kod, ücretsiz ve hesapsız."])}</li>
+<li>${L(["<b>With an account:</b> new codes are redeemed by themselves. Free for up to 50 players, paid for more.","<b>Con cuenta:</b> los códigos nuevos se canjean solos. Gratis hasta 50 jugadores, de pago para más.","<b>Hesapla:</b> yeni kodlar kendiliğinden kullanılır. 50 oyuncuya kadar ücretsiz, fazlası ücretli."])}</li></ul>
+<p class="prow">${a(u+"quick-claim","",L(["Open Quick Claim","Abrir Quick Claim","Quick Claim'i aç"]))}${a(u," sec",L(["Open WOS Redeem","Abrir WOS Redeem","WOS Redeem'i aç"]))}</p>
+<p class="note">${L(["This is a separate service. It is not ours and not official, and we found no sign that the game approves it, so you use it at your own risk. Never give it your game password. Ask your members before you enter their Player IDs. Checked on","Es un servicio aparte. No es nuestro ni oficial, y no hemos encontrado señales de que el juego lo apruebe, así que lo usas bajo tu propia responsabilidad. Nunca le des la contraseña de tu juego. Pide permiso a tus miembros antes de poner sus ID de jugador. Revisado el","Bu ayrı bir hizmettir. Bize ait değildir ve resmî değildir; oyunun onu onayladığına dair bir işaret bulamadık, bu yüzden riski sana aittir. Oyun şifreni asla verme. Oyuncu kimliklerini girmeden önce üyelerine sor. Kontrol tarihi:"])} ${fmt(parse("2026-12-30"))}.</p>`;
+}
 function rCodes(){
   markCodes();
+  rWosRedeem();
   const elapsed=Date.now()-Date.parse(CODES_CHECKED+"T00:00:00Z");
   document.getElementById("codeNote").textContent=L(["Last published check","Última revisión publicada","Yayımlanan son kontrol"])+": "+fmt(parse(CODES_CHECKED))+"."+
    (elapsed>=48*3600000?" "+L(["This list may be out of date.","La lista podría estar desactualizada.","Bu liste güncel olmayabilir."]):"");
