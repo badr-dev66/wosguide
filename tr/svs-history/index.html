@@ -68,6 +68,7 @@ ul{margin:0;padding-left:20px}li{margin:5px 0}
 .win{color:var(--good);font-weight:700}.loss{color:var(--bad);font-weight:700}
 footer{color:var(--mute);font-size:13px;padding-bottom:30px}
 footer p{margin:0 0 8px}footer a{color:var(--fire);font-weight:600}
+.privacy-links{display:flex;flex-wrap:wrap;gap:0 16px}.privacy-links a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
 footer .legal-footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
 </style>
 </head>
@@ -104,7 +105,7 @@ footer .legal-footer a{display:inline-flex;align-items:center;min-height:44px;te
 <div class="card"><p>WOS Guide ayrıca son 6 savaşı, sık rakipleri ve en güçlü oyuncuların gücüne göre kaba bir güç çubuğunu gösterir.</p><a class="cta" href="/?lang=tr#svshist">WOS Guide'da aç</a></div>
 <div class="card"><h2>Diğer araçlar</h2><ul><li><a href="/tr/svs-calculator/">SvS puan hesaplayıcı</a></li><li><a href="/tr/hero-calculator/">Kahraman parçası hesaplayıcı</a></li><li><a href="/tr/upgrade-costs/">Fırın geliştirme maliyetleri</a></li><li><a href="/tr/bear-hunt/">Ayı avı hesaplayıcı</a></li><li><a href="/tr/foundry-planner/">Foundry planlayıcısı</a></li><li><a href="/codes/">Hediye kodları</a></li></ul></div>
 </main>
-<footer class="w"><p><a href="https://ko-fi.com/wosguide" target="_blank" rel="noopener noreferrer">WOS Guide'ı destekle</a></p><p class="legal-footer"><a data-legal-notice href="https://wos-guide-legal-notice.sincerearch3.chatgpt.site#tr" rel="noopener noreferrer" referrerpolicy="no-referrer">Yasal bildirim</a></p>Badr tarafından yapıldı. © 2026 Badr, tüm hakları saklıdır. Hayran yapımı site, Century Games ile bağlantılı değildir.</footer>
+<footer class="w"><p><a href="https://ko-fi.com/wosguide" target="_blank" rel="noopener noreferrer">WOS Guide'ı destekle</a></p><p class="legal-footer"><a data-legal-notice href="https://wos-guide-legal-notice.sincerearch3.chatgpt.site#tr" rel="noopener noreferrer" referrerpolicy="no-referrer">Yasal bildirim</a></p><nav class="privacy-links" aria-label="Gizlilik ve iletişim"><a href="/tr/privacy/">Gizlilik</a><a href="/tr/privacy/#contact">İletişim</a></nav>Badr tarafından yapıldı. © 2026 Badr, tüm hakları saklıdır. Hayran yapımı site, Century Games ile bağlantılı değildir.</footer>
 <script>
 const X={"castle":"Kale savaşı","prep":"Hazırlık","all":"Tüm SvS'ler","date":"Tarih","opp":"Rakip","won":"Kazandı","lost":"Kaybetti","none":"SvS bulunamadı, eyalet","fail":"Veriler yüklenemedi. Bağlantını kontrol edip tekrar dene.","h2h":"Karşılıklı","met":"karşılaşma","never":"SvS'te hiç karşılaşmadılar.","winsBy":"kale galibiyeti, eyalet","st":"Eyalet"},M=4642,K=500,C={},A=document.getElementById("a"),B=document.getElementById("b"),R=document.getElementById("res");
 const P=(w,n)=>n?Math.round(100*w/n):0,F=p=>"%"+p;

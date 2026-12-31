@@ -305,8 +305,10 @@ export function createApp({ kv, env = {}, fetchImpl = fetch } = {}) {
     if (parsed.error) return parsed.error;
     const auth = await requireEdit(kv, req, parsed.obj || {}, id);
     if (auth.error) return auth.error;
-    await kv.delete("roster:" + id);
+    // Remove the webhook first; keep the authenticated roster until the last
+    // step so a failed KV delete does not prevent an authenticated retry.
     await kv.delete("discord:" + id);
+    await kv.delete("roster:" + id);
     return json(200, { deleted: true, id });
   }
 
