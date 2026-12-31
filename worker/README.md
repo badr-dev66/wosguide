@@ -57,6 +57,12 @@ npx wrangler secret put STRIPE_PAYMENT_LINK_URL
 
 `STRIPE_SECRET_KEY` is used only on the Worker when calling `https://api.stripe.com/v1/checkout/sessions`. It is never returned in a response.
 
+### Optional WOS Guide Checkout display name
+
+Hosted Stripe Checkout supports a per-session [display name](https://docs.stripe.com/payments/checkout/customization/appearance?ui=full-page). Set the Worker environment variable `STRIPE_CHECKOUT_WOS_BRANDING` to `"1"` to request `WOS Guide` only for newly-created Founding Alliance Pass Checkout Sessions, using the documented Stripe API version `2026-12-16.endive` on that request. Leave the variable unset (or set to `"0"`) for the unchanged existing checkout. A definite Stripe HTTP 400 validation rejection of the branding parameter retries the unchanged request once; other errors and the configured Payment Link fallback retain their existing handling. Existing sessions and fallback Payment Links retain their own branding. This does not change the Stripe account's business name, payment statement descriptor, invoice branding, webhook version, price or pass activation.
+
+**Owner-only release gate:** before enabling in production, use a separate sandbox Worker with Stripe test credentials, preview KV and the flag set to `"1"`. Open the site checkout and verify it displays WOS Guide, one-time EUR 15.00, then complete a Stripe test-mode payment and verify the signed webhook issues a pass and the return flow claims it. Check the cancel flow, rollback to the unset flag, and any delayed-payment methods offered in Stripe before going live. The current webhook handles paid `checkout.session.completed` events, but not `checkout.session.async_payment_succeeded`; either confirm methods complete synchronously or address delayed-payment fulfillment separately before offering them. Verify the name remains consistent with the legal merchant and customer-visible receipt/statement details. Do not send real credentials to the repository. Deploy only following owner review and authorization.
+
 ## 3. CORS allowlist
 
 `ALLOWED_ORIGINS` in `wrangler.toml` is a comma-separated list. The default is:

@@ -55,16 +55,39 @@ export async function createCheckoutSession({ env, fetchImpl, successUrl, cancel
     fields["line_items[0][price_data][unit_amount]"] = "1500";
     fields["line_items[0][price_data][product_data][name]"] = "Founding Alliance Pass";
   }
-  const res = await fetchImpl("https://api.stripe.com/v1/checkout/sessions", {
-    method: "POST",
-    headers: {
+  // This hosted Checkout Session override is deliberately opt-in. The API
+  // version is request-scoped; account-wide branding and webhook versions
+  // remain untouched.
+  const brand = env.STRIPE_CHECKOUT_WOS_BRANDING === "1";
+  async function create(branded) {
+    const headers = {
       authorization: "Bearer " + secret,
       "content-type": "application/x-www-form-urlencoded"
-    },
-    body: formBody(fields)
-  });
-  let data = null;
-  try { data = await res.json(); } catch { data = null; }
+    };
+    const body = { ...fields };
+    if (branded) {
+      headers["Stripe-Version"] = "2026-12-16.endive";
+      body["branding_settings[display_name]"] = "WOS Guide";
+    }
+    const res = await fetchImpl("https://api.stripe.com/v1/checkout/sessions", {
+      method: "POST",
+      headers,
+      body: formBody(body)
+    });
+    let data = null;
+    try { data = await res.json(); } catch { data = null; }
+    return { res, data };
+  }
+
+  let { res, data } = await create(brand);
+  // A definite invalid-request rejection of the new parameter did not create
+  // a session. Retry once with the legacy request to keep checkout usable.
+  // Never retry ambiguous failures, unrelated errors or network failures.
+  const param = data?.error?.param;
+  if (brand && res.status === 400 && data?.error?.type === "invalid_request_error"
+    && typeof param === "string" && (param === "branding_settings" || param.startsWith("branding_settings["))) {
+    ({ res, data } = await create(false));
+  }
   if (!res.ok || !data || typeof data.url !== "string") {
     if (paymentLink && /^https:\/\/(buy\.)?stripe\.com\//.test(paymentLink)) {
       return { fallback: true, url: paymentLink };
