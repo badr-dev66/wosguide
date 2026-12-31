@@ -16,6 +16,7 @@ The website [wosguide.org](https://wosguide.org), a fan-made Whiteout Survival p
 | `og.jpg` | The picture shown when someone shares a link |
 | `home-tall.webp`, `home-wide.webp` | The Home picture for phones and computers (made with AI, not game art) |
 | `data/` | Game data for the calculators and the SvS history |
+| `SOURCES.md` | Source register, third-party notices and unresolved commercial-use permissions |
 | `sw.js` | Makes the site open offline |
 | `tests/` | Browser tests |
 | `worker/` | Founding Alliance Pass Worker (Stripe, KV, cloud rosters, Discord). Not deployed from this repo change |

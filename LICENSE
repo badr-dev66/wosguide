@@ -1,21 +1,41 @@
-Copyright (c) 2026 Badr (GitHub: badr-dev66). All rights reserved.
+Copyright (c) 2026 Badr. All rights reserved in WOS Guide's original
+contributions, to the extent those rights are held by Badr.
 
-WOS Guide (wosguide.org): the website's code, text, translations, design and
-images in this repository are the property of Badr. They may not be copied,
-republished, sold or used to make another website or app without Badr's
-written permission. You may use the website itself for free.
+This notice applies to the independently authored portions of the website's
+code, explanatory text, translations, design and original WOS Guide artwork.
+Those portions may not be copied, republished, sold or used to make another
+website or app without Badr's written permission. You may use the website
+itself for free.
 
-WOS Guide is a fan-made tool and is not affiliated with Century Games.
-Whiteout Survival and its names belong to Century Games.
+WOS Guide is an independent fan-made tool and is not affiliated with,
+endorsed by or sponsored by Century Games. Whiteout Survival, its names,
+characters, artwork and other game intellectual property belong to their
+respective rights holders. No rights in the game or third-party material
+are claimed or granted here.
+
+Third-party material is excluded from the reservation of rights above and
+remains subject to its own rights and applicable permissions. See SOURCES.md
+for provenance, the scope of the licenses identified, and unresolved
+commercial-use permissions. Attribution is not a license or a claim that a
+third party can sublicense Century Games' intellectual property.
 
 ------------------------------------------------------------------------------
-Third-party data
+Third-party data and software
 
-The game data in data/heroes.json, data/upgrades.json, data/research.json and
-the troop table in index.html (const TRP) comes from whiteout-survival-data,
-https://github.com/chiefpansancolt/whiteout-survival-data, and is used under
-its MIT License. That data stays under the MIT License below; the rights
-notice above does not apply to it.
+The portions sourced from whiteout-survival-data (Christopher Pezza,
+https://github.com/chiefpansancolt/whiteout-survival-data), in data/heroes.json,
+data/upgrades.json, data/research.json and the troop table (const TRP) in
+index.html, retain the upstream MIT notice reproduced below. Other portions
+from that source, such as those documented in SOURCES.md, likewise retain
+the applicable upstream MIT notice. This does not relicense separate sources,
+including the wosheroes.com additions in data/heroes.json, or grant any
+underlying game-IP rights.
+
+The SvS history from WOS Nerds (data/svs/) is credited separately in
+SOURCES.md; neither it nor data from other sources is asserted to be MIT
+licensed by this notice. The OCR software and trained data in vendor/ocr/
+retain their applicable Apache 2.0 license and notices; see
+vendor/ocr/LICENSE.txt and vendor/ocr/README.txt.
 
 MIT License
 
