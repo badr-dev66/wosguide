@@ -54,5 +54,14 @@ test("direct link works on desktop and the FAQ describes optional server storage
     assert.match(await page.locator(".hfaq details[open] p").innerText(),/cloud roster.*stored on the server/);
     await page.getByText("Do I need the Alliance Pass?",{exact:true}).click();
     assert.match(await page.locator(".hfaq details[open] p").last().innerText(),/planners remain free/);
+    for (const [lang, words] of Object.entries(CASES).filter(([l])=>l!=="en")) {
+      await page.goto(site.base+lang+"/");
+      const card=page.locator(".card").filter({has:page.locator("#pass-title")});
+      for(const word of words)assert.match(await card.innerText(),word);
+      await card.getByRole("link").click();
+      await page.waitForFunction(()=>document.activeElement?.id==="passTitle");
+      assert.equal(await page.evaluate(()=>document.documentElement.lang),lang);
+      assert.match(await page.locator("#passTitle").innerText(),words[0]);
+    }
   } finally {await ctx.close();}
 });
