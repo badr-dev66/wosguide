@@ -41,6 +41,7 @@
 html:not(.rdy) main,html:not(.rdy) .tabs a{visibility:hidden}
 .ld{min-height:90vh}
 #pgLine a{color:var(--ice);display:inline-block;padding:4px 0}
+#privacyLinks{display:flex;flex-wrap:wrap;gap:0 16px}#privacyLinks a{color:var(--ice);display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;font-weight:600}
 /* VOICE everyday, a player planning their account
    IDEA the chief's board by the furnace: a three-hero march and the countdown to the next generation
    PICTURE three large hero slots (infantry, lancers, marksmen) and the countdown bar
@@ -1211,6 +1212,7 @@ html[data-view=home] :is(.hfire .in,.hreset,.hbody,.hshare,.hfaq,main>p){positio
 </section>
 <p class="note" id="pgLine" style="margin-top:20px"><a href="/codes/">Gift codes</a> <a href="/svs-calculator/">SvS calculator</a> <a href="/svs-history/">SvS history</a> <a href="/hero-calculator/">Hero shard calculator</a> <a href="/upgrade-costs/">Furnace costs</a> <a href="/bear-hunt/">Bear Hunt calculator</a> <a href="/foundry-planner/">Foundry Battle planner</a> <a href="/es/" hreflang="es" lang="es">Español</a> <a href="/tr/" hreflang="tr" lang="tr">Türkçe</a></p>
 <p class="note" id="supLine" style="margin-top:8px"></p>
+<nav id="privacyLinks" aria-label="Privacy and contact"><a href="/privacy/">Privacy</a><a href="/privacy/#contact">Contact</a></nav>
 <p class="note" style="margin-top:8px" data-i="foot2">Made by Badr. © 2026 Badr, all rights reserved. Fan-made tool, not affiliated with Century Games.</p>
 </main>
 
@@ -3406,6 +3408,9 @@ function rStatic(){
   document.documentElement.lang=lang;
   // The pages search engines read, in the player's language (built by build/pages.mjs; gift codes is one page for all three)
   const lp=lang==="en"?"/":"/"+lang+"/";
+  const pn=document.getElementById("privacyLinks");
+  pn.setAttribute("aria-label",L(["Privacy and contact","Privacidad y contacto","Gizlilik ve iletişim"]));
+  pn.innerHTML=`<a href="${lp}privacy/">${L(["Privacy","Privacidad","Gizlilik"])}</a><a href="${lp}privacy/#contact">${L(["Contact","Contacto","İletişim"])}</a>`;
   document.getElementById("pgLine").innerHTML=[["/codes/",["Gift codes","Códigos de regalo","Hediye kodları"]],[lp+"svs-calculator/",["SvS calculator","Calculadora de SvS","SvS hesaplayıcı"]],[lp+"svs-history/",["SvS history","Historial de SvS","SvS geçmişi"]],[lp+"hero-calculator/",["Hero shard calculator","Calculadora de fragmentos","Kahraman parçası hesaplayıcı"]],[lp+"upgrade-costs/",["Furnace costs","Costes del Horno","Fırın maliyetleri"]],[lp+"bear-hunt/",["Bear Hunt calculator","Calculadora del oso","Ayı avı hesaplayıcı"]],[lp+"foundry-planner/",["Foundry Battle planner","Planificador de Foundry","Foundry planlayıcısı"]]].map(([h,n])=>`<a href="${h}">${L(n)}</a>`).join(" ");
   document.querySelectorAll("[data-i]").forEach(el=>{el.textContent=T(el.dataset.i)});
   document.querySelectorAll("[data-ih]").forEach(el=>{el.innerHTML=T(el.dataset.ih)});

@@ -68,6 +68,7 @@ ul{margin:0;padding-left:20px}li{margin:5px 0}
 .win{color:var(--good);font-weight:700}.loss{color:var(--bad);font-weight:700}
 footer{color:var(--mute);font-size:13px;padding-bottom:30px}
 footer p{margin:0 0 8px}footer a{color:var(--fire);font-weight:600}
+.privacy-links{display:flex;flex-wrap:wrap;gap:0 16px}.privacy-links a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -110,7 +111,7 @@ footer p{margin:0 0 8px}footer a{color:var(--fire);font-weight:600}
 <div class="card"><p>In WOS Guide you can also see what each hero's stars, widget and gear give.</p><a class="cta" href="/?lang=en#herocalc">Open in WOS Guide</a></div>
 <div class="card"><h2>More tools</h2><ul><li><a href="/svs-calculator/">SvS points calculator</a></li><li><a href="/svs-history/">SvS history</a></li><li><a href="/upgrade-costs/">Furnace upgrade costs</a></li><li><a href="/bear-hunt/">Bear Hunt calculator</a></li><li><a href="/foundry-planner/">Foundry Battle planner</a></li><li><a href="/codes/">Gift codes</a></li></ul></div>
 </main>
-<footer class="w"><p><a href="https://ko-fi.com/wosguide" target="_blank" rel="noopener noreferrer">Support WOS Guide</a></p>Made by Badr. © 2026 Badr, all rights reserved. Fan-made site, not affiliated with Century Games.</footer>
+<footer class="w"><p><a href="https://ko-fi.com/wosguide" target="_blank" rel="noopener noreferrer">Support WOS Guide</a></p><nav class="privacy-links" aria-label="Privacy and contact"><a href="/privacy/">Privacy</a><a href="/privacy/#contact">Contact</a></nav>Made by Badr. © 2026 Badr, all rights reserved. Fan-made site, not affiliated with Century Games.</footer>
 <script>
 const N=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,",");const Q=v=>{v=+v;return v>0&&v<1e9?v:0};
 const S=[[1,1,2,2,2,2],[5,5,5,5,5,15],[15,15,15,15,15,40],[40,40,40,40,40,100],[100,100,100,100,100,100]],$=i=>document.getElementById(i);

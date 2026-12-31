@@ -46,6 +46,7 @@ ol{margin:0;padding-left:22px}
 .note{color:var(--mute);font-size:14px}
 footer{color:var(--mute);font-size:13px;padding-bottom:30px}
 footer p{margin:0 0 8px}footer a{color:var(--fire);font-weight:600}
+.privacy-links{display:flex;flex-wrap:wrap;gap:0 16px}.privacy-links a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
 .card a:not(.cta){color:var(--ice);font-weight:600}
 </style>
 </head>
@@ -92,7 +93,7 @@ footer p{margin:0 0 8px}footer a{color:var(--fire);font-weight:600}
 <p>Yukarıdaki tarih, yayımlanan son kontrolü gösterir. Oyunda (avatar → Ayarlar → Hediye Kodu) veya oyuncu ID'nle resmi Gift Code Center'da kullan. <a href="/tr/">WOS Guide'ı Türkçe aç</a>.</p>
 </div>
 </main>
-<footer class="w"><p><a href="https://ko-fi.com/wosguide" target="_blank" rel="noopener noreferrer">Support WOS Guide</a></p>Made by Badr. © 2026 Badr, all rights reserved. Fan-made site, not affiliated with Century Games.</footer>
+<footer class="w"><p><a href="https://ko-fi.com/wosguide" target="_blank" rel="noopener noreferrer">Support WOS Guide</a></p><nav class="privacy-links" aria-label="Privacy and contact"><a href="/privacy/">Privacy</a><a href="/privacy/#contact">Contact</a><a href="/es/privacy/" lang="es">Privacidad</a><a href="/es/privacy/#contact" lang="es">Contacto</a><a href="/tr/privacy/" lang="tr">Gizlilik</a><a href="/tr/privacy/#contact" lang="tr">İletişim</a></nav>Made by Badr. © 2026 Badr, all rights reserved. Fan-made site, not affiliated with Century Games.</footer>
 <script>
 // Same 48-hour rule as the Codes page in the main site.
 {const d=/\d{4}-\d{2}-\d{2}/.exec(document.querySelector(".chk").textContent);document.getElementById("old").hidden=!d||Date.now()-Date.parse(d[0]+"T00:00:00Z")<48*36e5}

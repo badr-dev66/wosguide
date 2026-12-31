@@ -4,6 +4,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname } from "node:path";
+import { privacyFooter, privacyFooterCSS, privacyPages } from "./privacy.mjs";
 
 const at = p => new URL("../" + p, import.meta.url);
 const read = p => readFileSync(at(p), "utf8");
@@ -84,7 +85,8 @@ label span{display:block;font-size:14px;font-weight:600;margin-bottom:3px}
 ul{margin:0;padding-left:20px}li{margin:5px 0}
 .win{color:var(--good);font-weight:700}.loss{color:var(--bad);font-weight:700}
 footer{color:var(--mute);font-size:13px;padding-bottom:30px}
-footer p{margin:0 0 8px}footer a{color:var(--fire);font-weight:600}`;
+footer p{margin:0 0 8px}footer a{color:var(--fire);font-weight:600}
+${privacyFooterCSS}`;
 
 /* ---- number format for the small scripts in the pages ---- */
 const JS_NUM = l => `const N=n=>String(Math.round(n)).replace(/\\B(?=(\\d{3})+$)/g,"${l === "en" ? "," : "."}");const Q=v=>{v=+v;return v>0&&v<1e9?v:0};`;
@@ -135,7 +137,7 @@ ${CSS}
 ${body}
 ${tool ? `<div class="card"><h2>${w.more}</h2><ul>${more}<li><a href="/codes/">${w.codes}</a></li></ul></div>` : ""}
 </main>
-<footer class="w"><p><a href="https://ko-fi.com/wosguide" target="_blank" rel="noopener noreferrer">${w.support}</a></p>${w.foot}</footer>
+<footer class="w"><p><a href="https://ko-fi.com/wosguide" target="_blank" rel="noopener noreferrer">${w.support}</a></p>${privacyFooter(lang)}${w.foot}</footer>
 ${script ? `<script>\n${script}\n</script>\n` : ""}</body>
 </html>
 `;
@@ -372,7 +374,7 @@ function home(lang) {
 /** Every built page: [file path, content]. */
 export function build() {
   const make = { "svs-calculator": svsCalc, "svs-history": svsHist, "hero-calculator": heroCalc, "upgrade-costs": costs, "bear-hunt": bear, "foundry-planner": foundry };
-  return LANGS.flatMap(l => [...(l === "en" ? [] : [[pathOf(l).slice(1) + "index.html", home(l)]]), ...TOOLS.map(t => [pathOf(l, t).slice(1) + "index.html", make[t](l)])]);
+  return [...LANGS.flatMap(l => [...(l === "en" ? [] : [[pathOf(l).slice(1) + "index.html", home(l)]]), ...TOOLS.map(t => [pathOf(l, t).slice(1) + "index.html", make[t](l)])]), ...privacyPages()];
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   for (const [p, s] of build()) { const f = fileURLToPath(at(p)); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, s); console.log(p, s.length); }
