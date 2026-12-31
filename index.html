@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WOS Guide: free Whiteout Survival planner, gift codes and guides</title>
 <meta name="author" content="Badr">
@@ -28,7 +29,16 @@
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="WOS Guide">
-<script data-goatcounter="https://wosguide.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="//gc.zgo.at/count.js"></script>
+<script>
+// Never load analytics for a checkout return or shared-roster entry, even after the URL is cleaned.
+const gcSensitiveURL=()=>[...new URLSearchParams(location.search).keys()].some(k=>["pass_session","roster"].includes(k.toLowerCase()));
+const gcSensitiveEntry=gcSensitiveURL();
+if(!gcSensitiveEntry){
+ const gc=document.createElement("script");gc.async=true;gc.src="https://gc.zgo.at/count.js";
+ gc.dataset.goatcounter="https://wosguide.goatcounter.com/count";gc.dataset.goatcounterSettings='{"no_onload":true}';
+ document.head.appendChild(gc);
+}
+</script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))</script>
 
 <meta name="claude:search" content="Free Whiteout Survival assistant in English, Spanish and Turkish. It has a personal upgrade guide, today's events, gift codes, a rally joiner planner, Foundry and Canyon planners, troop counters, a pack value checker, a gear guide, what to buy in 17 shops, every hero explained, calculators and message templates.">
@@ -42,6 +52,7 @@ html:not(.rdy) main,html:not(.rdy) .tabs a{visibility:hidden}
 .ld{min-height:90vh}
 #pgLine a{color:var(--ice);display:inline-block;padding:4px 0}
 #privacyLinks{display:flex;flex-wrap:wrap;gap:0 16px}#privacyLinks a{color:var(--ice);display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;font-weight:600}
+#legalLine a{color:var(--ice);display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;font-weight:600}
 /* VOICE everyday, a player planning their account
    IDEA the chief's board by the furnace: a three-hero march and the countdown to the next generation
    PICTURE three large hero slots (infantry, lancers, marksmen) and the countdown bar
@@ -1214,6 +1225,7 @@ html[data-view=home] :is(.hfire .in,.hreset,.hbody,.hshare,.hfaq,main>p){positio
 <p class="note" id="pgLine" style="margin-top:20px"><a href="/codes/">Gift codes</a> <a href="/svs-calculator/">SvS calculator</a> <a href="/svs-history/">SvS history</a> <a href="/hero-calculator/">Hero shard calculator</a> <a href="/upgrade-costs/">Furnace costs</a> <a href="/bear-hunt/">Bear Hunt calculator</a> <a href="/foundry-planner/">Foundry Battle planner</a> <a href="/es/" hreflang="es" lang="es">Español</a> <a href="/tr/" hreflang="tr" lang="tr">Türkçe</a></p>
 <p class="note" id="supLine" style="margin-top:8px"></p>
 <nav id="privacyLinks" aria-label="Privacy and contact"><a href="/privacy/">Privacy</a><a href="/privacy/#contact">Contact</a></nav>
+<p class="note" id="legalLine"><a id="legalNotice" data-legal-notice href="https://wos-guide-legal-notice.sincerearch3.chatgpt.site#en" rel="noopener noreferrer" referrerpolicy="no-referrer">Legal notice</a></p>
 <p class="note" style="margin-top:8px" data-i="foot2">Made by Badr. © 2026 Badr, all rights reserved. Fan-made tool, not affiliated with Century Games.</p>
 </main>
 
@@ -3407,6 +3419,9 @@ function rStatic(){
   document.getElementById("qBtn").setAttribute("aria-label",L(["Search tools","Buscar herramientas","Araç ara"]));
   document.getElementById("supLine").innerHTML=KOFI_URL?`<a href="${esc(KOFI_URL)}" target="_blank" rel="noopener" style="color:var(--fire);font-weight:600">${T("support")}</a>`:"";
   document.documentElement.lang=lang;
+  const legal=document.getElementById("legalNotice");
+  legal.href="https://wos-guide-legal-notice.sincerearch3.chatgpt.site#"+lang;
+  legal.textContent=({en:"Legal notice",es:"Aviso legal",tr:"Yasal bildirim"})[lang];
   // The pages search engines read, in the player's language (built by build/pages.mjs; gift codes is one page for all three)
   const lp=lang==="en"?"/":"/"+lang+"/";
   const pn=document.getElementById("privacyLinks");
@@ -4010,7 +4025,13 @@ function rGoal(){const box=document.getElementById("goalBox");if(!box)return;con
 const GRP=[["start",'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',["Start","Inicio","Başlangıç"],["Start","Inicio","Başla"]],["ally",'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v7c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V5z"/></svg>',["Alliance & events","Alianza y eventos","İttifak ve etkinlikler"],["Alliance","Alianza","İttifak"]],["hero",'<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="5"/><path d="M3 22c0-5 4-8 9-8s9 3 9 8z"/></svg>',["Heroes & troops","Héroes y tropas","Kahramanlar ve askerler"],["Heroes","Héroes","Kahraman"]],["grow",'<svg viewBox="0 0 24 24"><path d="M12 3l9 9h-5v9H8v-9H3z"/></svg>',["Upgrades","Mejoras","Geliştirme"],["Upgrade","Mejoras","Gelişim"]],["spend",'<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM9 8h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/></svg>',["Spend & shops","Gasto y tiendas","Harcama ve mağazalar"],["Spend","Gasto","Harcama"]]];
 const VIEWS=["home","guia","hoy","linea","codigos","rally","bear","foundry","canyon","svs","svshist","stats","transfer","tropas","training","gasto","tiendas","heroes","herocalc","gear","costs","research","datos","academy","pets","chat-templates","koi"];
 const RENDER={koi:rKoi,pets:rPets,svs:rSvsPage,stats:rStats,canyon:rCanyon,herocalc:()=>{rHcalc();rTools()},costs:()=>{rCosts();rRefine();rUpg();rTools()},svshist:rSvsHist,training:rTrain,research:rResearch,transfer:()=>{rTgroups();rTransfer()},bear:rBear,linea:rLinea,gear:rGear,gasto:rGasto,hoy:rHoy,codigos:rCodes,foundry:rFoundry,academy:rWa,"chat-templates":rTpls,home:rHome,guia:()=>{rGuia();rPower()},datos:rDatos,tropas:rTropas,rally:rRally,tiendas:rTiendas,heroes:rHeroes};
-function gcCount(){try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:"/"+(location.hash.slice(1).split("=")[0]||"home"),title:document.title})}catch(e){}}
+function gcCount(){try{
+ if(gcSensitiveEntry||gcSensitiveURL())return;
+ // Report only a recognized route, never an arbitrary fragment or query value.
+ const view=document.documentElement.dataset.view;
+ if(!VIEWS.includes(view))return;
+ if(window.goatcounter&&goatcounter.count)goatcounter.count({path:"/"+view,title:document.title});
+}catch(e){}}
 // Alliance tabs with an event (SvS, Foundry, Canyon, Bear Hunt) go first, soonest first, with the day of the next one.
 const ALLY_EV={svs:/\bsvs\b/i,foundry:/foundry|fundici|d[öo]k[üu]mhane/i,canyon:/canyon/i,bear:/bear|oso|ay[ıi]/i};
 function allyNext(v){const now=new Date(),from=new Date(now.getTime()-30*6e4),to=new Date(now.getTime()+40*864e5);
