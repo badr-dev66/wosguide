@@ -406,6 +406,7 @@ details.mrow>summary::after{content:"✎";color:var(--ice);flex:none}
     <div class="prow">
       <button class="btn" type="button" id="cloudSave">Save cloud roster</button>
       <button class="btn sec" type="button" id="cloudCopy">Copy link</button>
+      <button class="btn sec" type="button" id="cloudDelete" hidden disabled>Delete cloud roster</button>
     </div>
     <p class="note" id="cloudMsg" role="status" aria-live="polite"></p>
   </div>
@@ -4116,7 +4117,10 @@ document.getElementById("rost").addEventListener("click",e=>{
   const ro=t.closest("[data-ro]");if(ro){SHARE_VIEW=null;RS.cur=+ro.dataset.ro;RP=RS.list[RS.cur];bindCloud();rsave();rRally();return}
   if(t.id==="rostNew"){if(RS.list.length>=MAXR){msg.textContent=T("maxRost");return}
     SHARE_VIEW=null;const row={name:(lang==="es"?"Lista ":lang==="tr"?"Kadro ":"Roster ")+(RS.list.length+1),mode:"atk",leaders:"",march:2,mem:[]};ensureRid(row);RS.list.push(row);RS.cur=RS.list.length-1;RP=RS.list[RS.cur];bindCloud();rsave();rRally();return}
-  if(t.id==="rostDel"){const gone=ensureRid(RS.list[RS.cur]);delete CLOUDS[gone];cloudSaveLocal();SHARE_VIEW=null;RS.list.splice(RS.cur,1);RS.cur=0;RP=RS.list[0];bindCloud();rsave();rRally();return}
+  if(t.id==="rostDel"){const gone=ensureRid(RS.list[RS.cur]);
+    if(SHARE_VIEW){msg.textContent=passT().read;return}
+    if(CLOUDS[gone]?.id){msg.textContent=cloudDeleteT().localBlocked;return}
+    delete CLOUDS[gone];cloudSaveLocal();SHARE_VIEW=null;RS.list.splice(RS.cur,1);RS.cur=0;RP=RS.list[0];bindCloud();rsave();rRally();return}
   if(t.id==="rostExp"){
     const code=b64e({name:RP.name,mode:RP.mode,leaders:RP.leaders,march:RP.march,mem:RP.mem});
     document.getElementById("rostIO").innerHTML=`<p class="note">${T("expHelp")}</p><textarea readonly id="rostCode">${esc(code)}</textarea><button class="btn sec" type="button" id="rostCopy">${T("copy")}</button>`;return}
@@ -4325,6 +4329,13 @@ const apiBase=()=>{
 };
 const apiReady=()=>!!apiBase();
 const passT=()=>PASS_TEXT[lang]||PASS_TEXT.en;
+const CLOUD_DELETE_TEXT={
+ en:{button:"Delete cloud roster",confirm:"Permanently remove this roster from the cloud and unlink its Discord webhook? Its shared link will stop working after the server update. Your local roster stays on this device. Existing copies or Discord messages are not erased.",success:"Cloud roster and webhook deletion confirmed by the server. Your local roster remains.",fail:"Cloud deletion could not be confirmed. Your local access details have been kept. Check the link or contact the site owner.",localBlocked:"Delete the cloud roster first, so you do not lose the access details."},
+ es:{button:"Eliminar lista de la nube",confirm:"¿Eliminar definitivamente esta lista de la nube y desvincular su webhook de Discord? El enlace compartido dejará de funcionar tras actualizarse el servidor. Tu lista local se mantiene en este dispositivo. Las copias existentes y los mensajes de Discord no se borran.",success:"El servidor confirmó la eliminación de la lista en la nube y su webhook. Se conserva tu lista local.",fail:"No se pudo confirmar la eliminación en la nube. Se han conservado los datos de acceso locales. Comprueba el enlace o contacta con el titular.",localBlocked:"Elimina primero la lista de la nube para no perder sus datos de acceso."},
+ tr:{button:"Bulut kadrosunu sil",confirm:"Bu bulut kadrosu ve Discord webhook bağlantısı kalıcı olarak silinsin mi? Sunucu güncellendikten sonra paylaşım bağlantısı çalışmaz. Yerel kadron bu cihazda kalır. Mevcut kopyalar veya Discord mesajları silinmez.",success:"Sunucu bulut kadrosunun ve webhook bağlantısının silindiğini doğruladı. Yerel kadron korunuyor.",fail:"Bulut silme işlemi doğrulanamadı. Yerel erişim bilgileri korundu. Bağlantıyı kontrol et veya site sahibiyle iletişime geç.",localBlocked:"Erişim bilgilerini kaybetmemek için önce bulut kadrosunu sil."}
+};
+const cloudDeleteT=()=>CLOUD_DELETE_TEXT[lang]||CLOUD_DELETE_TEXT.en;
+let cloudWritePending=false;
 let CLOUDS={};
 try{CLOUDS=JSON.parse(localStorage.getItem("wosguia.cloud"))||{}}catch(e){CLOUDS={}}
 if(!CLOUDS||typeof CLOUDS!=="object"||Array.isArray(CLOUDS))CLOUDS={};
@@ -4341,9 +4352,15 @@ async function api(path,opt={}){
   const headers=Object.assign({"content-type":"application/json"},opt.headers||{});
   if(PASS.key)headers.authorization="Bearer "+PASS.key;
   if(CLOUD.editToken&&opt.edit)headers["x-edit-token"]=CLOUD.editToken;
-  const res=await fetch(apiBase()+path,{method:opt.method||"GET",headers,body:opt.body?JSON.stringify(opt.body):undefined});
-  let data=null;try{data=await res.json()}catch(e){data=null}
-  return {ok:res.ok,status:res.status,data};
+  const method=opt.method||"GET";
+  const cloudWrite=path.startsWith("/api/rosters")&&["POST","PUT","DELETE"].includes(method);
+  if(cloudWrite&&cloudWritePending)return {ok:false,status:409,data:{error:"cloud_busy"}};
+  if(cloudWrite){cloudWritePending=true;rPassUi()}
+  try{
+    const res=await fetch(apiBase()+path,{method,headers,body:opt.body?JSON.stringify(opt.body):undefined});
+    let data=null;try{data=await res.json()}catch(e){data=null}
+    return {ok:res.ok,status:res.status,data};
+  }finally{if(cloudWrite){cloudWritePending=false;rPassUi()}}
 }
 function rPassUi(){
   const t=passT(),ready=apiReady();
@@ -4355,15 +4372,17 @@ function rPassUi(){
   const verify=document.getElementById("passVerify"),buy=document.getElementById("passBuy");
   if(verify){verify.textContent=t.verify;verify.disabled=!ready}
   if(buy){buy.textContent=t.buy;buy.disabled=!ready}
-  const save=document.getElementById("cloudSave"),copy=document.getElementById("cloudCopy");
-  if(save){save.textContent=CLOUD.id?t.update:t.save;save.disabled=!ready||!passActive()||!!SHARE_VIEW}
-  if(copy){copy.textContent=t.copy;copy.disabled=!CLOUD.shareUrl}
+  const save=document.getElementById("cloudSave"),copy=document.getElementById("cloudCopy"),del=document.getElementById("cloudDelete");
+  if(save){save.textContent=CLOUD.id?t.update:t.save;save.disabled=cloudWritePending||!ready||!passActive()||!!SHARE_VIEW}
+  if(copy){copy.textContent=t.copy;copy.disabled=cloudWritePending||!CLOUD.shareUrl}
+  if(del){del.textContent=cloudDeleteT().button;del.hidden=!!SHARE_VIEW||!CLOUD.id;del.disabled=cloudWritePending||del.hidden||!ready||!passActive()||!CLOUD.editToken}
+  document.querySelectorAll("#rostSel button,#rostNew,#rostDel").forEach(el=>{el.disabled=cloudWritePending});
   const imp=document.getElementById("shareImport");
   if(imp){imp.textContent=t.importNew;imp.hidden=!SHARE_VIEW}
   const ds=document.getElementById("discordSave"),dr=document.getElementById("discordRemove"),send=document.getElementById("fdCallDiscord");
-  if(ds){ds.textContent=t.saveHook;ds.disabled=!ready||!passActive()||!CLOUD.id||!CLOUD.editToken}
-  if(dr){dr.textContent=t.removeHook;dr.disabled=!ready||!passActive()||!CLOUD.id||!CLOUD.editToken}
-  if(send){send.textContent=t.send;send.hidden=!(ready&&passActive()&&CLOUD.hasDiscord&&CLOUD.editToken);send.disabled=send.hidden}
+  if(ds){ds.textContent=t.saveHook;ds.disabled=cloudWritePending||!ready||!passActive()||!CLOUD.id||!CLOUD.editToken}
+  if(dr){dr.textContent=t.removeHook;dr.disabled=cloudWritePending||!ready||!passActive()||!CLOUD.id||!CLOUD.editToken}
+  if(send){send.textContent=t.send;send.hidden=!(ready&&passActive()&&CLOUD.hasDiscord&&CLOUD.editToken);send.disabled=cloudWritePending||send.hidden}
   const key=document.getElementById("passKey");if(key&&PASS.key&&!key.value)key.value=PASS.key;
   const ally=document.getElementById("passAlly");if(ally&&PASS.alliance&&!ally.value)ally.value=PASS.alliance;
   const msg=document.getElementById("passMsg");
@@ -4479,6 +4498,21 @@ document.getElementById("cloudSave")?.addEventListener("click",async()=>{
     CLOUD.shareUrl=r.data.shareUrl||("https://wosguide.org/?roster="+CLOUD.id+"#rally");
     cloudSaveLocal();if(msg)msg.textContent=t.cloudOk;rPassUi();
   }catch(e){if(msg)msg.textContent=t.cloudFail}
+});
+document.getElementById("cloudDelete")?.addEventListener("click",async()=>{
+  const t=cloudDeleteT(),msg=document.getElementById("cloudMsg");
+  if(cloudWritePending||SHARE_VIEW||!apiReady()||!passActive()||!CLOUD.id||!CLOUD.editToken)return;
+  const rid=ensureRid(RS.list[RS.cur]),record=CLOUD,id=record.id,editToken=record.editToken;
+  if(!window.confirm(t.confirm))return;
+  try{
+    const r=await api("/api/rosters/"+encodeURIComponent(id),{method:"DELETE",edit:true,body:{}});
+    if(!r.ok||r.data?.deleted!==true||r.data?.id!==id){if(msg)msg.textContent=t.fail;return}
+    if(CLOUDS[rid]===record&&record.id===id&&record.editToken===editToken){
+      Object.assign(record,emptyCloud());cloudSaveLocal();
+    }
+    if(msg)msg.textContent=t.success;
+    rPassUi();
+  }catch(e){if(msg)msg.textContent=t.fail}
 });
 document.getElementById("cloudCopy")?.addEventListener("click",async()=>{
   const t=passT(),msg=document.getElementById("cloudMsg"),url=CLOUD.shareUrl;

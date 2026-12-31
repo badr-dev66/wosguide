@@ -787,3 +787,91 @@ test("pass_session polling stops after the max attempt window", async () => {
     server.close();
   }
 });
+
+test("cloud deletion rejects missing or mismatched edit authorization", async () => {
+  const { app, kv } = appWith();
+  const key = await issuePass(app, "cs_test_delete_auth"), other = await issuePass(app, "cs_test_delete_auth2");
+  const auth = { authorization: "Bearer " + key };
+  const make = async name => (await jsonOf(await app.handle(req("/api/rosters", {
+    method: "POST", headers: auth, body: { roster: { name, mem: [] } }
+  })))).data;
+  const one = await make("One"), two = await make("Two"), url = "/api/rosters/" + one.id;
+  const edit = { ...auth, "x-edit-token": one.editToken };
+  assert.equal((await app.handle(req(url + "/discord", { method:"PUT", headers:edit, body:{url:HOOK} }))).status,200);
+  assert.equal((await app.handle(req(url,{method:"DELETE",body:{}}))).status,401);
+  assert.equal((await app.handle(req(url,{method:"DELETE",headers:auth,body:{}}))).status,401);
+  assert.equal((await app.handle(req(url,{method:"DELETE",headers:{authorization:"Bearer "+other,"x-edit-token":one.editToken},body:{}}))).status,403);
+  assert.equal((await app.handle(req(url,{method:"DELETE",headers:{...auth,"x-edit-token":two.editToken},body:{}}))).status,403);
+  assert.equal(await kv.get("discord:"+one.id),HOOK);
+  assert.equal((await app.handle(req(url))).status,200);
+  assert.equal((await app.handle(req(url,{method:"DELETE",headers:edit,body:{}}))).status,200);
+  assert.equal(await kv.get("discord:"+one.id),null);
+  assert.equal((await app.handle(req(url))).status,404);
+  assert.equal((await app.handle(req("/api/rosters/"+two.id))).status,200);
+});
+
+test("Rallies cloud delete needs confirmation, retains keys on failure, and keeps local plans", async () => {
+  const live=appWith({env:{ALLOWED_ORIGINS:new URL(site.base).origin}}),{server,api}=await serveApp(live);
+  const key=await issuePass(live.app,"cs_test_delete_browser"), leader=await openPage("#rally",{api});
+  let viewer;
+  try {
+    assert.equal(await leader.page.locator("#cloudDelete").isHidden(),true);
+    await leader.page.fill("#passKey",key);await leader.page.click("#passVerify");
+    await leader.page.waitForFunction(()=>/Pass active/.test(document.getElementById("passMsg").textContent));
+    await leader.page.fill("#rostName","Keep Local");await leader.page.click("#cloudSave");
+    await leader.page.waitForFunction(()=>/saved/i.test(document.getElementById("cloudMsg").textContent));
+    const cloud=await leader.page.evaluate(()=>{
+      const row=JSON.parse(localStorage.getItem("wosguia.rosters")).list[0];
+      return JSON.parse(localStorage.getItem("wosguia.cloud"))[row.rid];
+    });
+    const url="/api/rosters/"+cloud.id,edit={authorization:"Bearer "+key,"x-edit-token":cloud.editToken};
+    assert.equal((await live.app.handle(req(url+"/discord",{method:"PUT",origin:"",headers:edit,body:{url:HOOK}}))).status,200);
+    assert.equal(await live.kv.get("discord:"+cloud.id),HOOK);
+    await leader.page.click("#rostNew");await leader.page.fill("#rostName","Second Local");
+    await leader.page.evaluate(()=>document.getElementById("cloudMsg").textContent="");
+    await leader.page.click("#cloudSave");
+    await leader.page.waitForFunction(()=>/saved/i.test(document.getElementById("cloudMsg").textContent));
+    const second=await leader.page.evaluate(()=>{
+      const row=JSON.parse(localStorage.getItem("wosguia.rosters")).list[1];
+      return JSON.parse(localStorage.getItem("wosguia.cloud"))[row.rid];
+    });
+    await leader.page.click('#rostSel [data-ro="0"]');await leader.page.click("#rostDel");
+    assert.match(await leader.page.locator("#rostMsg").textContent(),/Delete the cloud roster first/);
+    assert.equal(await leader.page.inputValue("#rostName"),"Keep Local");
+    viewer=await openPage("?roster="+cloud.id+"#rally",{api});
+    await viewer.page.waitForFunction(()=>/read-only/.test(document.getElementById("shareView").textContent));
+    assert.equal(await viewer.page.locator("#cloudDelete").isHidden(),true);
+    const dialog=choice=>leader.page.once("dialog", async d=>{assert.match(d.message(),/local roster stays/);await d[choice]()});
+    dialog("dismiss");await leader.page.click("#cloudDelete");
+    assert.equal((await live.app.handle(req(url,{origin:""}))).status,200);
+    // A one-time synthetic failure of the first KV delete keeps the retry path.
+    const realDelete=live.kv.delete.bind(live.kv);let failOnce=true;
+    live.kv.delete=async k=>{if(failOnce&&k==="discord:"+cloud.id){failOnce=false;throw Error("synthetic KV failure")}return realDelete(k)};
+    dialog("accept");await leader.page.click("#cloudDelete");
+    await leader.page.waitForFunction(()=>/could not be confirmed/.test(document.getElementById("cloudMsg").textContent));
+    assert.equal((await live.app.handle(req(url,{origin:""}))).status,200);
+    assert.equal(await live.kv.get("discord:"+cloud.id),HOOK);
+    const retained=await leader.page.evaluate(()=>{
+      const row=JSON.parse(localStorage.getItem("wosguia.rosters")).list[0];
+      return JSON.parse(localStorage.getItem("wosguia.cloud"))[row.rid];
+    });
+    assert.equal(retained.id,cloud.id);assert.equal(retained.editToken,cloud.editToken);
+    dialog("accept");await leader.page.click("#cloudDelete");
+    await leader.page.waitForFunction(()=>/deletion confirmed/.test(document.getElementById("cloudMsg").textContent));
+    assert.equal((await live.app.handle(req(url,{origin:""}))).status,404);
+    assert.equal(await live.kv.get("discord:"+cloud.id),null);
+    assert.equal((await live.app.handle(req("/api/rosters/"+second.id,{origin:""}))).status,200);
+    assert.equal(await leader.page.locator("#cloudDelete").isHidden(),true);
+    assert.equal(await leader.page.locator("#cloudCopy").isDisabled(),true);
+    const preserved=await leader.page.evaluate(()=>{
+      const roster=JSON.parse(localStorage.getItem("wosguia.rosters"));
+      const map=JSON.parse(localStorage.getItem("wosguia.cloud"));
+      return {local:roster.list.map(r=>r.name),first:map[roster.list[0].rid],second:map[roster.list[1].rid]};
+    });
+    assert.deepEqual(preserved.local,["Keep Local","Second Local"]);
+    assert.equal(preserved.first.id,"");assert.equal(preserved.first.editToken,"");
+    assert.equal(preserved.second.id,second.id);
+    assert.equal(await leader.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    assert.deepEqual(leader.errors,[]);
+  } finally {await leader.ctx.close();await viewer?.ctx.close();server.close()}
+});
