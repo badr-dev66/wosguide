@@ -8,7 +8,7 @@ before(async () => { ({ server, base } = await startSite()); });
 after(async () => { if (browser) await browser.close(); if (server) server.close(); });
 const read = f => readFileSync(new URL("../" + f, import.meta.url), "utf8");
 const urls = { en: ["privacy/", "Privacy", "Contact"], es: ["es/privacy/", "Privacidad", "Contacto"], tr: ["tr/privacy/", "Gizlilik", "İletişim"] };
-test("generated privacy pages stay marked draft, offline-readable and not indexed; no ad scripts or fake ads.txt", () => {
+test("generated privacy pages stay marked draft, offline-readable and not indexed; no ad scripts", () => {
   for (const [lang, [url]] of Object.entries(urls)) {
     const s = read(url + "index.html");
     assert.ok(s.includes('<html lang="' + lang + '">'));
@@ -18,6 +18,12 @@ test("generated privacy pages stay marked draft, offline-readable and not indexe
     assert.ok(!read("sitemap.xml").includes("wosguide.org/" + url));
   }
   for(const [path, html] of build()) assert.equal(read(path), html, path);
+});
+test("verified ads.txt is exact and ad-serving code remains absent", () => {
+  assert.equal(read("ads.txt"), "google.com, pub-6549270280292310, DIRECT, f08c47fec0942fa0\n");
+  for (const path of ["index.html", "codes/index.html", ...build().map(([f]) => f)]) {
+    assert.doesNotMatch(read(path), /pagead2\.googlesyndication\.com|adsbygoogle|ca-pub-/i, path);
+  }
 });
 test("all built public guides have localized Privacy and Contact links, Codes includes all languages", () => {
   for (const [path, html] of build()) {

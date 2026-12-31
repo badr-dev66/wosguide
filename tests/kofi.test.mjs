@@ -9,9 +9,12 @@ import { build } from "../build/pages.mjs";
 const read = f => readFileSync(new URL("../" + f, import.meta.url), "utf8");
 const KOFI = "https://ko-fi.com/wosguide";
 const COPY = { en: "Support WOS Guide", es: "Apoyar WOS Guide", tr: "WOS Guide'ı destekle" };
+// Legal notices must remain informational, not solicit contributions.
+// Keep the exception exact: every other generated guide still requires Ko-fi.
+const PRIVACY = new Set(["privacy/index.html", "es/privacy/index.html", "tr/privacy/index.html"]);
 const STATIC = [
   "codes/index.html",
-  ...build().map(([f]) => f),
+  ...build().map(([f]) => f).filter(f => !PRIVACY.has(f)),
 ];
 
 function footerLink(html) {
@@ -38,6 +41,10 @@ test("static SEO pages keep a quiet footer Ko-fi link", () => {
     assert.match(a, /rel="noopener noreferrer"/, f);
     const lang = f.startsWith("es/") ? "es" : f.startsWith("tr/") ? "tr" : "en";
     assert.match(foot, new RegExp(COPY[lang].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), f + " copy");
+  }
+  for (const f of PRIVACY) {
+    const { a } = footerLink(read(f));
+    assert.equal(a, "", f + " privacy notice must not solicit support");
   }
   const app = read("index.html");
   assert.match(app, /support:"Support WOS Guide"/);
